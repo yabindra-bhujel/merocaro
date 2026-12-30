@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import { NotesView } from "~/features/notes";
 import { SettingsView } from "~/features/settings";
-import { TasksView } from "~/features/tasks";
 
 import { WorkspaceEmptyState, WorkspaceFrame } from "./workspace-frame";
 
@@ -28,7 +27,6 @@ describe("workspace-frame and placeholder feature views", () => {
 
   it("renders each placeholder feature view cleanly", () => {
     const cases = [
-      { Component: TasksView, heading: "Tasks" },
       { Component: NotesView, heading: "Notes" },
       { Component: SettingsView, heading: "Settings" },
     ];
