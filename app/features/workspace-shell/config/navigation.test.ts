@@ -14,6 +14,7 @@ describe("navigation config", () => {
     expect(WORKSPACE_NAV_ITEMS.map((item) => item.id)).toEqual([
       "calendar",
       "tasks",
+      "budget",
       "notes",
     ]);
     expect(SYSTEM_NAV_ITEMS.map((item) => item.id)).toEqual(["settings"]);

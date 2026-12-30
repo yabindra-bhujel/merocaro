@@ -3,6 +3,7 @@ import {
   CheckSquare,
   FileText,
   Settings,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,6 +26,12 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
     label: "Tasks",
     to: "/tasks",
     icon: CheckSquare,
+  },
+  {
+    id: "budget",
+    label: "Budget",
+    to: "/budget",
+    icon: Wallet,
   },
   {
     id: "notes",

@@ -5,6 +5,7 @@ export default [
     index("routes/home.tsx"),
     route("calendar", "routes/calendar.tsx"),
     route("tasks", "routes/tasks.tsx"),
+    route("budget", "routes/budget.tsx"),
     route("notes", "routes/notes.tsx"),
     route("settings", "routes/settings.tsx"),
   ]),

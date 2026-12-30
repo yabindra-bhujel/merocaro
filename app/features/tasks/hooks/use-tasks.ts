@@ -6,6 +6,8 @@ import {
   useState,
 } from "react";
 
+import { CALENDAR_SYSTEM_STORAGE_KEY } from "~/lib/nepali-date";
+
 import type { TaskRepository } from "../data/task-repository";
 import { createSqliteTaskRepository } from "../data/sqlite-task-repository";
 import type {
@@ -25,7 +27,6 @@ import {
 } from "../utils/task-filters";
 
 const VIEW_STORAGE_KEY = "slate.tasks.view";
-const CALENDAR_SYSTEM_STORAGE_KEY = "slate.calendar.system";
 
 let cachedDefaultRepository: TaskRepository | null = null;
 
