@@ -136,6 +136,13 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
 }
 
 .scroll-region {

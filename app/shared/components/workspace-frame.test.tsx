@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { NotesView } from "~/features/notes";
 import { SettingsView } from "~/features/settings";
 
 import { WorkspaceEmptyState, WorkspaceFrame } from "./workspace-frame";
@@ -26,10 +25,7 @@ describe("workspace-frame and placeholder feature views", () => {
   });
 
   it("renders each placeholder feature view cleanly", () => {
-    const cases = [
-      { Component: NotesView, heading: "Notes" },
-      { Component: SettingsView, heading: "Settings" },
-    ];
+    const cases = [{ Component: SettingsView, heading: "Settings" }];
 
     for (const { Component, heading } of cases) {
       const { unmount } = render(<Component />);
