@@ -1,12 +1,9 @@
-import { Welcome } from "../welcome/welcome";
+import { Navigate } from "react-router";
 
 export function meta() {
-  return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
-  ];
+  return [{ title: "Slate" }];
 }
 
-export default function Home() {
-  return <Welcome />;
+export default function HomeRoute() {
+  return <Navigate to="/calendar" replace />;
 }

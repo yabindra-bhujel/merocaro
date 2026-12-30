@@ -1,0 +1,62 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it } from "vitest";
+
+import { TooltipProvider } from "~/components/ui/tooltip";
+
+import { AppShell } from "./app-shell";
+
+function renderShell(initialEntry = "/calendar") {
+  return render(
+    <TooltipProvider>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <AppShell>
+          <h1>Active View</h1>
+        </AppShell>
+      </MemoryRouter>
+    </TooltipProvider>,
+  );
+}
+
+describe("AppShell", () => {
+  it("renders skip link, single main landmark, sidebar links, and no footer storage text", () => {
+    renderShell("/calendar");
+
+    expect(
+      screen.getByRole("link", { name: "Skip to main content" }),
+    ).toHaveAttribute("href", "#main-content");
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+
+    expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Tasks" })).not.toHaveAttribute(
+      "aria-current",
+    );
+    expect(screen.queryByText(/OPFS/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Apps")).not.toBeInTheDocument();
+  });
+
+  it("updates active state when clicking a different app and toggles the sidebar", async () => {
+    const user = userEvent.setup();
+    renderShell("/calendar");
+
+    await user.click(screen.getByRole("link", { name: "Tasks" }));
+    expect(screen.getByRole("link", { name: "Tasks" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Calendar" })).not.toHaveAttribute(
+      "aria-current",
+    );
+
+    const toggle = screen.getByRole("button", { name: "Toggle sidebar" });
+    await user.click(toggle);
+    expect(document.querySelector('[data-state="collapsed"]')).not.toBeNull();
+
+    await user.click(toggle);
+    expect(document.querySelector('[data-state="expanded"]')).not.toBeNull();
+  });
+});
