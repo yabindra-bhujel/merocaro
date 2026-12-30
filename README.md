@@ -1,87 +1,74 @@
-# Welcome to React Router!
+# Slate
 
-A modern, production-ready template for building full-stack React applications using React Router.
+A clean, distraction-free, local-first desktop workspace with a Gregorian (AD) and Nepali Bikram Sambat (BS) calendar.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Status
 
-## Features
+- **Calendar** — Implemented (Month / Year views, AD ↔ BS toggle, Nepal public holidays for BS 2083, local / NPT live clock, keyboard shortcuts, persisted view preferences)
+- **Tasks** — Layout placeholder (in progress)
+- **Notes** — Layout placeholder (in progress)
+- **Settings** — Layout placeholder (in progress)
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+## Tech Stack
+
+- [React Router](https://reactrouter.com/) (framework mode, SPA build with `ssr: false`)
+- [React 19](https://react.dev/) & TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com/) & [shadcn/ui](https://ui.shadcn.com/) (`radix-nova`)
+- [`@sqlite.org/sqlite-wasm`](https://github.com/sqlite/sqlite-wasm) + OPFS Web Worker adapter (`app/lib/db/`)
+- [`nepali-date-converter`](https://github.com/subeshb1/Nepali-Date) for AD ↔ BS conversion
+- [Vitest](https://vitest.dev/) & React Testing Library
+- Package manager: `pnpm`
 
 ## Getting Started
 
-### Installation
+```bash
+pnpm install
+pnpm dev
+```
 
-Install the dependencies:
+Open `http://localhost:5173`. The app redirects `/` to `/calendar`.
+
+## Scripts
 
 ```bash
-npm install
+pnpm dev        # Start the Vite dev server
+pnpm build      # Build the SPA into build/client
+pnpm typecheck  # Run React Router typegen and TypeScript checks
+pnpm test       # Run the Vitest unit and component test suite
 ```
 
-### Development
+## Calendar Shortcuts
 
-Start the development server with HMR:
+| Key | Action |
+| --- | --- |
+| `M` | Switch to Month view |
+| `Y` | Switch to Year view |
+| `T` | Jump to Today |
+| `←` / `→` | Previous / Next month or year |
 
-```bash
-npm run dev
+## Project Structure
+
+```text
+app/
+  components/ui/             # shadcn/ui primitives
+  features/
+    workspace-shell/         # Collapsible left sidebar and route navigation
+    calendar/                # AD/BS calendar views, BS holidays, shortcuts, tests
+    tasks/                   # Placeholder
+    notes/                   # Placeholder
+    settings/                # Placeholder
+  lib/db/                    # Decoupled SQLite WASM + OPFS worker client
+  shared/components/         # Shared layout frame and empty state
+  routes/                    # Thin React Router route entries
 ```
 
-Your application will be available at `http://localhost:5173`.
+## Local Storage & OPFS
 
-## Building for Production
+The dev and preview servers in `vite.config.ts` send the cross-origin isolation headers required for SQLite WASM + OPFS:
 
-Create a production build:
-
-```bash
-npm run build
+```text
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
 ```
 
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+When deploying the static `build/client` output to a host (e.g., Cloudflare Pages, Netlify, or Vercel), configure the same headers for OPFS-backed features.
