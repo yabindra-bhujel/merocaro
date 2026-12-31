@@ -114,7 +114,6 @@ export function mapBusinessDocRow(row: BusinessDocumentRow): BusinessDocument {
   const discount = Number(row.discount_amount);
   const vatRate = Number(row.vat_rate);
   const qrDataUrl = row.qr_data_url ?? "";
-
   const type = parseDocType(row.type);
 
   return {

@@ -16,6 +16,10 @@ import {
   BUSINESS_DOC_COLUMNS_SQL,
   CREATE_BUSINESS_DOCS_TABLE_SQL,
 } from "~/features/invoicing/data/invoice-schema";
+import {
+  CREATE_INVOICE_SENDER_PROFILE_TABLE_SQL,
+  INVOICE_SENDER_PROFILE_COLUMNS_SQL,
+} from "~/features/invoicing/data/invoice-sender-profile-schema";
 import { CREATE_NOTES_TABLE_SQL, NOTE_COLUMNS_SQL } from "~/features/notes/data/note-schema";
 import { splitSqlColumns, type BackupTableSpec } from "~/lib/db/backup";
 
@@ -58,5 +62,10 @@ export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
     name: "business_documents",
     columns: splitSqlColumns(BUSINESS_DOC_COLUMNS_SQL),
     createSql: CREATE_BUSINESS_DOCS_TABLE_SQL,
+  },
+  {
+    name: "invoice_sender_profile",
+    columns: splitSqlColumns(INVOICE_SENDER_PROFILE_COLUMNS_SQL),
+    createSql: CREATE_INVOICE_SENDER_PROFILE_TABLE_SQL,
   },
 ];
