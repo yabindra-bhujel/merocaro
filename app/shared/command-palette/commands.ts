@@ -4,6 +4,7 @@ import {
   BadgePercent,
   Calculator,
   Calendar,
+  FileText,
   HandCoins,
   NotebookPen,
   Settings,
@@ -86,6 +87,15 @@ export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
     to: "/finance/emi",
     keywords: "loan emi interest mortgage",
     icon: HandCoins,
+  },
+  {
+    id: "invoices",
+    kind: "route",
+    label: "Invoices & quotes",
+    description: "A4 invoices, quotations, and proforma bills",
+    to: "/invoices",
+    keywords: "invoice quotation estimate proforma bill pan vat qr 請求書 見積",
+    icon: FileText,
   },
   {
     id: "notes",

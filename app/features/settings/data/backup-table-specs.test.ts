@@ -11,6 +11,8 @@ describe("BACKUP_TABLE_SPECS", () => {
       "budget_recurring_items",
       "budget_recurring_logs",
       "hisab_entries",
+      "business_documents",
+      "invoice_sender_profile",
     ]);
 
     for (const spec of BACKUP_TABLE_SPECS) {

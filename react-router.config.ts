@@ -16,6 +16,7 @@ export default {
     "/finance/vat-tds",
     "/finance/emi",
     "/finance/emi/interest",
+    "/invoices",
     "/notes",
     "/settings",
     "/about",

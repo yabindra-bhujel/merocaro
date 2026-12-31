@@ -1,9 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TooltipProvider } from "~/components/ui/tooltip";
+import { emptyInvoiceSenderProfile } from "~/features/invoicing/data/invoice-sender-profile-schema";
 import { AppShell } from "~/features/workspace-shell";
 import { CALENDAR_SYSTEM_STORAGE_KEY } from "~/lib/nepali-date";
 import {
@@ -13,6 +14,13 @@ import {
 } from "~/lib/preferences";
 
 import { SettingsView } from "./settings-view";
+
+vi.mock("~/features/invoicing/data/sqlite-invoice-sender-profile-repository", () => ({
+  createSqliteInvoiceSenderProfileRepository: () => ({
+    get: async () => emptyInvoiceSenderProfile(),
+    save: async (profile: ReturnType<typeof emptyInvoiceSenderProfile>) => profile,
+  }),
+}));
 
 function renderSettingsWithShell() {
   return render(

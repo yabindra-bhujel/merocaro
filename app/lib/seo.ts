@@ -7,7 +7,7 @@ export const OG_IMAGE_WIDTH = "1200";
 export const OG_IMAGE_HEIGHT = "630";
 
 export const DEFAULT_DESCRIPTION =
-  "A clean, local-first workspace for Nepal date tools (BS/AD calendar, converter, age & duration), finance calculators (salary tax, VAT/TDS, EMI, interest), budgets, and Markdown notes.";
+  "A clean, local-first workspace for Nepal — budgets, invoices, Markdown notes, finance calculators (salary tax, VAT/TDS, EMI, interest), and BS/AD date tools.";
 
 export interface SeoFaqItem {
   question: string;
@@ -46,7 +46,8 @@ export function buildPageMeta({
   applicationCategory,
   faq,
 }: PageSeoOptions): MetaDescriptor[] {
-  const fullTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
+  const fullTitle =
+    title === SITE_NAME || title.startsWith(`${SITE_NAME} `) ? title : `${title} · ${SITE_NAME}`;
   const normalizedSiteUrl = normalizeSiteUrl(siteUrl);
   const imageUrl = buildAbsoluteUrl(normalizedSiteUrl, OG_IMAGE_PATH);
 
@@ -62,7 +63,7 @@ export function buildPageMeta({
     { property: "og:image:height", content: OG_IMAGE_HEIGHT },
     {
       property: "og:image:alt",
-      content: "merocaro — Date tools, finance & notes, local-first for Nepal.",
+      content: "merocaro — Date tools, finance, invoices & notes, local-first for Nepal.",
     },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: fullTitle },

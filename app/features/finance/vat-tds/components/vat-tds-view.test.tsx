@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { VatTdsView } from "./vat-tds-view";
 
@@ -33,19 +33,10 @@ describe("VatTdsView", () => {
     expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
   });
 
-  it("copies voucher summary, opens Final hint, and flags contract amounts below threshold", async () => {
+  it("opens Final hint and flags contract amounts below threshold", async () => {
     const user = userEvent.setup();
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
 
     render(<VatTdsView />);
-
-    await user.click(screen.getByRole("button", { name: "Copy voucher summary" }));
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Pay Vendor: Rs. 1,11,500"));
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Deposit to IRD: Rs. 1,500"));
 
     await user.click(screen.getByRole("button", { name: /Contract \/ Supply/i }));
     const amountInput = screen.getByLabelText("Base Amount (NPR)");

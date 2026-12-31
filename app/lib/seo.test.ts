@@ -58,6 +58,15 @@ describe("buildPageMeta", () => {
     });
   });
 
+  it("does not duplicate site name when title already starts with merocaro", () => {
+    const meta = buildPageMeta({
+      title: "merocaro — Local-First Workspace for Nepal",
+      path: "/",
+    });
+
+    expect(meta).toContainEqual({ title: "merocaro — Local-First Workspace for Nepal" });
+  });
+
   it("omits canonical and og:url when siteUrl is explicitly empty", () => {
     const meta = buildPageMeta({
       title: "merocaro",

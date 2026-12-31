@@ -1,5 +1,4 @@
-import { Check, Copy, RotateCcw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Check, RotateCcw } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -21,91 +20,16 @@ import {
   formatPercent,
   isInvalidAmountInput,
   parseAmountInput,
-  type CurrencyNumberFormat,
 } from "../../utils/currency";
 import { CUSTOM_TDS_CATEGORY_ID, getTdsCategory, VAT_TDS_RULES } from "../data/tds-rates";
 import { useVatTds } from "../hooks/use-vat-tds";
-import type { VatMode, VatTdsResult } from "../types";
+import type { VatMode } from "../types";
 
 const VAT_MODES: readonly { value: VatMode; label: string }[] = [
   { value: "add", label: "Add VAT" },
   { value: "extract", label: "Extract VAT" },
   { value: "none", label: "No VAT" },
 ];
-
-function buildVoucherSummary(
-  result: VatTdsResult,
-  categoryLabel: string,
-  numberFormat: CurrencyNumberFormat,
-  includeVat: boolean,
-): string {
-  const lines = [`Base: ${formatCurrency(result.baseAmount, numberFormat)}`];
-  if (includeVat) {
-    lines.push(
-      `VAT (${formatPercent(result.vatRate)}): ${formatCurrency(result.vatAmount, numberFormat)}`,
-    );
-    lines.push(`Invoice Total: ${formatCurrency(result.invoiceTotal, numberFormat)}`);
-  }
-  lines.push(
-    `TDS (${categoryLabel}, ${formatPercent(result.tdsRate)}): ${formatCurrency(result.tdsAmount, numberFormat)}`,
-  );
-  lines.push(`Pay Vendor: ${formatCurrency(result.netPayable, numberFormat)}`);
-  lines.push(`Deposit to IRD: ${formatCurrency(result.tdsAmount, numberFormat)}`);
-  return lines.join("\n");
-}
-
-interface CopyButtonProps {
-  label: string;
-  text: string;
-  textLabel?: string;
-  className?: string;
-}
-
-function CopyButton({ label, text, textLabel, className }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Ignore clipboard write errors in restricted browser contexts.
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
-      onClick={() => void handleCopy()}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded border border-transparent text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-        textLabel ? "h-7 border-border px-2.5" : "size-6",
-        className,
-      )}
-    >
-      {copied ? (
-        <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-      ) : (
-        <Copy className="size-3.5" aria-hidden="true" />
-      )}
-      {textLabel ? <span>{copied ? "Copied" : textLabel}</span> : null}
-    </button>
-  );
-}
 
 export function VatTdsView() {
   const { numberFormat, form, isDirty, result, updateField, selectTdsCategory, reset } =
@@ -115,7 +39,6 @@ export function VatTdsView() {
   const tdsRatePct = formatPercent(result.tdsRate);
   const isCustomTds = form.tdsCategoryId === CUSTOM_TDS_CATEGORY_ID;
   const selectedCategory = isCustomTds ? undefined : getTdsCategory(form.tdsCategoryId);
-  const activeCategoryLabel = selectedCategory?.label ?? "Custom";
 
   const parsedCustomRate = parseAmountInput(form.customTdsRateRaw);
   const isCustomRateInvalid =
@@ -133,13 +56,6 @@ export function VatTdsView() {
       : form.vatMode === "add"
         ? "Base Amount (NPR)"
         : "Bill Amount (NPR)";
-
-  const voucherSummary = buildVoucherSummary(
-    result,
-    activeCategoryLabel,
-    numberFormat,
-    form.vatMode !== "none",
-  );
 
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
@@ -247,25 +163,22 @@ export function VatTdsView() {
             <dl className="divide-y divide-border text-sm">
               <div className="flex items-center justify-between px-4 py-2.5">
                 <dt className="text-muted-foreground">Base Amount</dt>
-                <dd className="flex items-center gap-2 font-mono font-medium tabular-nums">
-                  <span>{formatCurrency(result.baseAmount, numberFormat)}</span>
-                  <CopyButton label="Base Amount" text={String(result.baseAmount)} />
+                <dd className="font-mono font-medium tabular-nums">
+                  {formatCurrency(result.baseAmount, numberFormat)}
                 </dd>
               </div>
               {form.vatMode !== "none" ? (
                 <div className="flex items-center justify-between px-4 py-2.5">
                   <dt className="text-muted-foreground">VAT ({vatRatePct})</dt>
-                  <dd className="flex items-center gap-2 font-mono tabular-nums">
-                    <span>{formatCurrency(result.vatAmount, numberFormat)}</span>
-                    <CopyButton label="VAT" text={String(result.vatAmount)} />
+                  <dd className="font-mono tabular-nums">
+                    {formatCurrency(result.vatAmount, numberFormat)}
                   </dd>
                 </div>
               ) : null}
               <div className="flex items-center justify-between bg-muted/20 px-4 py-2.5 font-medium">
                 <dt className="text-foreground">Invoice Total</dt>
-                <dd className="flex items-center gap-2 font-mono font-semibold tabular-nums">
-                  <span>{formatCurrency(result.invoiceTotal, numberFormat)}</span>
-                  <CopyButton label="Invoice Total" text={String(result.invoiceTotal)} />
+                <dd className="font-mono font-semibold tabular-nums">
+                  {formatCurrency(result.invoiceTotal, numberFormat)}
                 </dd>
               </div>
               <div className="flex items-center justify-between px-4 py-2.5">
@@ -286,19 +199,15 @@ export function VatTdsView() {
                     </span>
                   ) : null}
                 </dt>
-                <dd className="flex items-center gap-2 font-mono font-medium text-rose-600 tabular-nums dark:text-rose-400">
-                  <span>
-                    {result.tdsAmount > 0 ? "−" : ""}
-                    {formatCurrency(result.tdsAmount, numberFormat)}
-                  </span>
-                  <CopyButton label="TDS" text={String(result.tdsAmount)} />
+                <dd className="font-mono font-medium text-rose-600 tabular-nums dark:text-rose-400">
+                  {result.tdsAmount > 0 ? "−" : ""}
+                  {formatCurrency(result.tdsAmount, numberFormat)}
                 </dd>
               </div>
               <div className="flex items-center justify-between bg-muted/20 px-4 py-2.5 font-semibold">
                 <dt className="text-foreground">Net Payable</dt>
-                <dd className="flex items-center gap-2 font-mono font-bold text-foreground tabular-nums">
-                  <span>{formatCurrency(result.netPayable, numberFormat)}</span>
-                  <CopyButton label="Net Payable" text={String(result.netPayable)} />
+                <dd className="font-mono font-bold text-foreground tabular-nums">
+                  {formatCurrency(result.netPayable, numberFormat)}
                 </dd>
               </div>
             </dl>
@@ -309,34 +218,17 @@ export function VatTdsView() {
             className="flex flex-col divide-y divide-border bg-muted/10"
           >
             <div className="flex flex-1 flex-col justify-center px-4 py-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-muted-foreground">Pay Vendor</span>
-                <CopyButton label="Pay Vendor" text={String(result.netPayable)} />
-              </div>
+              <span className="text-[11px] font-medium text-muted-foreground">Pay Vendor</span>
               <div className="mt-0.5 font-mono text-xl font-bold text-foreground tabular-nums">
                 {formatCurrency(result.netPayable, numberFormat)}
               </div>
             </div>
 
             <div className="flex flex-1 flex-col justify-center px-4 py-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Deposit to IRD
-                </span>
-                <CopyButton label="Deposit to IRD" text={String(result.tdsAmount)} />
-              </div>
+              <span className="text-[11px] font-medium text-muted-foreground">Deposit to IRD</span>
               <div className="mt-0.5 font-mono text-xl font-bold text-rose-600 tabular-nums dark:text-rose-400">
                 {formatCurrency(result.tdsAmount, numberFormat)}
               </div>
-            </div>
-
-            <div className="px-4 py-2.5">
-              <CopyButton
-                label="voucher summary"
-                text={voucherSummary}
-                textLabel="Copy summary"
-                className="w-full bg-background"
-              />
             </div>
           </aside>
         </div>

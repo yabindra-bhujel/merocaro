@@ -88,7 +88,7 @@ export function CommandPalette({ open, noteItems, onOpenChange }: CommandPalette
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg" showCloseButton>
+      <DialogContent className="gap-0 overflow-hidden p-0 print:hidden sm:max-w-lg" showCloseButton>
         <DialogHeader className="border-b border-border px-4 py-3">
           <DialogTitle className="text-sm">Command palette</DialogTitle>
           <DialogDescription className="sr-only">

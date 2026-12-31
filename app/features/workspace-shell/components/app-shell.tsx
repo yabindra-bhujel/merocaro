@@ -1,8 +1,6 @@
-import { AlertTriangle, Command, X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
-
-import { Button } from "~/components/ui/button";
 
 import { SidebarProvider } from "~/components/ui/sidebar";
 import { getDatabaseStorageMode, subscribeToDatabaseStorageMode } from "~/lib/db/sqlite-client";
@@ -34,43 +32,28 @@ export function AppShell({ children, onOpenCommandPalette }: AppShellProps) {
   const showTempStorageWarning = storageMode === "memory" && !bannerDismissed;
 
   return (
-    <SidebarProvider style={SIDEBAR_STYLE} className="h-dvh overflow-hidden">
+    <SidebarProvider
+      style={SIDEBAR_STYLE}
+      className="h-dvh overflow-hidden print:h-auto print:overflow-visible"
+    >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-background focus:px-3 focus:py-1.5 focus:text-sm focus:text-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-background focus:px-3 focus:py-1.5 focus:text-sm focus:text-foreground print:hidden"
       >
         Skip to main content
       </a>
 
-      <AppSidebar />
+      <AppSidebar onOpenCommandPalette={onOpenCommandPalette} />
 
       <main
         id="main-content"
         tabIndex={-1}
-        className="scroll-region flex min-w-0 flex-1 flex-col overflow-hidden bg-background"
+        className="scroll-region flex min-w-0 flex-1 flex-col overflow-hidden bg-background print:overflow-visible"
       >
-        {onOpenCommandPalette ? (
-          <div className="flex shrink-0 items-center justify-end border-b border-border bg-muted/15 px-3 py-1.5">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 gap-1.5 text-xs text-muted-foreground"
-              onClick={onOpenCommandPalette}
-            >
-              <Command className="size-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Command palette</span>
-              <kbd className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                ⌘K
-              </kbd>
-            </Button>
-          </div>
-        ) : null}
-
         {showTempStorageWarning ? (
           <div
             role="alert"
-            className="flex shrink-0 items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-foreground"
+            className="flex shrink-0 items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-foreground print:hidden"
           >
             <div className="flex min-w-0 items-center gap-2">
               <AlertTriangle
