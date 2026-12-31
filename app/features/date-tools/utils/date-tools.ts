@@ -26,15 +26,62 @@ const AD_READABLE_FORMATTER = new Intl.DateTimeFormat("en-US", {
 });
 
 const MS_PER_DAY = 86_400_000;
+const SUPPORTED_BS_RANGE_LABEL = "2000-01-01 to 2090-12-30";
+const BS_DATE_RANGE_ERROR = `Date must be a valid BS date within ${SUPPORTED_BS_RANGE_LABEL}.`;
+const AD_DATE_RANGE_ERROR =
+  "Date must be a valid AD date supported by BS 2000–2090 (approx. 1943–2034).";
 
-function toLocalJsDate(adIso: string): Date {
-  const { year, month, day } = parseIsoParts(adIso);
-  return new Date(year, month - 1, day);
-}
-
+/** Returns whole calendar days between two AD ISO dates using UTC to avoid DST drift. */
 function toUtcDayIndex(adIso: string): number {
   const { year, month, day } = parseIsoParts(adIso);
   return Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY);
+}
+
+function getDatePartsForSystem(
+  adIso: string,
+  system: CalendarSystemPreference,
+): DateParts {
+  return system === "bs" ? toBsDate(adIso) : parseIsoParts(adIso);
+}
+
+function toAdIsoFromSystemParts(
+  year: number,
+  month: number,
+  day: number,
+  system: CalendarSystemPreference,
+): string {
+  return system === "bs"
+    ? toAdIso(year, month, day)
+    : formatIsoParts(year, month, day);
+}
+
+function clampDayToSystemMonth(
+  year: number,
+  month: number,
+  day: number,
+  system: CalendarSystemPreference,
+): number {
+  const maxDay = getDaysInSystemMonth(year, month, system);
+  return Math.min(day, maxDay);
+}
+
+function shiftDateByMonths(
+  adIso: string,
+  deltaMonths: number,
+  system: CalendarSystemPreference,
+): string {
+  const base = getDatePartsForSystem(adIso, system);
+  const totalMonths = base.year * 12 + (base.month - 1) + deltaMonths;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonth = (((totalMonths % 12) + 12) % 12) + 1;
+  // Clamp days like AD Feb 29 or BS 32 to the target month's last valid day.
+  const targetDay = clampDayToSystemMonth(
+    targetYear,
+    targetMonth,
+    base.day,
+    system,
+  );
+  return toAdIsoFromSystemParts(targetYear, targetMonth, targetDay, system);
 }
 
 function parseFlexibleParts(raw: string): DateParts | null {
@@ -93,6 +140,7 @@ export function parseBsDateInput(raw: string): string | null {
   }
   try {
     const adIso = toAdIso(year, month, day);
+    // Round-trip check catches invalid BS days (e.g., 32) that the library silently rolls over.
     const roundTrip = toBsDate(adIso);
     if (
       roundTrip.year !== year ||
@@ -123,6 +171,11 @@ export function formatBsReadable(adIso: string): string {
   const bs = toBsDate(adIso);
   const monthName = BS_MONTH_NAMES[bs.month - 1] ?? BS_MONTH_NAMES[0];
   return `${monthName} ${bs.day}, ${bs.year}`;
+}
+
+function toLocalJsDate(adIso: string): Date {
+  const { year, month, day } = parseIsoParts(adIso);
+  return new Date(year, month - 1, day);
 }
 
 export function formatAdReadable(adIso: string): string {
@@ -179,10 +232,7 @@ export function convertDate(
 
   if (!adIso) {
     return {
-      error:
-        sourceSystem === "bs"
-          ? "Date must be a valid BS date within 2000-01-01 to 2090-12-30."
-          : "Date must be a valid AD date supported by BS 2000–2090 (approx. 1943–2034).",
+      error: sourceSystem === "bs" ? BS_DATE_RANGE_ERROR : AD_DATE_RANGE_ERROR,
     };
   }
 
@@ -193,7 +243,7 @@ export function convertDate(
     bsReadable = formatBsReadable(adIso);
   } catch {
     return {
-      error: "Date is outside the supported BS range (2000-01-01 to 2090-12-30).",
+      error: `Date is outside the supported BS range (${SUPPORTED_BS_RANGE_LABEL}).`,
     };
   }
   const adReadable = formatAdReadable(adIso);
@@ -274,13 +324,6 @@ export interface DateDifferenceResult {
   endBsIso: string;
 }
 
-function getDatePartsForSystem(
-  adIso: string,
-  system: CalendarSystemPreference,
-): DateParts {
-  return system === "bs" ? toBsDate(adIso) : parseIsoParts(adIso);
-}
-
 /**
  * Computes the calendar breakdown (years, months, days) between two AD ISO
  * dates using either BS or AD month lengths.
@@ -352,32 +395,25 @@ function getNextBirthdayAdIso(
   system: CalendarSystemPreference,
 ): string | null {
   try {
-    if (system === "bs") {
-      const birthBs = toBsDate(birthAdIso);
-      const asOfBs = toBsDate(asOfAdIso);
-      const asOfDay = toUtcDayIndex(asOfAdIso);
-
-      for (let offset = 0; offset <= 2; offset++) {
-        const targetYear = asOfBs.year + offset;
-        const maxDay = getBsDaysInMonth(targetYear, birthBs.month);
-        const targetDay = Math.min(birthBs.day, maxDay);
-        const candidateAd = toAdIso(targetYear, birthBs.month, targetDay);
-        if (toUtcDayIndex(candidateAd) >= asOfDay) {
-          return candidateAd;
-        }
-      }
-      return null;
-    }
-
-    const birthAd = parseIsoParts(birthAdIso);
-    const asOfAd = parseIsoParts(asOfAdIso);
+    const birthParts = getDatePartsForSystem(birthAdIso, system);
+    const asOfParts = getDatePartsForSystem(asOfAdIso, system);
     const asOfDay = toUtcDayIndex(asOfAdIso);
 
-    for (let offset = 0; offset <= 2; offset++) {
-      const targetYear = asOfAd.year + offset;
-      const maxDay = getDaysInAdMonth(targetYear, birthAd.month);
-      const targetDay = Math.min(birthAd.day, maxDay);
-      const candidateAd = formatIsoParts(targetYear, birthAd.month, targetDay);
+    for (let yearOffset = 0; yearOffset <= 2; yearOffset++) {
+      const targetYear = asOfParts.year + yearOffset;
+      // Clamp birthdays on Feb 29 or 32nd BS days when the target year lacks them.
+      const targetDay = clampDayToSystemMonth(
+        targetYear,
+        birthParts.month,
+        birthParts.day,
+        system,
+      );
+      const candidateAd = toAdIsoFromSystemParts(
+        targetYear,
+        birthParts.month,
+        targetDay,
+        system,
+      );
       if (toUtcDayIndex(candidateAd) >= asOfDay) {
         return candidateAd;
       }
@@ -453,24 +489,8 @@ export function calculateDateOffset(
         next.getUTCMonth() + 1,
         next.getUTCDate(),
       );
-    } else if (system === "bs") {
-      const baseBs = toBsDate(baseAdIso);
-      const totalMonths = baseBs.year * 12 + (baseBs.month - 1) + signed;
-      const targetYear = Math.floor(totalMonths / 12);
-      const targetMonth = ((totalMonths % 12) + 12) % 12 + 1;
-      const maxDay = getBsDaysInMonth(targetYear, targetMonth);
-      resultAdIso = toAdIso(targetYear, targetMonth, Math.min(baseBs.day, maxDay));
     } else {
-      const baseAd = parseIsoParts(baseAdIso);
-      const totalMonths = baseAd.year * 12 + (baseAd.month - 1) + signed;
-      const targetYear = Math.floor(totalMonths / 12);
-      const targetMonth = ((totalMonths % 12) + 12) % 12 + 1;
-      const maxDay = getDaysInAdMonth(targetYear, targetMonth);
-      resultAdIso = formatIsoParts(
-        targetYear,
-        targetMonth,
-        Math.min(baseAd.day, maxDay),
-      );
+      resultAdIso = shiftDateByMonths(baseAdIso, signed, system);
     }
 
     const bsIso = formatBsIso(resultAdIso);

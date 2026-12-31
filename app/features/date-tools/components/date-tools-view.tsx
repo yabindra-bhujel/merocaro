@@ -1,16 +1,16 @@
 import { useState } from "react";
 
 import { getLocalTodayIso, readSavedCalendarSystem } from "~/lib/nepali-date";
-import { cn } from "~/lib/utils";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
+import { DateCalculatorPanel } from "../calculator/date-calculator-panel";
+import { DateConverterPanel } from "../converter/date-converter-panel";
 import type {
   CalculatorMode,
   ConversionDirection,
   DateToolsTab,
 } from "../utils/date-tools";
-import { DateCalculatorPanel } from "../calculator/date-calculator-panel";
-import { DateConverterPanel } from "../converter/date-converter-panel";
+import { SegmentedToggle } from "./segmented-toggle";
 
 interface DateToolsViewProps {
   tab?: DateToolsTab;
@@ -49,57 +49,21 @@ export function DateToolsView({ tab = "converter" }: DateToolsViewProps) {
         </h1>
 
         {tab === "converter" ? (
-          <div
-            role="group"
-            aria-label="Conversion direction"
-            className="flex items-center rounded-md border border-border bg-muted/50 p-0.5"
-          >
-            {DIRECTION_OPTIONS.map((option) => {
-              const isActive = option.value === direction;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setDirection(option.value)}
-                  className={cn(
-                    "rounded-sm px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                    isActive
-                      ? "bg-background font-medium text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedToggle
+            ariaLabel="Conversion direction"
+            options={DIRECTION_OPTIONS}
+            value={direction}
+            onChange={setDirection}
+            size="sm"
+          />
         ) : (
-          <div
-            role="group"
-            aria-label="Calculator mode"
-            className="flex items-center rounded-md border border-border bg-muted/50 p-0.5"
-          >
-            {CALCULATOR_MODE_OPTIONS.map((option) => {
-              const isActive = option.value === calculatorMode;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setCalculatorMode(option.value)}
-                  className={cn(
-                    "rounded-sm px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                    isActive
-                      ? "bg-background font-medium text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedToggle
+            ariaLabel="Calculator mode"
+            options={CALCULATOR_MODE_OPTIONS}
+            value={calculatorMode}
+            onChange={setCalculatorMode}
+            size="sm"
+          />
         )}
       </div>
 
