@@ -1,5 +1,8 @@
 import {
+  ArrowLeftRight,
+  Calculator,
   Calendar,
+  CalendarClock,
   CheckSquare,
   FileText,
   Settings,
@@ -12,14 +15,35 @@ export interface AppNavItem {
   label: string;
   to: string;
   icon: LucideIcon;
+  children?: readonly AppNavItem[];
 }
 
 export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
   {
-    id: "calendar",
-    label: "Calendar",
+    id: "date-tools",
+    label: "Date Tools",
     to: "/calendar",
-    icon: Calendar,
+    icon: CalendarClock,
+    children: [
+      {
+        id: "calendar",
+        label: "Calendar",
+        to: "/calendar",
+        icon: Calendar,
+      },
+      {
+        id: "date-converter",
+        label: "Converter",
+        to: "/date-tools/converter",
+        icon: ArrowLeftRight,
+      },
+      {
+        id: "date-calculator",
+        label: "Age & Duration",
+        to: "/date-tools/calculator",
+        icon: Calculator,
+      },
+    ],
   },
   {
     id: "tasks",
@@ -55,8 +79,21 @@ const ALL_NAV_ITEMS: readonly AppNavItem[] = [
   ...SYSTEM_NAV_ITEMS,
 ];
 
+function matchesPath(pathname: string, target: string): boolean {
+  return pathname === target || pathname.startsWith(`${target}/`);
+}
+
 export function findNavItemByPath(pathname: string): AppNavItem | undefined {
-  return ALL_NAV_ITEMS.find(
-    (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
-  );
+  for (const item of ALL_NAV_ITEMS) {
+    if (item.children) {
+      const child = item.children.find((sub) => matchesPath(pathname, sub.to));
+      if (child) {
+        return child;
+      }
+    }
+    if (matchesPath(pathname, item.to)) {
+      return item;
+    }
+  }
+  return undefined;
 }

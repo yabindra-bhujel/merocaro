@@ -59,4 +59,26 @@ describe("AppShell", () => {
     await user.click(toggle);
     expect(document.querySelector('[data-state="expanded"]')).not.toBeNull();
   });
+
+  it("toggles child navigation items under Date Tools as a dropdown", async () => {
+    const user = userEvent.setup();
+    renderShell("/calendar");
+
+    const parentButton = screen.getByRole("button", { name: "Date Tools" });
+    expect(parentButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Converter" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Age & Duration" }),
+    ).toBeInTheDocument();
+
+    await user.click(parentButton);
+    expect(parentButton).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByRole("link", { name: "Converter" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(parentButton);
+    expect(parentButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Converter" })).toBeInTheDocument();
+  });
 });
