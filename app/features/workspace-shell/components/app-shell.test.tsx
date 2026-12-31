@@ -118,4 +118,23 @@ describe("AppShell", () => {
 
     mockStorageState.mode = "unknown";
   });
+
+  it("renders command palette trigger inside the sidebar without a top bar", async () => {
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <TooltipProvider>
+        <MemoryRouter initialEntries={["/calendar"]}>
+          <AppShell onOpenCommandPalette={onOpen}>
+            <h1>Active View</h1>
+          </AppShell>
+        </MemoryRouter>
+      </TooltipProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Open command palette" });
+    expect(screen.getByRole("main").contains(trigger)).toBe(false);
+    await user.click(trigger);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
 });
