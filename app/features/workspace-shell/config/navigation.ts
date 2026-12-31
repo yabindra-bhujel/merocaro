@@ -81,7 +81,7 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
       },
       {
         id: "loan-emi",
-        label: "Loan / EMI",
+        label: "Loan & Interest",
         to: "/finance/emi",
         icon: HandCoins,
       },

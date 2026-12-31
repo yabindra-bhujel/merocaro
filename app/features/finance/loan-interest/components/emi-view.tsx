@@ -14,6 +14,7 @@ import {
 } from "../../utils/currency";
 import { useEmi } from "../hooks/use-emi";
 import type { ScheduleView, TenureUnit } from "../types";
+import { LoanTabBar } from "./loan-tab-bar";
 
 const TENURE_UNITS: readonly { value: TenureUnit; label: string }[] = [
   { value: "years", label: "Years" },
@@ -53,23 +54,22 @@ export function EmiView() {
     scheduleView === "yearly" ? result.yearlySchedule : result.monthlySchedule;
   const periodHeading = scheduleView === "yearly" ? "Year" : "Month";
 
+  const resetButton = isDirty ? (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      onClick={reset}
+      className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+    >
+      <RotateCcw className="size-3.5" aria-hidden="true" />
+      Reset
+    </Button>
+  ) : null;
+
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-border px-4">
-        <h1 className="text-sm font-semibold text-foreground">Loan / EMI</h1>
-        {isDirty ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={reset}
-            className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <RotateCcw className="size-3.5" aria-hidden="true" />
-            Reset
-          </Button>
-        ) : null}
-      </header>
+      <LoanTabBar activeTab="emi" right={resetButton} />
 
       {/* Top inline input bar */}
       <div className="flex shrink-0 flex-wrap items-end gap-4 border-b border-border bg-muted/15 px-4 py-3">

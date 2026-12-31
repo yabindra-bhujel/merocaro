@@ -14,6 +14,7 @@ export default [
     route("finance/salary-tax", "routes/finance-salary-tax.tsx"),
     route("finance/vat-tds", "routes/finance-vat-tds.tsx"),
     route("finance/emi", "routes/finance-emi.tsx"),
+    route("finance/emi/interest", "routes/finance-interest.tsx"),
     route("notes", "routes/notes.tsx"),
     route("settings", "routes/settings.tsx"),
   ]),
