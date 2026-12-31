@@ -131,6 +131,7 @@ export function useNotes(repository?: NoteRepository) {
         setError(null);
         const list = sortNotes(await activeRepository.list());
         if (active) {
+          notesRef.current = list;
           setNotes(list);
           setActiveNoteId((prev) => prev ?? list[0]?.id ?? null);
         }

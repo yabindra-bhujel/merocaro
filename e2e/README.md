@@ -1,32 +1,18 @@
-# E2E (Playwright)
+# E2E tests (Playwright)
 
-## Smoke tests (`e2e/smoke.spec.ts`)
+Minimal real-browser tests covering the flows unit tests cannot guarantee on their own:
 
-Run against the current build (COOP/COEP static server for SQLite WASM):
+- **SQLite WASM + OPFS persistence** (create a note, reload, verify it persists)
+- **Backup export & restore** (export JSON on `/settings`, re-import it, verify data survives)
+- **Command palette** smoke check on `/calendar`
 
-```bash
-pnpm test:e2e:install
-pnpm build
-E2E_SKIP_BUILD=1 pnpm test:e2e
-```
+The local static server (`scripts/e2e-static-server.mjs`) serves `build/client` with the same `COOP` / `COEP` headers required for SQLite WASM + OPFS.
 
-## Base branch vs current branch (visual)
-
-Screenshots are **not** committed. On each PR, CI captures the same routes on the **base** commit and on **HEAD**, then pixel-diffs them.
-
-**Local** (default base: `main`):
+## Commands
 
 ```bash
-pnpm test:e2e:install
-pnpm test:e2e:compare-branches
-# or: BASE_BRANCH=origin/main HEAD_BRANCH=HEAD pnpm test:e2e:compare-branches
+pnpm test:e2e:install   # one-time Chromium install
+pnpm test:e2e           # build + run e2e/smoke.spec.ts
 ```
 
-Outputs:
-
-- `e2e/artifacts/base/` — base branch captures
-- `e2e/artifacts/head/` — current branch captures
-- `e2e/artifacts/diff/` — highlighted diffs when over threshold
-- `e2e/artifacts/visual-diff.json` — machine-readable report
-
-When UI changes are intentional, note **intentional UI change** in the PR so reviewers know the visual diff is expected. CI posts a summary comment on the PR.
+Set `E2E_SKIP_BUILD=1` to reuse an existing `build/client` output.

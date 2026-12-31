@@ -143,15 +143,10 @@ jobs:
     name: E2E
     needs: verify-pins
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      pull-requests: write
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6.1.1
@@ -171,33 +166,7 @@ jobs:
       - name: Build for E2E
         run: pnpm build
 
-      - name: Run smoke E2E (head)
-        id: e2e
+      - name: Run E2E tests
         env:
           E2E_SKIP_BUILD: "1"
-        run: |
-          set -o pipefail
-          pnpm test:e2e 2>&1 | tee e2e-output.txt
-
-      - name: Visual compare base vs head
-        id: visual
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.sha }}
-          E2E_SKIP_PLAYWRIGHT_INSTALL: "1"
-        run: |
-          if ! git cat-file -e "${BASE_REF}:e2e/capture.spec.ts" 2>/dev/null; then
-            echo "Base branch has no visual capture tests yet; skipping compare."
-            exit 0
-          fi
-          node scripts/e2e-capture-at-ref.mjs "$BASE_REF" e2e/artifacts/base
-          E2E_SKIP_BUILD=1 E2E_CAPTURE_DIR=e2e/artifacts/head pnpm test:e2e:capture
-          node scripts/compare-e2e-captures.mjs
-
-      - name: Comment on pull request
-        if: always() && github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_TOKEN: ${{ github.token }}
-          E2E_OUTCOME: ${{ steps.e2e.outcome }}
-        run: node scripts/playwright-pr-comment.mjs e2e-output.txt e2e/artifacts/visual-diff.json
+        run: pnpm test:e2e

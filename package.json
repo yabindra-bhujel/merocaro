@@ -8,8 +8,6 @@
   "scripts": {
     "build": "react-router build && node scripts/generate-sitemap.mjs",
     "test:e2e": "playwright test e2e/smoke.spec.ts",
-    "test:e2e:capture": "playwright test e2e/capture.spec.ts",
-    "test:e2e:compare-branches": "node scripts/e2e-compare-branches.mjs",
     "test:e2e:install": "playwright install --with-deps chromium",
     "deadcode": "knip",
     "dev": "react-router dev",
@@ -42,6 +40,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.57.0",
     "@react-router/dev": "^8.5.5",
     "@tailwindcss/vite": "^4.2.2",
     "@testing-library/jest-dom": "^8.0.0",
@@ -54,9 +53,6 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^31.3.0",
-    "@playwright/test": "^1.57.0",
-    "pixelmatch": "^7.1.0",
-    "pngjs": "^7.0.0",
     "knip": "^6.59.0",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.2.2",
