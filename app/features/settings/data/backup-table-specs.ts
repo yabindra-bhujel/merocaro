@@ -12,6 +12,10 @@ import {
   RECURRING_COLUMNS_SQL,
   RECURRING_LOG_COLUMNS_SQL,
 } from "~/features/finance/budget/recurring/data/recurring-schema";
+import {
+  BUSINESS_DOC_COLUMNS_SQL,
+  CREATE_BUSINESS_DOCS_TABLE_SQL,
+} from "~/features/invoicing/data/invoice-schema";
 import { CREATE_NOTES_TABLE_SQL, NOTE_COLUMNS_SQL } from "~/features/notes/data/note-schema";
 import { splitSqlColumns, type BackupTableSpec } from "~/lib/db/backup";
 
@@ -49,5 +53,10 @@ export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
     name: "hisab_entries",
     columns: splitSqlColumns(HISAB_COLUMNS_SQL),
     createSql: CREATE_HISAB_TABLE_SQL,
+  },
+  {
+    name: "business_documents",
+    columns: splitSqlColumns(BUSINESS_DOC_COLUMNS_SQL),
+    createSql: CREATE_BUSINESS_DOCS_TABLE_SQL,
   },
 ];
