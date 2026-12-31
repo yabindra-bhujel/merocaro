@@ -1,0 +1,33 @@
+# Repository Coding Rules (`merocaro`)
+
+## Architecture & Layer Boundaries (`app/`)
+
+| Directory | Responsibility | Allowed Imports |
+| :--- | :--- | :--- |
+| `app/routes/` | Thin React Router route entries (`meta`, loaders, view composition) | `features/`, `lib/`, `shared/` |
+| `app/features/<feature>/` | Feature modules (`components/`, `hooks/`, `data/`, `utils/`, `types.ts`, `index.ts`) | own files, `components/ui/`, `shared/`, `lib/` |
+| `app/features/<feature>/data/` | Repository interface, SQLite schema (`*-schema.ts`), and repository implementation | own `types.ts`, `lib/db/` |
+| `app/shared/` | Shared domain-neutral UI components across features | `components/ui/`, `lib/` |
+| `app/components/ui/` | Reusable shadcn/ui primitives (no DB/IO) | `lib/utils` |
+| `app/lib/` | Shared helpers (`db/`, `seo.ts`, `preferences.ts`, `nepali-date.ts`, `utils.ts`) | other `lib/` |
+
+## Code Conventions
+
+- **Type-only imports**: Always use `import type` for types.
+- **No `any` / no `console.log`**: Use explicit types; use `console.warn` or `console.error` only when needed.
+- **Shallow nesting**: Keep control flow under `max-depth: 3` with early returns.
+- **Quotes & formatting**: Follow `.editorconfig` (2-space indentation, UTF-8, LF, final newline) and match the repository's double-quote (`"`) style.
+- **SQLite separation**: Keep row types, column lists, `CREATE TABLE` DDL, and row mappers in `data/<feature>-schema.ts`, separate from `sqlite-<feature>-repository.ts`. Use parameterized SQL queries (`?` placeholders) exclusively; never concatenate user input into SQL.
+- **Browser API safety**: Guard `window`, `document`, and `localStorage` access with `typeof window !== "undefined"` so static prerendering (`react-router.config.ts`) succeeds cleanly.
+- **Code splitting**: Import routes from specific feature entry points rather than wide barrels when splitting large dependencies (e.g., Markdown).
+- **Security**: Never add `rehype-raw` or unvalidated `href` schemes; validate links with explicit protocol allowlists (`http:`, `https:`, `mailto:`). Keep `COOP` / `COEP` headers intact in `vite.config.ts` and `public/_headers` for SQLite WASM + OPFS.
+- **Tests**: Write `*.test.ts` / `*.test.tsx` unit tests (Vitest + React Testing Library) for schemas, repositories, hooks, pure utilities, and key user flows.
+- **Commits**: Follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `perf:`, `chore:`, `docs:`).
+
+## Verification
+
+Before committing, all checks must pass:
+
+```bash
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm deadcode && pnpm test && pnpm build
+```
