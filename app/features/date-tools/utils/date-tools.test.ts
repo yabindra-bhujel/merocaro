@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateAgeAtDate,
   calculateDateDifference,
+  calculateDateOffset,
   convertDate,
   convertDateBatch,
   formatBatchResults,
@@ -113,5 +114,52 @@ describe("date-tools utilities", () => {
     expect(formatRelativeDays(5)).toBe("In 5 days");
     expect(formatRelativeDays(-1)).toBe("1 day ago");
     expect(formatRelativeDays(-10)).toBe("10 days ago");
+  });
+
+  it("adds and subtracts days, weeks, and BS/AD months", () => {
+    const plusDays = calculateDateOffset(
+      "2026-12-30",
+      10,
+      "days",
+      "add",
+      "ad",
+      todayIso,
+    );
+    expect("error" in plusDays).toBe(false);
+    if (!("error" in plusDays)) {
+      expect(plusDays.adIso).toBe("2027-01-09");
+      expect(plusDays.offsetFromToday).toBe(10);
+    }
+
+    const minusWeeks = calculateDateOffset(
+      "2026-12-30",
+      2,
+      "weeks",
+      "subtract",
+      "ad",
+      todayIso,
+    );
+    expect("error" in minusWeeks).toBe(false);
+    if (!("error" in minusWeeks)) {
+      expect(minusWeeks.adIso).toBe("2026-12-16");
+      expect(minusWeeks.offsetFromToday).toBe(-14);
+    }
+
+    const plusBsMonths = calculateDateOffset(
+      "2026-04-14",
+      3,
+      "months",
+      "add",
+      "bs",
+      todayIso,
+    );
+    expect("error" in plusBsMonths).toBe(false);
+    if (!("error" in plusBsMonths)) {
+      expect(plusBsMonths.bsIso).toBe("2083-04-01");
+    }
+
+    expect(
+      calculateDateOffset("2026-12-30", -5, "days", "add", "ad", todayIso),
+    ).toEqual({ error: "Enter a whole number (0 or greater)." });
   });
 });

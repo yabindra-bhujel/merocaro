@@ -11,7 +11,9 @@ import {
 
 export type ConversionDirection = "bs-to-ad" | "ad-to-bs";
 export type DateToolsTab = "converter" | "calculator";
-export type CalculatorMode = "age" | "difference";
+export type CalculatorMode = "age" | "difference" | "offset";
+export type OffsetDirection = "add" | "subtract";
+export type OffsetUnit = "days" | "weeks" | "months";
 
 const WEEKDAY_FORMATTER = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -413,4 +415,76 @@ export function formatRelativeDays(offset: number): string {
   const abs = Math.abs(offset);
   const unit = abs === 1 ? "day" : "days";
   return offset > 0 ? `In ${abs} ${unit}` : `${abs} ${unit} ago`;
+}
+
+export interface DateOffsetResult {
+  adIso: string;
+  bsIso: string;
+  adReadable: string;
+  bsReadable: string;
+  weekday: string;
+  offsetFromToday: number;
+}
+
+export function calculateDateOffset(
+  baseAdIso: string,
+  amount: number,
+  unit: OffsetUnit,
+  direction: OffsetDirection,
+  system: CalendarSystemPreference,
+  todayIso: string,
+): DateOffsetResult | { error: string } {
+  if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount < 0) {
+    return { error: "Enter a whole number (0 or greater)." };
+  }
+
+  const signed = direction === "subtract" ? -amount : amount;
+  let resultAdIso: string;
+
+  try {
+    if (unit === "days" || unit === "weeks") {
+      const deltaDays = unit === "weeks" ? signed * 7 : signed;
+      const base = parseIsoParts(baseAdIso);
+      const next = new Date(
+        Date.UTC(base.year, base.month - 1, base.day + deltaDays),
+      );
+      resultAdIso = formatIsoParts(
+        next.getUTCFullYear(),
+        next.getUTCMonth() + 1,
+        next.getUTCDate(),
+      );
+    } else if (system === "bs") {
+      const baseBs = toBsDate(baseAdIso);
+      const totalMonths = baseBs.year * 12 + (baseBs.month - 1) + signed;
+      const targetYear = Math.floor(totalMonths / 12);
+      const targetMonth = ((totalMonths % 12) + 12) % 12 + 1;
+      const maxDay = getBsDaysInMonth(targetYear, targetMonth);
+      resultAdIso = toAdIso(targetYear, targetMonth, Math.min(baseBs.day, maxDay));
+    } else {
+      const baseAd = parseIsoParts(baseAdIso);
+      const totalMonths = baseAd.year * 12 + (baseAd.month - 1) + signed;
+      const targetYear = Math.floor(totalMonths / 12);
+      const targetMonth = ((totalMonths % 12) + 12) % 12 + 1;
+      const maxDay = getDaysInAdMonth(targetYear, targetMonth);
+      resultAdIso = formatIsoParts(
+        targetYear,
+        targetMonth,
+        Math.min(baseAd.day, maxDay),
+      );
+    }
+
+    const bsIso = formatBsIso(resultAdIso);
+    return {
+      adIso: resultAdIso,
+      bsIso,
+      adReadable: formatAdReadable(resultAdIso),
+      bsReadable: formatBsReadable(resultAdIso),
+      weekday: formatWeekday(resultAdIso),
+      offsetFromToday: getDayOffsetFromToday(resultAdIso, todayIso),
+    };
+  } catch {
+    return {
+      error: "Result falls outside the supported BS range (2000–2090).",
+    };
+  }
 }

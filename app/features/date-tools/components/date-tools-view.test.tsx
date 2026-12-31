@@ -53,5 +53,19 @@ describe("DateToolsView", () => {
 
     expect(screen.getAllByText("15").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/2 weeks, 1 day/)).toBeInTheDocument();
+
+    const offsetButton = screen.getByRole("button", { name: "Add / Subtract" });
+    await user.click(offsetButton);
+    expect(offsetButton).toHaveAttribute("aria-pressed", "true");
+
+    const startDate = screen.getByLabelText("Start Date");
+    await user.clear(startDate);
+    await user.type(startDate, "2026-12-01");
+
+    const amount = screen.getByLabelText("Offset");
+    await user.clear(amount);
+    await user.type(amount, "10");
+
+    expect(screen.getByText("2026-12-11")).toBeInTheDocument();
   });
 });

@@ -30,6 +30,7 @@ const CALCULATOR_MODE_OPTIONS: readonly {
 }[] = [
   { value: "age", label: "Age at Date" },
   { value: "difference", label: "Date Difference" },
+  { value: "offset", label: "Add / Subtract" },
 ];
 
 export function DateToolsView({ tab = "converter" }: DateToolsViewProps) {
