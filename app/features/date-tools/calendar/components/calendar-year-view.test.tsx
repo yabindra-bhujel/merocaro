@@ -54,4 +54,29 @@ describe("CalendarYearView", () => {
     await user.click(screen.getByRole("button", { name: "Poush" }));
     expect(onSelectMonth).toHaveBeenCalledWith(2083, 9);
   });
+
+  it("switches to Fiscal Year view (Shrawan–Asar) with day counts and AD ranges", async () => {
+    const user = userEvent.setup();
+    const onSelectMonth = vi.fn();
+
+    render(
+      <CalendarYearView
+        year={2083}
+        calendarSystem="bs"
+        todayIso="2026-12-30"
+        selectedDate="2026-12-30"
+        onSelectMonth={onSelectMonth}
+        onSelectDay={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Fiscal Year" }));
+
+    expect(screen.getByText("FY 2083/84")).toBeVisible();
+    expect(screen.getByText(/Shrawan 2083 – Asar 2084/)).toBeVisible();
+    expect(screen.getByText(/365 days|366 days/)).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: /Baisakh 2084/ }));
+    expect(onSelectMonth).toHaveBeenCalledWith(2084, 1);
+  });
 });
