@@ -5,3 +5,10 @@
 # React Router
 /.react-router/
 /build/
+
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/
+/e2e-output.txt
+/e2e/artifacts/
