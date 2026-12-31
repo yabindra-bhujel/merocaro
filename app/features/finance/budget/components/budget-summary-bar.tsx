@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 
 import { cn } from "~/lib/utils";
 
@@ -37,7 +37,7 @@ export function BudgetSummaryBar({
     setEditingLimit(true);
   }
 
-  async function commitLimit(event?: FormEvent) {
+  async function commitLimit(event?: SubmitEvent<HTMLFormElement>) {
     event?.preventDefault();
     if (savingLimitRef.current || !editingLimit) {
       return;

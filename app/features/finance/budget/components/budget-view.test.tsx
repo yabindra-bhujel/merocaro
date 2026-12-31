@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BudgetView } from "./budget-view";
@@ -89,7 +90,11 @@ describe("BudgetView", () => {
 
   it("supports inline row creation, budget limit, filtering, and confirmed delete dialog", async () => {
     const user = userEvent.setup();
-    render(<BudgetView />);
+    render(
+      <MemoryRouter initialEntries={["/budget"]}>
+        <BudgetView />
+      </MemoryRouter>,
+    );
 
     expect(
       screen.queryByRole("button", { name: "Add row" }),
@@ -155,9 +160,15 @@ describe("BudgetView", () => {
 
   it("displays BS period heading and BS YYYY-MM-DD date input when calendar system is BS", async () => {
     window.localStorage.setItem("slate.calendar.system", "bs");
-    render(<BudgetView />);
+    render(
+      <MemoryRouter initialEntries={["/budget"]}>
+        <BudgetView />
+      </MemoryRouter>,
+    );
 
-    expect(await screen.findByText(/Date \(BS\)/i)).toBeVisible();
+    expect(
+      await screen.findByRole("columnheader", { name: /Date \(BS\)/i }),
+    ).toBeVisible();
     const newDateInput = screen.getByRole("textbox", { name: "New entry date" });
     expect((newDateInput as HTMLInputElement).value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });

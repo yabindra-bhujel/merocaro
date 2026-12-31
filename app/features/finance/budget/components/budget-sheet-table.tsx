@@ -1,6 +1,6 @@
-import { useRef, useState, type FormEvent } from "react";
-import { Plus } from "lucide-react";
+import { useRef, useState, type SubmitEvent } from "react";
 
+import { Input } from "~/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -22,13 +22,17 @@ import {
   formatCurrency,
   parseAmountInput,
 } from "../utils/budget-format";
-import {
-  CELL_INPUT_CLASS,
-  CELL_SELECT_TRIGGER_CLASS,
-} from "./budget-cell-styles";
+import { BudgetAddBar, BudgetAddField } from "./budget-add-bar";
 import { BudgetDateCellInput } from "./budget-date-cell-input";
 import { BudgetDeleteDialog } from "./budget-delete-dialog";
 import { BudgetSheetRow } from "./budget-sheet-row";
+import {
+  BUDGET_TH_CLASS,
+  BudgetTable,
+  BudgetTableEmpty,
+  BudgetTableFooter,
+  BudgetTableHead,
+} from "./budget-table";
 
 interface BudgetSheetTableProps {
   entries: readonly BudgetEntry[];
@@ -81,7 +85,7 @@ export function BudgetSheetTable({
     }
   }
 
-  async function handleAdd(event?: FormEvent) {
+  async function handleAdd(event?: SubmitEvent<HTMLFormElement>) {
     event?.preventDefault();
     const trimmedTitle = newTitle.trim();
     if (!trimmedTitle) {
@@ -113,39 +117,133 @@ export function BudgetSheetTable({
   }
 
   return (
-    <div className="scroll-region flex-1 bg-background">
-      <table className="w-full border-collapse text-left">
-        <thead className="sticky top-0 z-10 bg-muted/60 backdrop-blur-xs">
-          <tr className="border-b border-border text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-            <th className="w-34 border-r border-border/70 px-2.5 py-2">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
+      <BudgetAddBar onSubmit={(event) => void handleAdd(event)}>
+        <BudgetAddField
+          label={`Date (${calendarSystem.toUpperCase()})`}
+          className="w-32"
+        >
+          <div className="h-8 overflow-hidden rounded-md border border-input bg-transparent">
+            <BudgetDateCellInput
+              key={`${calendarSystem}-${effectiveDate}`}
+              value={effectiveDate}
+              calendarSystem={calendarSystem}
+              ariaLabel="New entry date"
+              onChange={setNewDate}
+            />
+          </div>
+        </BudgetAddField>
+
+        <BudgetAddField
+          label="Item"
+          htmlFor="new-expense-item"
+          className="min-w-44 flex-1"
+        >
+          <Input
+            ref={addInputRef}
+            id="new-expense-item"
+            type="text"
+            value={newTitle}
+            aria-label="New entry item"
+            placeholder="e.g., Lunch, Groceries"
+            onChange={(e) => setNewTitle(e.target.value)}
+            className="h-8 text-xs"
+          />
+        </BudgetAddField>
+
+        <BudgetAddField
+          label="Category"
+          htmlFor="new-expense-category"
+          className="w-32"
+        >
+          <Select value={newCategory} onValueChange={setNewCategory}>
+            <SelectTrigger
+              id="new-expense-category"
+              aria-label="New entry category"
+              size="sm"
+              className="h-8 w-full text-xs"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="start">
+              {DEFAULT_BUDGET_CATEGORIES.map((category) => (
+                <SelectItem key={category} value={category} className="text-xs">
+                  {category}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </BudgetAddField>
+
+        <BudgetAddField
+          label="Amount (NPR)"
+          htmlFor="new-expense-amount"
+          className="w-28"
+        >
+          <Input
+            id="new-expense-amount"
+            type="text"
+            value={newAmount}
+            aria-label="New entry amount"
+            inputMode="decimal"
+            placeholder="0"
+            aria-invalid={amountError}
+            onChange={(e) => {
+              setNewAmount(e.target.value);
+              if (amountError) setAmountError(false);
+            }}
+            className={cn(
+              "h-8 text-right font-mono text-xs tabular-nums",
+              amountError && "border-destructive ring-1 ring-destructive",
+            )}
+          />
+        </BudgetAddField>
+
+        <BudgetAddField
+          label="Note"
+          htmlFor="new-expense-note"
+          className="min-w-36 flex-1"
+        >
+          <Input
+            id="new-expense-note"
+            type="text"
+            value={newNote}
+            aria-label="New entry note"
+            placeholder="Optional note…"
+            onChange={(e) => setNewNote(e.target.value)}
+            className="h-8 text-xs"
+          />
+        </BudgetAddField>
+      </BudgetAddBar>
+
+      <BudgetTable>
+        <BudgetTableHead>
+          <tr>
+            <th className={cn(BUDGET_TH_CLASS, "w-34")}>
               Date ({calendarSystem.toUpperCase()})
             </th>
-            <th className="border-r border-border/70 px-2.5 py-2">Item</th>
-            <th className="w-36 border-r border-border/70 px-2.5 py-2">
-              Category
-            </th>
-            <th className="w-36 border-r border-border/70 px-2.5 py-2 text-right">
+            <th className={BUDGET_TH_CLASS}>Item</th>
+            <th className={cn(BUDGET_TH_CLASS, "w-36")}>Category</th>
+            <th className={cn(BUDGET_TH_CLASS, "w-36 text-right")}>
               Amount (NPR)
             </th>
-            <th className="w-64 border-r border-border/70 px-2.5 py-2">Note</th>
-            <th className="w-10 px-1 py-2">
+            <th className={cn(BUDGET_TH_CLASS, "w-64")}>Note</th>
+            <th className={cn(BUDGET_TH_CLASS, "w-10 px-1")}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
-        </thead>
+        </BudgetTableHead>
 
         <tbody>
           {entries.length === 0 ? (
-            <tr className="border-b border-border/70">
-              <td
-                colSpan={6}
-                className="px-4 py-8 text-center text-xs text-muted-foreground"
-              >
-                {hasActiveFilters
+            <BudgetTableEmpty
+              colSpan={6}
+              message={
+                hasActiveFilters
                   ? "No matching entries"
-                  : "No entries yet — add a row below."}
-              </td>
-            </tr>
+                  : "No entries yet — add one above."
+              }
+            />
           ) : (
             entries.map((entry) => (
               <BudgetSheetRow
@@ -158,128 +256,14 @@ export function BudgetSheetTable({
               />
             ))
           )}
-
-          {/* Inline quick-add sheet row */}
-          <tr className="border-b border-border bg-muted/20">
-            <td className="h-9 border-r border-border/70 p-0">
-              <BudgetDateCellInput
-                key={`${calendarSystem}-${effectiveDate}`}
-                value={effectiveDate}
-                calendarSystem={calendarSystem}
-                ariaLabel="New entry date"
-                onChange={setNewDate}
-              />
-            </td>
-            <td className="h-9 border-r border-border/70 p-0">
-              <input
-                ref={addInputRef}
-                type="text"
-                value={newTitle}
-                aria-label="New entry item"
-                placeholder="Add item…"
-                onChange={(e) => setNewTitle(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    void handleAdd();
-                  }
-                }}
-                className={CELL_INPUT_CLASS}
-              />
-            </td>
-            <td className="h-9 border-r border-border/70 p-0">
-              <Select value={newCategory} onValueChange={setNewCategory}>
-                <SelectTrigger
-                  aria-label="New entry category"
-                  className={CELL_SELECT_TRIGGER_CLASS}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent position="popper" align="start">
-                  {DEFAULT_BUDGET_CATEGORIES.map((category) => (
-                    <SelectItem
-                      key={category}
-                      value={category}
-                      className="text-xs"
-                    >
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </td>
-            <td className="h-9 border-r border-border/70 p-0">
-              <input
-                type="text"
-                value={newAmount}
-                aria-label="New entry amount"
-                inputMode="decimal"
-                placeholder="0"
-                aria-invalid={amountError}
-                onChange={(e) => {
-                  setNewAmount(e.target.value);
-                  if (amountError) setAmountError(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    void handleAdd();
-                  }
-                }}
-                className={cn(
-                  CELL_INPUT_CLASS,
-                  "text-right font-mono tabular-nums",
-                  amountError && "ring-2 ring-inset ring-destructive",
-                )}
-              />
-            </td>
-            <td className="h-9 border-r border-border/70 p-0">
-              <input
-                type="text"
-                value={newNote}
-                aria-label="New entry note"
-                placeholder="Optional note"
-                onChange={(e) => setNewNote(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    void handleAdd();
-                  }
-                }}
-                className={CELL_INPUT_CLASS}
-              />
-            </td>
-            <td className="h-9 p-0 text-center">
-              <button
-                type="button"
-                aria-label="Save new row"
-                onClick={() => void handleAdd()}
-                className="inline-flex size-7 items-center justify-center rounded text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <Plus className="size-3.5" aria-hidden="true" />
-              </button>
-            </td>
-          </tr>
         </tbody>
+      </BudgetTable>
 
-        <tfoot>
-          <tr className="border-b border-border bg-muted/45 text-xs font-semibold">
-            <td className="border-r border-border/70 px-2.5 py-2 text-muted-foreground">
-              Total
-            </td>
-            <td
-              colSpan={2}
-              className="border-r border-border/70 px-2.5 py-2 font-normal text-muted-foreground tabular-nums"
-            >
-              {entries.length} {entries.length === 1 ? "row" : "rows"}
-            </td>
-            <td className="border-r border-border/70 px-2.5 py-2 text-right font-mono text-foreground tabular-nums">
-              {formatCurrency(filteredSummary.spent, numberFormat)}
-            </td>
-            <td colSpan={2} className="px-2.5 py-2" />
-          </tr>
-        </tfoot>
-      </table>
+      <BudgetTableFooter
+        left={`${entries.length} ${entries.length === 1 ? "row" : "rows"}`}
+        label="Total"
+        value={formatCurrency(filteredSummary.spent, numberFormat)}
+      />
 
       <BudgetDeleteDialog
         entry={pendingDelete}
