@@ -1,5 +1,7 @@
 import type { SqlDatabase, SqlParam } from "./database";
 
+export type DatabaseStorageMode = "unknown" | "opfs" | "memory";
+
 interface PendingRequest {
   resolve: (value: Record<string, unknown>[] | undefined) => void;
   reject: (reason?: unknown) => void;
@@ -10,9 +12,33 @@ interface WorkerResponse {
   ok: boolean;
   rows?: Record<string, unknown>[];
   error?: string;
+  storageMode?: "opfs" | "memory";
 }
 
 let sharedClient: SqlDatabase | null = null;
+let currentStorageMode: DatabaseStorageMode = "unknown";
+const storageModeListeners = new Set<() => void>();
+
+function setDatabaseStorageMode(next: DatabaseStorageMode): void {
+  if (currentStorageMode === next) {
+    return;
+  }
+  currentStorageMode = next;
+  for (const listener of storageModeListeners) {
+    listener();
+  }
+}
+
+export function getDatabaseStorageMode(): DatabaseStorageMode {
+  return currentStorageMode;
+}
+
+export function subscribeToDatabaseStorageMode(listener: () => void): () => void {
+  storageModeListeners.add(listener);
+  return () => {
+    storageModeListeners.delete(listener);
+  };
+}
 
 function createWorkerClient(): SqlDatabase {
   let worker: Worker | null = null;
@@ -30,6 +56,10 @@ function createWorkerClient(): SqlDatabase {
 
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const response = event.data;
+      if (response.storageMode === "opfs" || response.storageMode === "memory") {
+        setDatabaseStorageMode(response.storageMode);
+      }
+
       const entry = pending.get(response.id);
       if (!entry) {
         return;

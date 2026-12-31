@@ -1,11 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { TooltipProvider } from "~/components/ui/tooltip";
 
 import { AppShell } from "./app-shell";
+
+const mockStorageState = vi.hoisted(() => ({
+  mode: "unknown" as "unknown" | "opfs" | "memory",
+}));
+
+vi.mock("~/lib/db/sqlite-client", () => ({
+  getDatabaseStorageMode: () => mockStorageState.mode,
+  subscribeToDatabaseStorageMode: () => () => {},
+}));
 
 function renderShell(initialEntry = "/calendar") {
   return render(
@@ -90,5 +99,23 @@ describe("AppShell", () => {
     await user.click(financeButton);
     expect(financeButton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "Budget" })).toBeInTheDocument();
+  });
+
+  it("shows dismissible warning banner when running in temporary memory storage mode", async () => {
+    mockStorageState.mode = "memory";
+    const user = userEvent.setup();
+    renderShell("/calendar");
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent(/Temporary storage mode/i);
+    expect(screen.getByRole("link", { name: "Export backup" })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Dismiss storage warning" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    mockStorageState.mode = "unknown";
   });
 });

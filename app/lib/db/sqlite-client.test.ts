@@ -9,8 +9,8 @@ class FakeWorker {
     this.lastMessage = message;
   }
 
-  emitSuccess(id: number, rows?: Record<string, unknown>[]) {
-    this.onmessage?.({ data: { id, ok: true, rows } } as MessageEvent);
+  emitSuccess(id: number, rows?: Record<string, unknown>[], storageMode?: "opfs" | "memory") {
+    this.onmessage?.({ data: { id, ok: true, rows, storageMode } } as MessageEvent);
   }
 
   emitError(id: number, error: string) {
@@ -65,5 +65,48 @@ describe("sqlite-client", () => {
     const crashedQuery = db.query("SELECT 1");
     worker.emitWorkerFailure("worker crashed");
     await expect(crashedQuery).rejects.toThrow("worker crashed");
+  });
+
+  it("tracks and notifies storageMode changes from worker responses", async () => {
+    const instances: FakeWorker[] = [];
+    vi.stubGlobal(
+      "Worker",
+      class extends FakeWorker {
+        constructor() {
+          super();
+          instances.push(this);
+        }
+      },
+    );
+
+    const { getLocalDatabase, getDatabaseStorageMode, subscribeToDatabaseStorageMode } =
+      await import("./sqlite-client");
+
+    expect(getDatabaseStorageMode()).toBe("unknown");
+    const listener = vi.fn();
+    const unsubscribe = subscribeToDatabaseStorageMode(listener);
+
+    const db = getLocalDatabase();
+    const first = db.exec("SELECT 1");
+    const worker = instances[0];
+    worker.emitSuccess(worker.lastMessage!.id, undefined, "memory");
+    await first;
+
+    expect(getDatabaseStorageMode()).toBe("memory");
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    // Duplicate storageMode does not re-notify listeners.
+    const second = db.exec("SELECT 2");
+    worker.emitSuccess(worker.lastMessage!.id, undefined, "memory");
+    await second;
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
+    const third = db.exec("SELECT 3");
+    worker.emitSuccess(worker.lastMessage!.id, undefined, "opfs");
+    await third;
+
+    expect(getDatabaseStorageMode()).toBe("opfs");
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 });
