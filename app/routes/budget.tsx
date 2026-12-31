@@ -1,4 +1,4 @@
-import { BudgetView } from "~/features/budget";
+import { BudgetView } from "~/features/finance";
 
 export function meta() {
   return [{ title: "Budget · Slate" }];
