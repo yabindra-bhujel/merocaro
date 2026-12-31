@@ -1,6 +1,20 @@
-import NepaliDate from "nepali-date-converter";
+import {
+  BS_MONTH_NAMES,
+  BS_SHORT_MONTH_NAMES,
+  getBsDaysInMonth,
+  toAdIso,
+  toBsDate,
+} from "~/lib/nepali-date";
 
 import { getNepalHolidayByBsDate } from "../data/nepal-holidays";
+
+export {
+  BS_MONTH_NAMES,
+  BS_SHORT_MONTH_NAMES,
+  getBsDaysInMonth,
+  toAdIso,
+  toBsDate,
+};
 import type {
   CalendarDayCell,
   CalendarMonth,
@@ -21,21 +35,6 @@ import {
 
 export const NEPAL_TIME_ZONE = "Asia/Kathmandu";
 
-export const BS_MONTH_NAMES = [
-  "Baisakh",
-  "Jestha",
-  "Asar",
-  "Shrawan",
-  "Bhadra",
-  "Aswin",
-  "Kartik",
-  "Mangsir",
-  "Poush",
-  "Magh",
-  "Falgun",
-  "Chaitra",
-] as const;
-
 const LONG_WEEKDAY_FORMATTER = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
 });
@@ -44,13 +43,48 @@ const SHORT_AD_MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "short",
 });
 
+const SHORT_AD_MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+});
+
+export const BS_NEPALI_MONTH_NAMES = [
+  "वैशाख",
+  "जेठ",
+  "असार",
+  "साउन",
+  "भदौ",
+  "असोज",
+  "कात्तिक",
+  "मंसिर",
+  "पुष",
+  "माघ",
+  "फागुन",
+  "चैत",
+] as const;
+
+export const NEPALI_WEEKDAYS = [
+  "आइतबार",
+  "सोमबार",
+  "मंगलबार",
+  "बुधबार",
+  "बिहीबार",
+  "शुक्रबार",
+  "शनिबार",
+] as const;
+
+const DEVANAGARI_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"] as const;
+
+export function toDevanagariDigits(value: number | string): string {
+  return String(value).replace(
+    /\d/g,
+    (digit) => DEVANAGARI_DIGITS[Number(digit)] ?? digit,
+  );
+}
+
 function toLocalJsDate(adIso: string): Date {
   const { year, month, day } = parseIsoDate(adIso);
   return new Date(year, month - 1, day);
-}
-
-function fromJsDateToAdIso(date: Date): string {
-  return formatIsoDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
 export function getNowInTimeZone(
@@ -104,37 +138,22 @@ export function getCurrentMinutesForSystem(
   ).minutesOfDay;
 }
 
-export function toBsDate(adIso: string): {
-  year: number;
-  month: number; // 1-12
-  day: number;
-} {
-  const bs = new NepaliDate(toLocalJsDate(adIso)).getBS();
-  return {
-    year: bs.year,
-    month: bs.month + 1,
-    day: bs.date,
-  };
-}
-
-export function toAdIso(bsYear: number, bsMonth: number, bsDay: number): string {
-  const nd = new NepaliDate(bsYear, bsMonth - 1, bsDay);
-  return fromJsDateToAdIso(nd.toJsDate());
-}
-
-export function getBsDaysInMonth(bsYear: number, bsMonth: number): number {
-  const startAd = new NepaliDate(bsYear, bsMonth - 1, 1).toJsDate();
-  const next = shiftMonth({ year: bsYear, month: bsMonth }, 1);
-  const nextStartAd = new NepaliDate(next.year, next.month - 1, 1).toJsDate();
-  return Math.round((nextStartAd.getTime() - startAd.getTime()) / 86_400_000);
-}
-
 export function formatBsMonthName(month: number): string {
   return BS_MONTH_NAMES[month - 1] ?? BS_MONTH_NAMES[0];
 }
 
 export function formatBsMonthLabel({ year, month }: CalendarMonth): string {
   return `${formatBsMonthName(month)} ${year}`;
+}
+
+export function getFiscalYearStartYear(bsYear: number, bsMonth: number): number {
+  // Nepali fiscal years run from Shrawan (month 4) through Asar (month 3 of next year).
+  return bsMonth >= 4 ? bsYear : bsYear - 1;
+}
+
+export function formatFiscalYearLabel(startBsYear: number): string {
+  const endShort = String((startBsYear + 1) % 100).padStart(2, "0");
+  return `FY ${startBsYear}/${endShort}`;
 }
 
 export function formatBsDayHeading(adIso: string): string {
@@ -148,6 +167,17 @@ export function formatCompactBsDate(adIso: string): string {
   return `${formatBsMonthName(bs.month)} ${bs.day}, ${bs.year}`;
 }
 
+export function formatCompactBsDateNepali(adIso: string): string {
+  const bs = toBsDate(adIso);
+  const monthName = BS_NEPALI_MONTH_NAMES[bs.month - 1] ?? BS_NEPALI_MONTH_NAMES[0];
+  return `${monthName} ${toDevanagariDigits(bs.day)}, ${toDevanagariDigits(bs.year)}`;
+}
+
+export function formatNepaliWeekday(adIso: string): string {
+  const weekdayIndex = toLocalJsDate(adIso).getDay();
+  return NEPALI_WEEKDAYS[weekdayIndex] ?? NEPALI_WEEKDAYS[0];
+}
+
 function formatAdHint(adIso: string): string {
   const { day } = parseIsoDate(adIso);
   if (day === 1) {
@@ -157,9 +187,81 @@ function formatAdHint(adIso: string): string {
   return String(day);
 }
 
-export function getNepalHoliday(adIso: string): string | null {
+function formatBsHint(adIso: string): string {
   const bs = toBsDate(adIso);
-  return getNepalHolidayByBsDate(bs.year, bs.month, bs.day);
+  if (bs.day === 1) {
+    const shortMonth = BS_SHORT_MONTH_NAMES[bs.month - 1] ?? BS_SHORT_MONTH_NAMES[0];
+    return `${shortMonth} 1`;
+  }
+  return String(bs.day);
+}
+
+export function getNepalHoliday(adIso: string): string | null {
+  try {
+    const bs = toBsDate(adIso);
+    return getNepalHolidayByBsDate(bs.year, bs.month, bs.day);
+  } catch {
+    return null;
+  }
+}
+
+export function formatCounterpartRangeLabel(
+  anchorDate: string,
+  view: CalendarViewMode,
+  system: CalendarSystem,
+): string | null {
+  try {
+    if (view === "year") {
+      if (system === "bs") {
+        const bsYear = toBsDate(anchorDate).year;
+        const startAd = parseIsoDate(toAdIso(bsYear, 1, 1)).year;
+        const endAd = parseIsoDate(
+          toAdIso(bsYear, 12, getBsDaysInMonth(bsYear, 12)),
+        ).year;
+        return startAd === endAd ? `${startAd} AD` : `${startAd}–${endAd} AD`;
+      }
+      const adYear = parseIsoDate(anchorDate).year;
+      const startBs = toBsDate(formatIsoDate(adYear, 1, 1)).year;
+      const endBs = toBsDate(formatIsoDate(adYear, 12, 31)).year;
+      return startBs === endBs ? `${startBs} BS` : `${startBs}–${endBs} BS`;
+    }
+
+    if (system === "bs") {
+      const bs = toBsDate(anchorDate);
+      const startIso = toAdIso(bs.year, bs.month, 1);
+      const endIso = toAdIso(
+        bs.year,
+        bs.month,
+        getBsDaysInMonth(bs.year, bs.month),
+      );
+      const startParts = parseIsoDate(startIso);
+      const endParts = parseIsoDate(endIso);
+      if (
+        startParts.year === endParts.year &&
+        startParts.month === endParts.month
+      ) {
+        return SHORT_AD_MONTH_YEAR_FORMATTER.format(toLocalJsDate(startIso));
+      }
+      if (startParts.year === endParts.year) {
+        return `${SHORT_AD_MONTH_FORMATTER.format(toLocalJsDate(startIso))} – ${SHORT_AD_MONTH_YEAR_FORMATTER.format(toLocalJsDate(endIso))}`;
+      }
+      return `${SHORT_AD_MONTH_YEAR_FORMATTER.format(toLocalJsDate(startIso))} – ${SHORT_AD_MONTH_YEAR_FORMATTER.format(toLocalJsDate(endIso))}`;
+    }
+
+    const ad = getMonthFromDate(anchorDate);
+    const startBs = toBsDate(formatIsoDate(ad.year, ad.month, 1));
+    const lastDay = new Date(ad.year, ad.month, 0).getDate();
+    const endBs = toBsDate(formatIsoDate(ad.year, ad.month, lastDay));
+    if (startBs.year === endBs.year && startBs.month === endBs.month) {
+      return `${formatBsMonthName(startBs.month)} ${startBs.year}`;
+    }
+    if (startBs.year === endBs.year) {
+      return `${formatBsMonthName(startBs.month)} – ${formatBsMonthName(endBs.month)} ${endBs.year}`;
+    }
+    return `${formatBsMonthName(startBs.month)} ${startBs.year} – ${formatBsMonthName(endBs.month)} ${endBs.year}`;
+  } catch {
+    return null;
+  }
 }
 
 export function buildBsMonthGrid(
@@ -263,7 +365,18 @@ export function buildMonthGridForSystem(
     return buildBsMonthGrid(month, todayIso);
   }
 
-  return buildMonthGrid(month, todayIso);
+  return buildMonthGrid(month, todayIso).map((cell) => {
+    let secondaryLabel: string | undefined;
+    try {
+      secondaryLabel = formatBsHint(cell.date);
+    } catch {
+      secondaryLabel = undefined;
+    }
+    return {
+      ...cell,
+      ...(secondaryLabel ? { secondaryLabel } : {}),
+    };
+  });
 }
 
 export function getMonthStartAdIso(

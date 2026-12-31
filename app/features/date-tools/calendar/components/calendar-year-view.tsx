@@ -7,6 +7,7 @@ import { parseIsoDate, WEEKDAY_LABELS } from "../utils/date-grid";
 import { getCellTone, getWeekdayTone } from "../utils/day-tone";
 import {
   buildMonthGridForSystem,
+  formatFiscalYearLabel,
   formatMonthNameForSystem,
   getBsDaysInMonth,
   toAdIso,
@@ -50,11 +51,6 @@ function buildMonthEntries(
     const month = index + 1;
     return { year, month, key: `${year}-${month}` };
   });
-}
-
-function formatFiscalYearLabel(startBsYear: number): string {
-  const endShort = String((startBsYear + 1) % 100).padStart(2, "0");
-  return `FY ${startBsYear}/${endShort}`;
 }
 
 interface CalendarYearViewProps {

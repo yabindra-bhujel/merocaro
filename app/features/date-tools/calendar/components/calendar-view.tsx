@@ -71,6 +71,7 @@ export function CalendarView() {
         selectedDate={selectedDate}
         calendarSystem={calendarSystem}
         nowMinutes={nowMinutes}
+        todayIso={todayIso}
       />
     </WorkspaceFrame>
   );

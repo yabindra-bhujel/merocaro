@@ -131,6 +131,21 @@ export function formatShortWeekday(isoDate: string): string {
   return SHORT_WEEKDAY_FORMATTER.format(toLocalDate(isoDate));
 }
 
+const MS_PER_DAY = 86_400_000;
+
+/** Returns whole calendar days (target - base) using UTC to avoid DST shifts. */
+export function getDayOffset(targetIso: string, baseIso: string): number {
+  const target = parseIsoDate(targetIso);
+  const base = parseIsoDate(baseIso);
+  const targetUtc = Math.floor(
+    Date.UTC(target.year, target.month - 1, target.day) / MS_PER_DAY,
+  );
+  const baseUtc = Math.floor(
+    Date.UTC(base.year, base.month - 1, base.day) / MS_PER_DAY,
+  );
+  return targetUtc - baseUtc;
+}
+
 export function formatMinutesAsClock(minutesOfDay: number): string {
   const normalized = ((minutesOfDay % 1440) + 1440) % 1440;
   return `${pad2(Math.floor(normalized / 60))}:${pad2(normalized % 60)}`;

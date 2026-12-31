@@ -29,6 +29,7 @@ describe("CalendarToolbar", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "December 2026" }),
     ).toBeVisible();
+    expect(screen.getByText("Mangsir – Poush 2083")).toBeVisible();
     expect(screen.getByRole("button", { name: "Today" })).toHaveAttribute(
       "title",
       "Today (T)",
@@ -80,6 +81,7 @@ describe("CalendarToolbar", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Poush 2083" }),
     ).toBeVisible();
+    expect(screen.getByText("Dec 2026 – Jan 2027")).toBeVisible();
 
     rerender(
       <CalendarToolbar

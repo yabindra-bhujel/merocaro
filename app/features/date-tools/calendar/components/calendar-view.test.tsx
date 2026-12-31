@@ -26,12 +26,13 @@ describe("CalendarView", () => {
 
     await user.click(screen.getByRole("button", { name: "2026-12-15" }));
     expect(screen.getByText("Dec 15, 2026 (Tue)")).toBeVisible();
-    expect(screen.getByText("Mangsir 29, 2083")).toBeVisible();
+    expect(screen.getByText("मंसिर २९, २०८३")).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "BS" }));
     expect(
       screen.getByRole("heading", { level: 1, name: "Poush 2083" }),
     ).toBeVisible();
+    expect(screen.getByText("Dec 2026 – Jan 2027")).toBeVisible();
     expect(screen.getByText("16:35 NPT")).toBeVisible();
 
     fireEvent.keyDown(window, { key: "y" });

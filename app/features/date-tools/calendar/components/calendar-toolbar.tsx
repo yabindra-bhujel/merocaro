@@ -4,7 +4,10 @@ import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
 import type { CalendarSystem, CalendarViewMode } from "../types";
-import { formatHeadingForSystem } from "../utils/nepali-calendar";
+import {
+  formatCounterpartRangeLabel,
+  formatHeadingForSystem,
+} from "../utils/nepali-calendar";
 
 const VIEW_OPTIONS: readonly {
   value: CalendarViewMode;
@@ -41,12 +44,25 @@ export function CalendarToolbar({
   onNext,
   onToday,
 }: CalendarToolbarProps) {
+  const counterpartRange = formatCounterpartRangeLabel(
+    anchorDate,
+    view,
+    calendarSystem,
+  );
+
   return (
     <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
       <div className="flex min-w-0 items-center gap-3">
-        <h1 className="truncate text-base font-semibold tracking-tight text-foreground tabular-nums">
-          {formatHeadingForSystem(anchorDate, view, calendarSystem)}
-        </h1>
+        <div className="flex min-w-0 items-baseline gap-2.5">
+          <h1 className="truncate text-base font-semibold tracking-tight text-foreground tabular-nums">
+            {formatHeadingForSystem(anchorDate, view, calendarSystem)}
+          </h1>
+          {counterpartRange ? (
+            <span className="hidden truncate text-xs text-muted-foreground tabular-nums sm:inline">
+              {counterpartRange}
+            </span>
+          ) : null}
+        </div>
 
         <div className="flex shrink-0 items-center gap-1">
           <Button
