@@ -26,6 +26,7 @@ import {
   DOC_PREVIEW_INTRO,
   getDocHeading,
 } from "../utils/invoice-math";
+import { InvoiceRubberStamp } from "./invoice-rubber-stamp";
 
 interface InvoiceA4PreviewProps {
   doc: BusinessDocument;
@@ -93,15 +94,6 @@ export function InvoiceA4Preview({ doc, calendarSystem, numberFormat }: InvoiceA
 
         <div className="relative min-w-0 text-right">
           <h1 className="text-2xl font-bold tracking-tight text-neutral-950">{heading}</h1>
-          {showPaidStamp ? (
-            <span className="mt-2 inline-block rounded-sm bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-emerald-700 uppercase">
-              Paid
-            </span>
-          ) : showOverdueStamp ? (
-            <span className="mt-2 inline-block rounded-sm bg-rose-50 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-rose-700 uppercase">
-              Overdue
-            </span>
-          ) : null}
           <dl className="mt-4 space-y-1.5 text-left text-[12px] sm:ml-auto sm:w-max sm:text-right print:ml-auto print:w-max print:text-right">
             <div className="flex justify-between gap-6 sm:justify-end">
               <dt className="text-neutral-500">No.</dt>
@@ -239,7 +231,7 @@ export function InvoiceA4Preview({ doc, calendarSystem, numberFormat }: InvoiceA
       </section>
 
       <section className="mb-6 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between print:flex-row">
-        <div className="min-w-0 flex-1 space-y-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
           {policy.showAmountInWords ? (
             <div>
               <p className="text-[10px] font-semibold tracking-widest text-neutral-400 uppercase">
@@ -248,6 +240,16 @@ export function InvoiceA4Preview({ doc, calendarSystem, numberFormat }: InvoiceA
               <p className="mt-1 text-[12px] leading-relaxed text-neutral-600">
                 {amountToWordsNpr(totals.grandTotal)}
               </p>
+            </div>
+          ) : null}
+
+          {showPaidStamp ? (
+            <div className="pt-1" aria-label="Paid stamp">
+              <InvoiceRubberStamp label="PAID" className="h-14 w-36 -rotate-[6deg]" />
+            </div>
+          ) : showOverdueStamp ? (
+            <div className="pt-1" aria-label="Overdue stamp">
+              <InvoiceRubberStamp label="OVERDUE" className="h-14 w-40 -rotate-[6deg]" />
             </div>
           ) : null}
         </div>
