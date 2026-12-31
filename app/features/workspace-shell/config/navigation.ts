@@ -106,6 +106,33 @@ function matchesPath(pathname: string, target: string): boolean {
   return pathname === target || pathname.startsWith(`${target}/`);
 }
 
+export function filterVisibleNavItems(
+  items: readonly AppNavItem[],
+  hiddenIds: ReadonlySet<string>,
+): AppNavItem[] {
+  const visible: AppNavItem[] = [];
+
+  for (const item of items) {
+    if (hiddenIds.has(item.id)) {
+      continue;
+    }
+
+    if (item.children) {
+      const children = item.children.filter((child) => !hiddenIds.has(child.id));
+      // Hide empty parent groups when every child item is turned off.
+      if (children.length === 0) {
+        continue;
+      }
+      visible.push({ ...item, children });
+      continue;
+    }
+
+    visible.push(item);
+  }
+
+  return visible;
+}
+
 export function findNavItemByPath(pathname: string): AppNavItem | undefined {
   for (const item of ALL_NAV_ITEMS) {
     if (item.children) {

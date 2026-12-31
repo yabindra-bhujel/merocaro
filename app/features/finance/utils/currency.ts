@@ -1,3 +1,7 @@
+import { NUMBER_FORMAT_STORAGE_KEY } from "~/lib/preferences";
+
+export { NUMBER_FORMAT_STORAGE_KEY };
+
 export type CurrencyNumberFormat = "nepal" | "intl";
 
 // `en-IN` uses the South Asian lakh/crore grouping (e.g., 1,23,456.78) standard in Nepal.
@@ -8,8 +12,6 @@ const NEPAL_NUMBER_FORMATTER = new Intl.NumberFormat("en-IN", {
 const INTL_NUMBER_FORMATTER = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
-
-export const NUMBER_FORMAT_STORAGE_KEY = "slate.budget.numberFormat";
 
 export function readSavedNumberFormat(): CurrencyNumberFormat {
   if (typeof window === "undefined") {

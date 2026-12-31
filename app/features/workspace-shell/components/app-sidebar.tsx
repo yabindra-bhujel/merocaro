@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 
 import {
@@ -7,12 +8,31 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "~/components/ui/sidebar";
+import { readHiddenNavIds, subscribeToPreferences } from "~/lib/preferences";
 
-import { SYSTEM_NAV_ITEMS, WORKSPACE_NAV_ITEMS } from "../config/navigation";
+import {
+  filterVisibleNavItems,
+  SYSTEM_NAV_ITEMS,
+  WORKSPACE_NAV_ITEMS,
+} from "../config/navigation";
 import { SidebarNavGroup } from "./sidebar-nav-group";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
+  const [hiddenIds, setHiddenIds] = useState<string[]>(() =>
+    readHiddenNavIds(),
+  );
+
+  useEffect(() => {
+    return subscribeToPreferences(() => {
+      setHiddenIds(readHiddenNavIds());
+    });
+  }, []);
+
+  const visibleWorkspaceItems = useMemo(
+    () => filterVisibleNavItems(WORKSPACE_NAV_ITEMS, new Set(hiddenIds)),
+    [hiddenIds],
+  );
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
@@ -35,7 +55,7 @@ export function AppSidebar() {
       <SidebarContent className="scroll-region py-2">
         <nav aria-label="Workspace apps" className="flex flex-1 flex-col">
           <SidebarNavGroup
-            items={WORKSPACE_NAV_ITEMS}
+            items={visibleWorkspaceItems}
             activePath={pathname}
           />
           <div className="mt-auto">

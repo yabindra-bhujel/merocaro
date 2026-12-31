@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -9,14 +10,23 @@ import {
 
 import type { Route } from "./+types/root";
 import { TooltipProvider } from "~/components/ui/tooltip";
+import {
+  applyTheme,
+  readSavedTheme,
+  subscribeToPreferences,
+  THEME_STORAGE_KEY,
+} from "~/lib/preferences";
 import "./app.css";
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <Meta />
         <Links />
       </head>
@@ -30,6 +40,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  useEffect(() => {
+    const syncTheme = () => applyTheme(readSavedTheme());
+    syncTheme();
+
+    const media =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+    const unsubscribePrefs = subscribeToPreferences(syncTheme);
+    media?.addEventListener("change", syncTheme);
+
+    return () => {
+      unsubscribePrefs();
+      media?.removeEventListener("change", syncTheme);
+    };
+  }, []);
+
   return <Outlet />;
 }
 

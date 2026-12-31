@@ -64,6 +64,18 @@ export function readSavedCalendarSystem(): CalendarSystemPreference {
   }
 }
 
+export function saveCalendarSystem(system: CalendarSystemPreference): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(CALENDAR_SYSTEM_STORAGE_KEY, system);
+  } catch {
+    // Ignore storage write errors.
+  }
+}
+
 export function parseIsoParts(adIso: string): DateParts {
   const [year, month, day] = adIso.split("-").map(Number);
   return { year, month, day };
