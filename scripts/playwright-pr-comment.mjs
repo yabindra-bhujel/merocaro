@@ -34,14 +34,14 @@ function buildVisualSection() {
   ];
 
   for (const item of report.results) {
-    if (item.status === "changed" || item.status === "size_mismatch") {
+    if (item.status === "changed" || item.status === "size_mismatch" || item.status === "missing") {
       const ratio =
         typeof item.diffRatio === "number" ? `${(item.diffRatio * 100).toFixed(2)}%` : item.status;
       lines.push(`| ${item.name} | ${ratio} |`);
     }
   }
 
-  lines.push("", "Diff images (CI artifact / local): `e2e/artifacts/diff/`");
+  lines.push("", "Diff images (local): `e2e/artifacts/diff/`");
   return lines.join("\n");
 }
 
@@ -60,14 +60,15 @@ function buildBody({ smokeFailed, logText, visualSection }) {
 
   if (logText.trim()) {
     const tail = logText.slice(-3500);
+    const fence = tail.includes("```") ? "````" : "```";
     lines.push(
       "",
       "<details>",
       "<summary>Smoke log (tail)</summary>",
       "",
-      "```",
+      fence,
       tail,
-      "```",
+      fence,
       "</details>",
     );
   }
@@ -104,10 +105,15 @@ function main() {
   const env = { ...process.env, GH_TOKEN: token };
   const existing = execFileSync(
     "gh",
-    ["api", `repos/${event.repository.full_name}/issues/${prNumber}/comments`, "--paginate"],
+    [
+      "api",
+      `repos/${event.repository.full_name}/issues/${prNumber}/comments`,
+      "--paginate",
+      "--slurp",
+    ],
     { encoding: "utf8", env },
   );
-  const comments = JSON.parse(existing);
+  const comments = JSON.parse(existing).flat();
   const prior = comments.find((comment) => comment.body?.includes(marker));
 
   if (prior) {

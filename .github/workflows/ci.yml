@@ -184,6 +184,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha }}
+          E2E_SKIP_PLAYWRIGHT_INSTALL: "1"
         run: |
           if ! git cat-file -e "${BASE_REF}:e2e/capture.spec.ts" 2>/dev/null; then
             echo "Base branch has no visual capture tests yet; skipping compare."

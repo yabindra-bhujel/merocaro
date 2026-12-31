@@ -68,7 +68,9 @@ const report = {
   baseDir,
   headDir,
   maxDiffRatio: MAX_DIFF_RATIO,
-  changed: results.filter((r) => r.status === "changed" || r.status === "size_mismatch"),
+  changed: results.filter(
+    (r) => r.status === "changed" || r.status === "size_mismatch" || r.status === "missing",
+  ),
   results,
   pass: !failed,
 };

@@ -1,9 +1,10 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, sep } from "node:path";
 
 const port = Number(process.env.PORT ?? 4173);
 const root = normalize(join(process.cwd(), "build/client"));
+const rootWithSep = root.endsWith(sep) ? root : `${root}${sep}`;
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -27,9 +28,15 @@ function securityHeaders(res) {
 }
 
 function resolvePath(urlPath) {
-  const decoded = decodeURIComponent(urlPath.split("?")[0]);
-  const safe = normalize(join(root, decoded)).replace(/\\/g, "/");
-  if (!safe.startsWith(root)) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath.split("?")[0]);
+  } catch {
+    return null;
+  }
+
+  const safe = normalize(join(root, decoded));
+  if (safe !== root && !safe.startsWith(rootWithSep)) {
     return null;
   }
 
@@ -65,5 +72,5 @@ createServer((req, res) => {
   res.setHeader("Content-Type", MIME[ext] ?? "application/octet-stream");
   createReadStream(filePath).pipe(res);
 }).listen(port, "127.0.0.1", () => {
-  console.log(`E2E static server listening on http://127.0.0.1:${port}`);
+  process.stdout.write(`E2E static server listening on http://127.0.0.1:${port}\n`);
 });

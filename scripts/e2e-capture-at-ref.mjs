@@ -16,7 +16,9 @@ const headRev = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" })
 const targetRev = execFileSync("git", ["rev-parse", gitRef], { encoding: "utf8" }).trim();
 
 function runCapture(cwd) {
-  execSync("pnpm exec playwright install chromium", { cwd, stdio: "inherit" });
+  if (!process.env.E2E_SKIP_PLAYWRIGHT_INSTALL) {
+    execSync("pnpm exec playwright install chromium", { cwd, stdio: "inherit" });
+  }
   execSync("pnpm build", { cwd, stdio: "inherit" });
   execSync("pnpm exec playwright test e2e/capture.spec.ts", {
     cwd,
@@ -39,7 +41,7 @@ const worktreeParent = mkdtempSync(join(tmpdir(), "merocaro-e2e-"));
 const worktreeDir = join(worktreeParent, "tree");
 
 try {
-  execSync(`git worktree add --detach "${worktreeDir}" "${targetRev}"`, {
+  execFileSync("git", ["worktree", "add", "--detach", worktreeDir, targetRev], {
     cwd: repoRoot,
     stdio: "inherit",
   });
@@ -47,7 +49,10 @@ try {
   runCapture(worktreeDir);
 } finally {
   if (existsSync(worktreeDir)) {
-    execSync(`git worktree remove --force "${worktreeDir}"`, { cwd: repoRoot, stdio: "inherit" });
+    execFileSync("git", ["worktree", "remove", "--force", worktreeDir], {
+      cwd: repoRoot,
+      stdio: "inherit",
+    });
   }
   rmSync(worktreeParent, { recursive: true, force: true });
 }

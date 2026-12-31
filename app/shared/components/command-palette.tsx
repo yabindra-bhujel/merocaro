@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
 import {
@@ -41,7 +41,6 @@ function buildNoteCommands(
 
 export function CommandPalette({ open, noteItems, onOpenChange }: CommandPaletteProps) {
   const navigate = useNavigate();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -101,7 +100,6 @@ export function CommandPalette({ open, noteItems, onOpenChange }: CommandPalette
               aria-hidden="true"
             />
             <Input
-              ref={inputRef}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
