@@ -121,17 +121,18 @@ export function BudgetSheetTable({
       <BudgetAddBar onSubmit={(event) => void handleAdd(event)}>
         <BudgetAddField
           label={`Date (${calendarSystem.toUpperCase()})`}
+          htmlFor="new-expense-date"
           className="w-32"
         >
-          <div className="h-8 overflow-hidden rounded-md border border-input bg-transparent">
-            <BudgetDateCellInput
-              key={`${calendarSystem}-${effectiveDate}`}
-              value={effectiveDate}
-              calendarSystem={calendarSystem}
-              ariaLabel="New entry date"
-              onChange={setNewDate}
-            />
-          </div>
+          <BudgetDateCellInput
+            key={`${calendarSystem}-${effectiveDate}`}
+            id="new-expense-date"
+            variant="field"
+            value={effectiveDate}
+            calendarSystem={calendarSystem}
+            ariaLabel="New entry date"
+            onChange={setNewDate}
+          />
         </BudgetAddField>
 
         <BudgetAddField
