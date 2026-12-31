@@ -1,0 +1,89 @@
+{
+  "vatRate": 0.13,
+  "categories": [
+    {
+      "id": "service-vat",
+      "label": "Service / Consulting (VAT)",
+      "rate": 0.015,
+      "isFinal": false,
+      "note": "VAT invoice under Section 88"
+    },
+    {
+      "id": "service-non-vat",
+      "label": "Service / Consulting (Non-VAT)",
+      "rate": 0.15,
+      "isFinal": false,
+      "note": "PAN bill / non-VAT provider",
+      "defaultVatMode": "none"
+    },
+    {
+      "id": "contract",
+      "label": "Contract / Supply",
+      "rate": 0.015,
+      "isFinal": false,
+      "note": "Payments exceeding Rs. 50,000",
+      "minThreshold": 50000
+    },
+    {
+      "id": "vehicle-vat",
+      "label": "Vehicle Rental (VAT)",
+      "rate": 0.015,
+      "isFinal": false,
+      "note": "VAT-registered vehicle hire"
+    },
+    {
+      "id": "vehicle-non-vat",
+      "label": "Vehicle Rental (Non-VAT)",
+      "rate": 0.025,
+      "isFinal": false,
+      "note": "Non-VAT vehicle hire",
+      "defaultVatMode": "none"
+    },
+    {
+      "id": "rent-entity",
+      "label": "Building Rent (Entity)",
+      "rate": 0.1,
+      "isFinal": false,
+      "note": "Paid to a company or firm"
+    },
+    {
+      "id": "meeting-fee",
+      "label": "Meeting / Sitting Fee",
+      "rate": 0.15,
+      "isFinal": true,
+      "note": "Per-meeting board or advisory fee",
+      "defaultVatMode": "none"
+    },
+    {
+      "id": "dividend",
+      "label": "Dividend",
+      "rate": 0.05,
+      "isFinal": true,
+      "note": "Resident company distribution",
+      "defaultVatMode": "none"
+    },
+    {
+      "id": "interest-individual",
+      "label": "Bank Interest (Individual)",
+      "rate": 0.05,
+      "isFinal": true,
+      "note": "Non-business personal deposits",
+      "defaultVatMode": "none"
+    },
+    {
+      "id": "interest-entity",
+      "label": "Interest (Entity)",
+      "rate": 0.15,
+      "isFinal": false,
+      "note": "Paid to corporate or firm accounts",
+      "defaultVatMode": "none"
+    },
+    {
+      "id": "none",
+      "label": "No TDS",
+      "rate": 0,
+      "isFinal": false,
+      "note": "Exempt or below threshold"
+    }
+  ]
+}
