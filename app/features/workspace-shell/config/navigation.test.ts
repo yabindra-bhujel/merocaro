@@ -49,6 +49,7 @@ describe("navigation config", () => {
     expect(findNavItemByPath("/finance/salary-tax")?.id).toBe("salary-tax");
     expect(findNavItemByPath("/finance/vat-tds")?.id).toBe("vat-tds");
     expect(findNavItemByPath("/finance/emi")?.id).toBe("loan-emi");
+    expect(findNavItemByPath("/finance/emi/interest")?.id).toBe("loan-emi");
     expect(findNavItemByPath("/settings")?.id).toBe("settings");
     expect(findNavItemByPath("/unknown")).toBeUndefined();
     expect(findNavItemByPath("/")).toBeUndefined();

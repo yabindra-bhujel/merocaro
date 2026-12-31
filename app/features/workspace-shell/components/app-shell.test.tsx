@@ -94,7 +94,7 @@ describe("AppShell", () => {
     expect(screen.getByRole("link", { name: "Budget" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "VAT & TDS" })).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Loan / EMI" }),
+      screen.getByRole("link", { name: "Loan & Interest" }),
     ).toBeInTheDocument();
 
     await user.click(financeButton);
