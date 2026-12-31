@@ -27,6 +27,47 @@ const INTL_NUMBER_FORMATTER = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
+export const NUMBER_FORMAT_STORAGE_KEY = "slate.budget.numberFormat";
+
+export function readSavedNumberFormat(): BudgetNumberFormat {
+  if (typeof window === "undefined") {
+    return "nepal";
+  }
+
+  try {
+    return window.localStorage.getItem(NUMBER_FORMAT_STORAGE_KEY) === "intl"
+      ? "intl"
+      : "nepal";
+  } catch {
+    return "nepal";
+  }
+}
+
+export function saveNumberFormat(format: BudgetNumberFormat): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(NUMBER_FORMAT_STORAGE_KEY, format);
+  } catch {
+    // Ignore storage write errors.
+  }
+}
+
+/** Rounds an NPR amount to 2 decimal places (paisa precision). */
+export function roundRupees(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/** Normalizes persisted or user-entered amounts to a finite non-negative value. */
+export function normalizeNonNegativeAmount(raw: number): number {
+  if (!Number.isFinite(raw) || raw < 0) {
+    return 0;
+  }
+  return roundRupees(raw);
+}
+
 export function formatAmount(
   amount: number,
   format: BudgetNumberFormat,
@@ -64,7 +105,7 @@ export function parseAmountInput(raw: string): number | null {
     return null;
   }
 
-  return Math.round(num * 100) / 100;
+  return roundRupees(num);
 }
 
 export function calculateSummary(
@@ -77,14 +118,14 @@ export function calculateSummary(
     spent += entry.amount;
   }
 
-  const roundedSpent = Math.round(spent * 100) / 100;
+  const roundedSpent = roundRupees(spent);
   const normalizedLimit =
     budgetLimit !== null && Number.isFinite(budgetLimit) && budgetLimit > 0
-      ? Math.round(budgetLimit * 100) / 100
+      ? roundRupees(budgetLimit)
       : null;
   const remaining =
     normalizedLimit !== null
-      ? Math.round((normalizedLimit - roundedSpent) * 100) / 100
+      ? roundRupees(normalizedLimit - roundedSpent)
       : null;
 
   return {

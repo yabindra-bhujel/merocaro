@@ -29,9 +29,9 @@ import {
 import {
   calculateSummary,
   filterBudgetEntries,
+  readSavedNumberFormat,
+  saveNumberFormat,
 } from "../utils/budget-format";
-
-const NUMBER_FORMAT_STORAGE_KEY = "slate.budget.numberFormat";
 
 const DEFAULT_FILTERS: BudgetFilters = {
   query: "",
@@ -52,32 +52,6 @@ function getDefaultRepository(): BudgetRepository {
     cachedDefaultRepository = createSqliteBudgetRepository();
   }
   return cachedDefaultRepository;
-}
-
-function readSavedNumberFormat(): BudgetNumberFormat {
-  if (typeof window === "undefined") {
-    return "nepal";
-  }
-
-  try {
-    return window.localStorage.getItem(NUMBER_FORMAT_STORAGE_KEY) === "intl"
-      ? "intl"
-      : "nepal";
-  } catch {
-    return "nepal";
-  }
-}
-
-function saveNumberFormat(format: BudgetNumberFormat): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  try {
-    window.localStorage.setItem(NUMBER_FORMAT_STORAGE_KEY, format);
-  } catch {
-    // Ignore storage write errors.
-  }
 }
 
 export function useBudget(repository?: BudgetRepository) {
