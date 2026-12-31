@@ -16,7 +16,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -61,6 +61,7 @@ import {
   isValidQrDataUrl,
   resolveDocNumberForType,
 } from "../utils/invoice-math";
+import { listRecentBillToParties } from "../utils/recipient-recent";
 
 const TYPE_OPTIONS: readonly SegmentedOption<BusinessDocType>[] = [
   { value: "invoice", label: "Invoice", icon: FileText },
@@ -109,6 +110,20 @@ export function InvoiceEditorForm({
 }: InvoiceEditorFormProps) {
   const qrInputRef = useRef<HTMLInputElement | null>(null);
   const [qrError, setQrError] = useState<string | null>(null);
+
+  const recentBillTo = useMemo(
+    () => listRecentBillToParties(allDocs.filter((item) => item.id !== doc.id)),
+    [allDocs, doc.id],
+  );
+
+  const billToFilled = Boolean(
+    doc.to.name.trim() ||
+    doc.to.address.trim() ||
+    doc.to.panVat.trim() ||
+    doc.to.phone.trim() ||
+    doc.to.email.trim(),
+  );
+  const showRecentBillTo = recentBillTo.length > 0 && !billToFilled;
 
   const policy = DOCUMENT_FIELD_POLICY[doc.type];
   const editable = isDocumentEditable(doc);
@@ -163,16 +178,20 @@ export function InvoiceEditorForm({
     });
   }
 
-  function handleQrUpload(file: File | undefined) {
+  function handleImageUpload(
+    file: File | undefined,
+    onSuccess: (dataUrl: string) => void,
+    setErrorMessage: (message: string | null) => void,
+  ) {
     if (!file) {
       return;
     }
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-      setQrError("Please choose a PNG, JPG, or WebP image.");
+      setErrorMessage("Please choose a PNG, JPG, or WebP image.");
       return;
     }
     if (file.size > MAX_QR_FILE_BYTES) {
-      setQrError("QR image must be smaller than 350 KB.");
+      setErrorMessage("Image must be smaller than 350 KB.");
       return;
     }
 
@@ -180,16 +199,23 @@ export function InvoiceEditorForm({
     reader.onload = () => {
       const result = typeof reader.result === "string" ? reader.result : "";
       if (!isValidQrDataUrl(result)) {
-        setQrError("Could not read this image format.");
+        setErrorMessage("Could not read this image format.");
         return;
       }
-      setQrError(null);
-      onChange({ qrDataUrl: result });
+      setErrorMessage(null);
+      onSuccess(result);
     };
     reader.onerror = () => {
-      setQrError("Failed to read QR image.");
+      setErrorMessage("Failed to read image.");
     };
     reader.readAsDataURL(file);
+  }
+
+  function handleQrUpload(file: File | undefined) {
+    if (!file) {
+      return;
+    }
+    handleImageUpload(file, (dataUrl) => onChange({ qrDataUrl: dataUrl }), setQrError);
   }
 
   const issueBs = formatBsDateLabel(doc.issueDate);
@@ -363,6 +389,30 @@ export function InvoiceEditorForm({
           </h2>
 
           <div className="mt-4 space-y-2.5">
+            {showRecentBillTo ? (
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-medium text-muted-foreground">Recent clients</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {recentBillTo.map((party) => {
+                    const label = party.name.trim();
+                    const key = `${label}|${party.panVat}`;
+                    return (
+                      <Button
+                        key={key}
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        className="h-7 max-w-[12rem] truncate rounded-sm text-[11px]"
+                        title={label}
+                        onClick={() => onChange({ to: { ...party } })}
+                      >
+                        {label}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <IconInput
                 icon={User}
