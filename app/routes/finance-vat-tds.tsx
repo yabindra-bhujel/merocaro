@@ -1,4 +1,4 @@
-import { VatTdsView } from "~/features/finance";
+import { VatTdsView } from "~/features/finance/vat-tds";
 
 export function meta() {
   return [{ title: "VAT & TDS · Finance · Slate" }];

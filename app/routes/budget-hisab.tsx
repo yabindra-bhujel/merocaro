@@ -1,4 +1,4 @@
-import { HisabView } from "~/features/finance";
+import { HisabView } from "~/features/finance/budget";
 
 export function meta() {
   return [{ title: "Hisab · Budget · Slate" }];

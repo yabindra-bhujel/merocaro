@@ -1,4 +1,4 @@
-import { EmiView } from "~/features/finance";
+import { EmiView } from "~/features/finance/loan-interest";
 
 export function meta() {
   return [{ title: "Loan / EMI · Finance · Slate" }];

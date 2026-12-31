@@ -1,4 +1,4 @@
-import { InterestView } from "~/features/finance";
+import { InterestView } from "~/features/finance/loan-interest";
 
 export function meta() {
   return [{ title: "Interest · Loan & Interest · Slate" }];

@@ -1,4 +1,4 @@
-import { RecurringView } from "~/features/finance";
+import { RecurringView } from "~/features/finance/budget";
 
 export function meta() {
   return [{ title: "Recurring · Budget · Slate" }];
