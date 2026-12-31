@@ -7,7 +7,7 @@ import {
 } from "./navigation";
 
 describe("navigation config", () => {
-  it("contains workspace apps with Date Tools parent and unique ids/routes", () => {
+  it("contains workspace apps with Date Tools and Finance parents and unique ids/routes", () => {
     const all = [...WORKSPACE_NAV_ITEMS, ...SYSTEM_NAV_ITEMS];
     const allIds = all.flatMap((item) => [
       item.id,
@@ -17,13 +17,19 @@ describe("navigation config", () => {
     expect(WORKSPACE_NAV_ITEMS.map((item) => item.id)).toEqual([
       "date-tools",
       "tasks",
-      "budget",
+      "finance",
       "notes",
     ]);
     expect(WORKSPACE_NAV_ITEMS[0]?.children?.map((item) => item.id)).toEqual([
       "calendar",
       "date-converter",
       "date-calculator",
+    ]);
+    expect(WORKSPACE_NAV_ITEMS[2]?.children?.map((item) => item.id)).toEqual([
+      "budget",
+      "salary-tax",
+      "vat-tds",
+      "loan-emi",
     ]);
     expect(SYSTEM_NAV_ITEMS.map((item) => item.id)).toEqual(["settings"]);
   });
@@ -37,6 +43,12 @@ describe("navigation config", () => {
     expect(findNavItemByPath("/date-tools/calculator")?.id).toBe(
       "date-calculator",
     );
+    expect(findNavItemByPath("/budget")?.id).toBe("budget");
+    expect(findNavItemByPath("/budget/recurring")?.id).toBe("budget");
+    expect(findNavItemByPath("/budget/hisab")?.id).toBe("budget");
+    expect(findNavItemByPath("/finance/salary-tax")?.id).toBe("salary-tax");
+    expect(findNavItemByPath("/finance/vat-tds")?.id).toBe("vat-tds");
+    expect(findNavItemByPath("/finance/emi")?.id).toBe("loan-emi");
     expect(findNavItemByPath("/settings")?.id).toBe("settings");
     expect(findNavItemByPath("/unknown")).toBeUndefined();
     expect(findNavItemByPath("/")).toBeUndefined();

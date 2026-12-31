@@ -81,4 +81,30 @@ describe("AppShell", () => {
     expect(parentButton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "Converter" })).toBeInTheDocument();
   });
+
+  it("auto-expands and toggles child navigation items under Finance", async () => {
+    const user = userEvent.setup();
+    renderShell("/finance/salary-tax");
+
+    const financeButton = screen.getByRole("button", { name: "Finance" });
+    expect(financeButton).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("link", { name: "Salary & Tax" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Budget" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "VAT & TDS" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Loan / EMI" }),
+    ).toBeInTheDocument();
+
+    await user.click(financeButton);
+    expect(financeButton).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByRole("link", { name: "Salary & Tax" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(financeButton);
+    expect(financeButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Budget" })).toBeInTheDocument();
+  });
 });

@@ -6,17 +6,17 @@ Local-first budgeting and Nepal-specific financial utilities.
 
 ```text
 app/features/finance/
-  budget/          # Monthly expense sheet (SQLite WASM + OPFS, AD ↔ BS periods)
-  index.ts         # Public exports: BudgetView
+  budget/          # Monthly expense sheet, Recurring, and Hisab (SQLite WASM + OPFS, AD ↔ BS periods)
+  components/      # Shared Finance shell components (e.g., FinancePlaceholderView)
+  index.ts         # Public exports
 ```
 
-Planned tool subfolders (add once implemented; promote `Budget` into a
-collapsible `Finance` parent in `workspace-shell/config/navigation.ts` as soon
-as a second tool lands):
+Planned tool subfolders (wired as placeholder routes under the collapsible
+`Finance` menu in `workspace-shell/config/navigation.ts`):
 
 - `salary-tax/` — Gross-to-net salary, income tax slabs, SSF/EPF/CIT, rebates (`data/tax-slabs/<fy>.json`)
 - `vat-tds/` — VAT (13%) add/extract and TDS withholding rates (`data/tds-rates.json`)
-- `nepse/` — Buy/sell commission, SEBON/DP charges, CGT, and WACC (`data/nepse-rates.json`)
+- `emi/` — Loan / EMI monthly payment, total interest, and amortization schedule
 
 ## Conventions
 
