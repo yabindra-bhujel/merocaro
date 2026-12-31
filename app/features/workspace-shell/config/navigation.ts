@@ -85,7 +85,7 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
   {
     id: "invoices",
     label: "Invoices & Quotes",
-    to: "/finance/invoices",
+    to: "/invoices",
     icon: FileText,
   },
   {

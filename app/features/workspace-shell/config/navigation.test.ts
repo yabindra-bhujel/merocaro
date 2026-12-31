@@ -47,8 +47,8 @@ describe("navigation config", () => {
     expect(findNavItemByPath("/finance/vat-tds")?.id).toBe("vat-tds");
     expect(findNavItemByPath("/finance/emi")?.id).toBe("loan-emi");
     expect(findNavItemByPath("/finance/emi/interest")?.id).toBe("loan-emi");
-    expect(findNavItemByPath("/finance/invoices")?.id).toBe("invoices");
-    expect(findNavItemByPath("/finance/invoices/abc")?.id).toBe("invoices");
+    expect(findNavItemByPath("/invoices")?.id).toBe("invoices");
+    expect(findNavItemByPath("/invoices/abc")?.id).toBe("invoices");
     expect(findNavItemByPath("/settings")?.id).toBe("settings");
     expect(findNavItemByPath("/about")?.id).toBe("about");
     expect(findNavItemByPath("/unknown")).toBeUndefined();

@@ -6,7 +6,7 @@ export function meta() {
     title: "Invoices & Quotes · Free Nepal Invoice & Quotation Generator",
     description:
       "Create clean A4 invoices, quotations, and proforma invoices for Nepal with BS/AD dates, 13% VAT, Amount in Words, and optional payment QR. Local-first, zero watermarks.",
-    path: "/finance/invoices",
+    path: "/invoices",
     applicationCategory: "BusinessApplication",
   });
 }

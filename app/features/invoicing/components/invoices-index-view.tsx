@@ -1,4 +1,4 @@
-import { ArrowRight, Copy, FileText, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowRight, FileText, Plus, Search, Trash2, X } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -15,12 +15,7 @@ import {
   getStatusMeta,
 } from "../domain/document-policy";
 import { useInvoicing } from "../hooks/use-invoicing";
-import type {
-  BusinessDocDisplayStatus,
-  BusinessDocType,
-  BusinessDocument,
-  InvoiceFilter,
-} from "../types";
+import type { BusinessDocType, BusinessDocument, InvoiceFilter } from "../types";
 import {
   calculateDocumentTotals,
   DOC_TYPE_LABELS,
@@ -34,16 +29,6 @@ const FILTER_TABS: readonly { id: InvoiceFilter; label: string }[] = [
   { id: "invoice", label: "Invoices" },
   { id: "quotation", label: "Quotations" },
   { id: "proforma", label: "Proforma" },
-];
-
-type StatusFilter = "all" | BusinessDocDisplayStatus;
-
-const STATUS_FILTERS: readonly { id: StatusFilter; label: string }[] = [
-  { id: "all", label: "Any status" },
-  { id: "draft", label: "Draft" },
-  { id: "sent", label: "Sent" },
-  { id: "paid", label: "Paid" },
-  { id: "overdue", label: "Overdue" },
 ];
 
 export function InvoicesIndexView() {
@@ -61,23 +46,13 @@ export function InvoicesIndexView() {
     error,
     createDocument,
     convertDocument,
-    duplicateDocument,
-    loadSampleData,
     removeDocument,
   } = useInvoicing();
 
   const [pendingDelete, setPendingDelete] = useState<BusinessDocument | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const todayIso = getLocalTodayIso();
-
-  const listDocuments = useMemo(() => {
-    if (statusFilter === "all") {
-      return filteredDocuments;
-    }
-    return filteredDocuments.filter((doc) => deriveDisplayStatus(doc, todayIso) === statusFilter);
-  }, [filteredDocuments, statusFilter, todayIso]);
 
   const invoiceSummary = useMemo(() => {
     let outstandingTotal = 0;
@@ -105,7 +80,7 @@ export function InvoicesIndexView() {
     async (type: BusinessDocType) => {
       const created = await createDocument(type);
       if (created) {
-        navigate(`/finance/invoices/${created.id}`);
+        navigate(`/invoices/${created.id}`);
       }
     },
     [createDocument, navigate],
@@ -115,20 +90,10 @@ export function InvoicesIndexView() {
     async (doc: BusinessDocument) => {
       const created = await convertDocument(doc, "invoice");
       if (created) {
-        navigate(`/finance/invoices/${created.id}`);
+        navigate(`/invoices/${created.id}`);
       }
     },
     [convertDocument, navigate],
-  );
-
-  const handleDuplicate = useCallback(
-    async (doc: BusinessDocument) => {
-      const created = await duplicateDocument(doc);
-      if (created) {
-        navigate(`/finance/invoices/${created.id}`);
-      }
-    },
-    [duplicateDocument, navigate],
   );
 
   async function confirmDelete() {
@@ -162,11 +127,6 @@ export function InvoicesIndexView() {
         </div>
 
         <div className="flex items-center gap-2">
-          {import.meta.env.DEV ? (
-            <Button type="button" variant="ghost" size="sm" onClick={() => void loadSampleData()}>
-              Load samples
-            </Button>
-          ) : null}
           <Button
             type="button"
             variant="outline"
@@ -255,32 +215,6 @@ export function InvoicesIndexView() {
             </Button>
           ) : null}
         </div>
-
-        <div
-          role="group"
-          aria-label="Status filter"
-          className="flex items-center gap-1 overflow-x-auto pb-2 lg:pb-0"
-        >
-          {STATUS_FILTERS.map((chip) => {
-            const isActive = statusFilter === chip.id;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setStatusFilter(chip.id)}
-                className={cn(
-                  "inline-flex h-7 shrink-0 items-center rounded-full border px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-                  isActive
-                    ? "border-foreground/20 bg-foreground text-background"
-                    : "border-border bg-background text-muted-foreground hover:border-foreground/15 hover:text-foreground",
-                )}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {invoiceSummary.openInvoiceCount > 0 ? (
@@ -346,39 +280,16 @@ export function InvoicesIndexView() {
                     <Plus aria-hidden="true" />
                     <span>Create your first invoice</span>
                   </Button>
-                  {import.meta.env.DEV ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => void loadSampleData()}
-                    >
-                      Load sample data
-                    </Button>
-                  ) : null}
                 </div>
               </div>
-            ) : listDocuments.length === 0 ? (
+            ) : filteredDocuments.length === 0 ? (
               <div className="py-12 text-center text-sm text-muted-foreground">
                 No matching documents.
-                {statusFilter !== "all" ? (
-                  <div className="mt-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs"
-                      onClick={() => setStatusFilter("all")}
-                    >
-                      Clear status filter
-                    </Button>
-                  </div>
-                ) : null}
               </div>
             ) : (
               <>
                 <ul className="divide-y divide-border md:hidden">
-                  {listDocuments.map((doc) => {
+                  {filteredDocuments.map((doc) => {
                     const totals = calculateDocumentTotals(doc);
                     const displayStatus = deriveDisplayStatus(doc, todayIso);
                     const statusMeta = getStatusMeta(displayStatus);
@@ -392,7 +303,7 @@ export function InvoicesIndexView() {
                     return (
                       <li key={doc.id}>
                         <Link
-                          to={`/finance/invoices/${doc.id}`}
+                          to={`/invoices/${doc.id}`}
                           className="flex flex-col gap-2 px-3 py-3 transition-colors hover:bg-muted/35 active:bg-muted/50"
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -444,15 +355,6 @@ export function InvoicesIndexView() {
                             type="button"
                             variant="ghost"
                             size="icon-xs"
-                            aria-label={`Duplicate ${getDocDisplayTitle(doc)}`}
-                            onClick={() => void handleDuplicate(doc)}
-                          >
-                            <Copy className="size-3.5" aria-hidden="true" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
                             aria-label={`Delete ${getDocDisplayTitle(doc)}`}
                             onClick={() => setPendingDelete(doc)}
                             className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
@@ -479,7 +381,7 @@ export function InvoicesIndexView() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {listDocuments.map((doc) => {
+                    {filteredDocuments.map((doc) => {
                       const totals = calculateDocumentTotals(doc);
                       const displayStatus = deriveDisplayStatus(doc, todayIso);
                       const statusMeta = getStatusMeta(displayStatus);
@@ -500,20 +402,20 @@ export function InvoicesIndexView() {
                             if ((event.target as HTMLElement).closest("a, button")) {
                               return;
                             }
-                            navigate(`/finance/invoices/${doc.id}`);
+                            navigate(`/invoices/${doc.id}`);
                           }}
                           className="cursor-pointer divide-x divide-border transition-colors hover:bg-muted/35"
                         >
                           <td className="px-3 py-2.5 font-mono text-xs font-medium whitespace-nowrap text-muted-foreground">
                             <Link
-                              to={`/finance/invoices/${doc.id}`}
+                              to={`/invoices/${doc.id}`}
                               className="hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                             >
                               {getDocDisplayTitle(doc)}
                             </Link>
                           </td>
                           <td className="max-w-xs px-3 py-2.5">
-                            <Link to={`/finance/invoices/${doc.id}`} className="block">
+                            <Link to={`/invoices/${doc.id}`} className="block">
                               <p className="truncate font-semibold text-foreground">
                                 {doc.to.name.trim() || "No client specified"}
                               </p>
@@ -559,17 +461,6 @@ export function InvoicesIndexView() {
                                   <ArrowRight className="size-3" aria-hidden="true" />
                                 </Button>
                               ) : null}
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label={`Duplicate ${getDocDisplayTitle(doc)}`}
-                                title="Duplicate"
-                                onClick={() => void handleDuplicate(doc)}
-                                className="text-muted-foreground hover:text-foreground"
-                              >
-                                <Copy className="size-3.5" aria-hidden="true" />
-                              </Button>
                               <Button
                                 type="button"
                                 variant="ghost"

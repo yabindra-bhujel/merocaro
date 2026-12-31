@@ -13,7 +13,6 @@ import {
 import { subscribeToPreferences } from "~/lib/preferences";
 
 import type { InvoiceRepository } from "../data/invoice-repository";
-import { buildSampleBusinessDocuments } from "../data/invoice-seed";
 import { createSqliteInvoiceRepository } from "../data/sqlite-invoice-repository";
 import { canTransitionStatus } from "../domain/document-policy";
 import {
@@ -286,57 +285,6 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
     [updateDocumentDraft],
   );
 
-  const duplicateDocument = useCallback(
-    async (source: BusinessDocument): Promise<BusinessDocument | null> => {
-      try {
-        const issueDate = getLocalTodayIso();
-        const docNumber = suggestNextDocNumber(source.type, documentsRef.current, issueDate);
-        const created = await repository.create({
-          type: source.type,
-          docNumber,
-          status: "draft",
-          issueDate,
-          dueDate: "",
-          from: { ...source.from },
-          to: { ...source.to },
-          items: source.items.map((item) => ({
-            ...item,
-            id: createEmptyLineItem().id,
-          })),
-          discountAmount: source.discountAmount,
-          taxMode: source.taxMode,
-          vatRate: source.vatRate,
-          paymentInfo: source.paymentInfo,
-          notes: source.notes,
-          qrDataUrl: source.qrDataUrl,
-        });
-        setDocuments((prev) => [created, ...prev]);
-        setError(null);
-        return created;
-      } catch (err) {
-        console.error(err);
-        setError("Could not duplicate document.");
-        return null;
-      }
-    },
-    [repository],
-  );
-
-  const loadSampleData = useCallback(async (): Promise<void> => {
-    try {
-      const samples = buildSampleBusinessDocuments();
-      const created: BusinessDocument[] = [];
-      for (const sample of samples) {
-        created.push(await repository.create(sample));
-      }
-      setDocuments((prev) => [...created.reverse(), ...prev]);
-      setError(null);
-    } catch (err) {
-      console.error(err);
-      setError("Could not load sample documents.");
-    }
-  }, [repository]);
-
   const removeDocument = useCallback(
     async (id: string): Promise<boolean> => {
       pendingUpdatesRef.current.delete(id);
@@ -392,8 +340,6 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
     updateDocumentDraft,
     transitionStatus,
     convertDocument,
-    duplicateDocument,
-    loadSampleData,
     removeDocument,
   };
 }

@@ -92,7 +92,7 @@ export function InvoiceDetailView() {
       }
       const created = await convertDocument(doc, targetType);
       if (created) {
-        navigate(`/finance/invoices/${created.id}`);
+        navigate(`/invoices/${created.id}`);
       }
     },
     [convertDocument, doc, navigate],
@@ -121,7 +121,7 @@ export function InvoiceDetailView() {
       const ok = await removeDocument(pendingDelete.id);
       if (ok) {
         setPendingDelete(null);
-        navigate("/finance/invoices", { replace: true });
+        navigate("/invoices", { replace: true });
       }
     } finally {
       setIsDeleting(false);
@@ -157,7 +157,7 @@ export function InvoiceDetailView() {
               size="sm"
               className="text-muted-foreground hover:text-foreground"
             >
-              <Link to="/finance/invoices">
+              <Link to="/invoices">
                 <ArrowLeft className="size-3.5" aria-hidden="true" />
                 <span>Invoices &amp; Quotes</span>
               </Link>
@@ -173,7 +173,7 @@ export function InvoiceDetailView() {
               <p className="text-xs text-muted-foreground">It may have been deleted or moved.</p>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link to="/finance/invoices">Back to Invoices &amp; Quotes</Link>
+              <Link to="/invoices">Back to Invoices &amp; Quotes</Link>
             </Button>
           </div>
         </div>
@@ -187,7 +187,7 @@ export function InvoiceDetailView() {
                 size="sm"
                 className="text-muted-foreground hover:text-foreground"
               >
-                <Link to="/finance/invoices">
+                <Link to="/invoices">
                   <ArrowLeft className="size-3.5" aria-hidden="true" />
                   <span>Invoices</span>
                 </Link>
