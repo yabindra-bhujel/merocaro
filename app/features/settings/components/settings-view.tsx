@@ -28,6 +28,7 @@ import { SegmentedControl, type SegmentedOption } from "~/shared/components/segm
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { DataBackupSection } from "./data-backup-section";
+import { InvoiceBusinessProfileSection } from "./invoice-business-profile-section";
 
 const CALENDAR_OPTIONS: readonly SegmentedOption<CalendarSystemPreference>[] = [
   { value: "bs", label: "BS" },
@@ -157,6 +158,8 @@ export function SettingsView() {
               </div>
             </div>
           </section>
+
+          <InvoiceBusinessProfileSection />
 
           {/* Sidebar visibility */}
           <section aria-label="Sidebar visibility" className="space-y-3">
