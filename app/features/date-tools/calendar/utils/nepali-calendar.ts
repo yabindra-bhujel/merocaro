@@ -8,19 +8,8 @@ import {
 
 import { getNepalHolidayByBsDate } from "../data/nepal-holidays";
 
-export {
-  BS_MONTH_NAMES,
-  BS_SHORT_MONTH_NAMES,
-  getBsDaysInMonth,
-  toAdIso,
-  toBsDate,
-};
-import type {
-  CalendarDayCell,
-  CalendarMonth,
-  CalendarSystem,
-  CalendarViewMode,
-} from "../types";
+export { BS_MONTH_NAMES, BS_SHORT_MONTH_NAMES, getBsDaysInMonth, toAdIso, toBsDate };
+import type { CalendarDayCell, CalendarMonth, CalendarSystem, CalendarViewMode } from "../types";
 import {
   buildMonthGrid,
   formatDayHeading,
@@ -76,10 +65,7 @@ export const NEPALI_WEEKDAYS = [
 const DEVANAGARI_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"] as const;
 
 export function toDevanagariDigits(value: number | string): string {
-  return String(value).replace(
-    /\d/g,
-    (digit) => DEVANAGARI_DIGITS[Number(digit)] ?? digit,
-  );
+  return String(value).replace(/\d/g, (digit) => DEVANAGARI_DIGITS[Number(digit)] ?? digit);
 }
 
 function toLocalJsDate(adIso: string): Date {
@@ -118,24 +104,12 @@ export function getNowInTimeZone(
   };
 }
 
-export function getTodayIsoForSystem(
-  system: CalendarSystem,
-  now: Date = new Date(),
-): string {
-  return getNowInTimeZone(
-    system === "bs" ? NEPAL_TIME_ZONE : undefined,
-    now,
-  ).date;
+export function getTodayIsoForSystem(system: CalendarSystem, now: Date = new Date()): string {
+  return getNowInTimeZone(system === "bs" ? NEPAL_TIME_ZONE : undefined, now).date;
 }
 
-export function getCurrentMinutesForSystem(
-  system: CalendarSystem,
-  now: Date = new Date(),
-): number {
-  return getNowInTimeZone(
-    system === "bs" ? NEPAL_TIME_ZONE : undefined,
-    now,
-  ).minutesOfDay;
+export function getCurrentMinutesForSystem(system: CalendarSystem, now: Date = new Date()): number {
+  return getNowInTimeZone(system === "bs" ? NEPAL_TIME_ZONE : undefined, now).minutesOfDay;
 }
 
 export function formatBsMonthName(month: number): string {
@@ -215,9 +189,7 @@ export function formatCounterpartRangeLabel(
       if (system === "bs") {
         const bsYear = toBsDate(anchorDate).year;
         const startAd = parseIsoDate(toAdIso(bsYear, 1, 1)).year;
-        const endAd = parseIsoDate(
-          toAdIso(bsYear, 12, getBsDaysInMonth(bsYear, 12)),
-        ).year;
+        const endAd = parseIsoDate(toAdIso(bsYear, 12, getBsDaysInMonth(bsYear, 12))).year;
         return startAd === endAd ? `${startAd} AD` : `${startAd}–${endAd} AD`;
       }
       const adYear = parseIsoDate(anchorDate).year;
@@ -229,17 +201,10 @@ export function formatCounterpartRangeLabel(
     if (system === "bs") {
       const bs = toBsDate(anchorDate);
       const startIso = toAdIso(bs.year, bs.month, 1);
-      const endIso = toAdIso(
-        bs.year,
-        bs.month,
-        getBsDaysInMonth(bs.year, bs.month),
-      );
+      const endIso = toAdIso(bs.year, bs.month, getBsDaysInMonth(bs.year, bs.month));
       const startParts = parseIsoDate(startIso);
       const endParts = parseIsoDate(endIso);
-      if (
-        startParts.year === endParts.year &&
-        startParts.month === endParts.month
-      ) {
+      if (startParts.year === endParts.year && startParts.month === endParts.month) {
         return SHORT_AD_MONTH_YEAR_FORMATTER.format(toLocalJsDate(startIso));
       }
       if (startParts.year === endParts.year) {
@@ -280,11 +245,7 @@ export function buildBsMonthGrid(
   for (let i = firstWeekday - 1; i >= 0; i--) {
     const day = daysInPrev - i;
     const date = toAdIso(prevMonth.year, prevMonth.month, day);
-    const holiday = getNepalHolidayByBsDate(
-      prevMonth.year,
-      prevMonth.month,
-      day,
-    );
+    const holiday = getNepalHolidayByBsDate(prevMonth.year, prevMonth.month, day);
     cells.push({
       date,
       day,
@@ -314,11 +275,7 @@ export function buildBsMonthGrid(
   const remaining = totalCells - cells.length;
   for (let day = 1; day <= remaining; day++) {
     const date = toAdIso(nextMonth.year, nextMonth.month, day);
-    const holiday = getNepalHolidayByBsDate(
-      nextMonth.year,
-      nextMonth.month,
-      day,
-    );
+    const holiday = getNepalHolidayByBsDate(nextMonth.year, nextMonth.month, day);
     cells.push({
       date,
       day,
@@ -333,10 +290,7 @@ export function buildBsMonthGrid(
   return cells;
 }
 
-export function getDisplayMonth(
-  anchorDate: string,
-  system: CalendarSystem,
-): CalendarMonth {
+export function getDisplayMonth(anchorDate: string, system: CalendarSystem): CalendarMonth {
   if (system === "bs") {
     const bs = toBsDate(anchorDate);
     return { year: bs.year, month: bs.month };
@@ -345,10 +299,7 @@ export function getDisplayMonth(
   return getMonthFromDate(anchorDate);
 }
 
-export function getDisplayYear(
-  anchorDate: string,
-  system: CalendarSystem,
-): number {
+export function getDisplayYear(anchorDate: string, system: CalendarSystem): number {
   if (system === "bs") {
     return toBsDate(anchorDate).year;
   }
@@ -379,11 +330,7 @@ export function buildMonthGridForSystem(
   });
 }
 
-export function getMonthStartAdIso(
-  year: number,
-  month: number,
-  system: CalendarSystem,
-): string {
+export function getMonthStartAdIso(year: number, month: number, system: CalendarSystem): string {
   if (system === "bs") {
     return toAdIso(year, month, 1);
   }
@@ -403,10 +350,7 @@ export function formatMonthNameForSystem(
   return formatMonthName(year, month);
 }
 
-export function formatDayHeadingForSystem(
-  adIso: string,
-  system: CalendarSystem,
-): string {
+export function formatDayHeadingForSystem(adIso: string, system: CalendarSystem): string {
   if (system === "bs") {
     return formatBsDayHeading(adIso);
   }

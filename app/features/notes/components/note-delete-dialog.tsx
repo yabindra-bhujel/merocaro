@@ -18,12 +18,7 @@ interface NoteDeleteDialogProps {
   onConfirm: () => void;
 }
 
-export function NoteDeleteDialog({
-  note,
-  isDeleting,
-  onCancel,
-  onConfirm,
-}: NoteDeleteDialogProps) {
+export function NoteDeleteDialog({ note, isDeleting, onCancel, onConfirm }: NoteDeleteDialogProps) {
   return (
     <Dialog
       open={note !== null}

@@ -18,13 +18,8 @@ describe("InterestView", () => {
     const user = userEvent.setup();
     renderInterest();
 
-    expect(screen.getByRole("link", { name: "Interest" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getAllByText("Rs. 12,000.00").length).toBeGreaterThanOrEqual(
-      1,
-    );
+    expect(screen.getByRole("link", { name: "Interest" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getAllByText("Rs. 12,000.00").length).toBeGreaterThanOrEqual(1);
 
     // Toggle to Rs./100/mo: 12%/yr converts to Rs. 1/100/mo, interest stays Rs. 12,000.00
     await user.click(screen.getByRole("button", { name: "Rs./100/mo" }));
@@ -41,8 +36,6 @@ describe("InterestView", () => {
 
     await user.click(screen.getByRole("button", { name: "Reset" }));
     expect(screen.getByLabelText("Rate")).toHaveValue("12");
-    expect(
-      screen.queryByRole("button", { name: "Reset" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
   });
 });

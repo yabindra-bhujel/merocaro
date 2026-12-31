@@ -44,11 +44,7 @@ export function DateConverterPanel({
     if (prevDirectionRef.current === direction) {
       return;
     }
-    const prevResult = convertDate(
-      singleInput,
-      prevDirectionRef.current,
-      todayIso,
-    );
+    const prevResult = convertDate(singleInput, prevDirectionRef.current, todayIso);
     prevDirectionRef.current = direction;
     if (!("error" in prevResult)) {
       setSingleInput(prevResult.targetIso);
@@ -100,9 +96,7 @@ export function DateConverterPanel({
                   size="sm"
                   className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
                   onClick={() =>
-                    setSingleInput(
-                      direction === "bs-to-ad" ? formatBsIso(todayIso) : todayIso,
-                    )
+                    setSingleInput(direction === "bs-to-ad" ? formatBsIso(todayIso) : todayIso)
                   }
                 >
                   Today
@@ -113,9 +107,7 @@ export function DateConverterPanel({
                 id="single-date-input"
                 type="text"
                 inputMode="numeric"
-                placeholder={
-                  direction === "bs-to-ad" ? "2083-09-15" : "2026-12-30"
-                }
+                placeholder={direction === "bs-to-ad" ? "2083-09-15" : "2026-12-30"}
                 value={singleInput}
                 onChange={(event) => setSingleInput(event.target.value)}
                 className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
@@ -128,10 +120,8 @@ export function DateConverterPanel({
                   </span>
                 ) : (
                   <>
-                    {singleResult.sourceReadable} · accepts{" "}
-                    <code className="font-mono">-</code>{" "}
-                    <code className="font-mono">/</code>{" "}
-                    <code className="font-mono">.</code>
+                    {singleResult.sourceReadable} · accepts <code className="font-mono">-</code>{" "}
+                    <code className="font-mono">/</code> <code className="font-mono">.</code>
                   </>
                 )}
               </p>
@@ -146,9 +136,7 @@ export function DateConverterPanel({
                 aria-label="Swap conversion direction"
                 title="Swap direction"
                 onClick={() =>
-                  onDirectionChange(
-                    direction === "bs-to-ad" ? "ad-to-bs" : "bs-to-ad",
-                  )
+                  onDirectionChange(direction === "bs-to-ad" ? "ad-to-bs" : "bs-to-ad")
                 }
               >
                 <ArrowLeftRight aria-hidden="true" />
@@ -182,9 +170,7 @@ export function DateConverterPanel({
                     variant="outline"
                     size="sm"
                     className="h-7 shrink-0 gap-1.5 px-2.5 text-xs"
-                    onClick={() =>
-                      handleCopy("single-iso", singleResult.targetIso)
-                    }
+                    onClick={() => handleCopy("single-iso", singleResult.targetIso)}
                   >
                     {copiedKey === "single-iso" ? (
                       <Check className="size-3.5" aria-hidden="true" />
@@ -211,10 +197,7 @@ export function DateConverterPanel({
         <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <Label
-                htmlFor="batch-date-input"
-                className="text-sm font-medium text-foreground"
-              >
+              <Label htmlFor="batch-date-input" className="text-sm font-medium text-foreground">
                 Batch Conversion ({sourceLabel} → {targetLabel})
               </Label>
               <p className="text-xs text-muted-foreground">
@@ -227,10 +210,7 @@ export function DateConverterPanel({
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {batchRows.length} {batchRows.length === 1 ? "row" : "rows"}
                   {invalidBatchCount > 0 ? (
-                    <span className="text-destructive">
-                      {" "}
-                      · {invalidBatchCount} invalid
-                    </span>
+                    <span className="text-destructive"> · {invalidBatchCount} invalid</span>
                   ) : null}
                 </span>
               ) : null}
@@ -251,9 +231,7 @@ export function DateConverterPanel({
                 size="sm"
                 className="h-7 gap-1.5 px-2.5 text-xs"
                 disabled={batchRows.length === 0}
-                onClick={() =>
-                  handleCopy("batch-results", formatBatchResults(batchRows))
-                }
+                onClick={() => handleCopy("batch-results", formatBatchResults(batchRows))}
               >
                 {copiedKey === "batch-results" ? (
                   <Check className="size-3.5" aria-hidden="true" />
@@ -317,12 +295,8 @@ export function DateConverterPanel({
                               <td className="px-3 py-2 font-mono font-medium text-foreground tabular-nums">
                                 {row.resultIso}
                               </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                {row.readable}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                {row.weekday}
-                              </td>
+                              <td className="px-3 py-2 text-muted-foreground">{row.readable}</td>
+                              <td className="px-3 py-2 text-muted-foreground">{row.weekday}</td>
                             </>
                           )}
                         </tr>

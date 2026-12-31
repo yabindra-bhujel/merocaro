@@ -13,9 +13,7 @@ describe("DateToolsView", () => {
     const user = userEvent.setup();
     render(<DateToolsView tab="converter" />);
 
-    expect(
-      screen.getByRole("heading", { name: "Converter" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Converter" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "BS → AD" }));
     const singleInput = screen.getByLabelText(/BS Date/);
@@ -35,9 +33,7 @@ describe("DateToolsView", () => {
     const user = userEvent.setup();
     render(<DateToolsView tab="calculator" />);
 
-    expect(
-      screen.getByRole("heading", { name: "Age & Duration" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Age & Duration" })).toBeInTheDocument();
 
     const diffButton = screen.getByRole("button", { name: "Date Difference" });
     await user.click(diffButton);

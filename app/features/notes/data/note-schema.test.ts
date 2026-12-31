@@ -1,23 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  CREATE_NOTES_TABLE_SQL,
-  mapNoteRow,
-  NOTE_COLUMNS_SQL,
-  type NoteRow,
-} from "./note-schema";
+import { CREATE_NOTES_TABLE_SQL, mapNoteRow, NOTE_COLUMNS_SQL, type NoteRow } from "./note-schema";
 
 describe("note-schema", () => {
   it("defines expected SQL columns and table creation DDL", () => {
     const columns = NOTE_COLUMNS_SQL.split(",").map((col) => col.trim());
-    expect(columns).toEqual([
-      "id",
-      "title",
-      "content",
-      "pinned",
-      "created_at",
-      "updated_at",
-    ]);
+    expect(columns).toEqual(["id", "title", "content", "pinned", "created_at", "updated_at"]);
 
     expect(CREATE_NOTES_TABLE_SQL).toContain("CREATE TABLE IF NOT EXISTS notes");
     for (const column of columns) {

@@ -96,20 +96,12 @@ describe("BudgetView", () => {
       </MemoryRouter>,
     );
 
-    expect(
-      screen.queryByRole("button", { name: "Add row" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add row" })).not.toBeInTheDocument();
     expect(await screen.findByText(/No entries yet/)).toBeVisible();
 
     // Add an expense with a plain numeric amount
-    await user.type(
-      screen.getByRole("textbox", { name: "New entry item" }),
-      "Lunch",
-    );
-    await user.type(
-      screen.getByRole("textbox", { name: "New entry amount" }),
-      "200{Enter}",
-    );
+    await user.type(screen.getByRole("textbox", { name: "New entry item" }), "Lunch");
+    await user.type(screen.getByRole("textbox", { name: "New entry amount" }), "200{Enter}");
 
     const amountButton = await screen.findByRole("button", {
       name: "Edit amount for Lunch",
@@ -118,10 +110,7 @@ describe("BudgetView", () => {
 
     // Set monthly budget
     await user.click(screen.getByRole("button", { name: "Edit monthly budget" }));
-    await user.type(
-      screen.getByRole("textbox", { name: "Monthly budget limit" }),
-      "1500{Enter}",
-    );
+    await user.type(screen.getByRole("textbox", { name: "Monthly budget limit" }), "1500{Enter}");
     expect(await screen.findByText("Rs. 1,300 left")).toBeVisible();
 
     // Inline edit amount
@@ -134,10 +123,7 @@ describe("BudgetView", () => {
     expect(await screen.findByText("Rs. 1,000 left")).toBeVisible();
 
     // Search filter
-    await user.type(
-      screen.getByRole("searchbox", { name: "Search entries" }),
-      "missing",
-    );
+    await user.type(screen.getByRole("searchbox", { name: "Search entries" }), "missing");
     expect(screen.getByText("No matching entries")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Reset" }));
 
@@ -152,9 +138,7 @@ describe("BudgetView", () => {
     await user.click(within(table).getByRole("button", { name: "Delete Lunch" }));
     const confirmDialog = await screen.findByRole("dialog");
     await user.click(within(confirmDialog).getByRole("button", { name: "Delete" }));
-    expect(
-      screen.queryByRole("button", { name: "Add row" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add row" })).not.toBeInTheDocument();
     expect(await screen.findByText(/No entries yet/)).toBeVisible();
   });
 
@@ -166,9 +150,7 @@ describe("BudgetView", () => {
       </MemoryRouter>,
     );
 
-    expect(
-      await screen.findByRole("columnheader", { name: /Date \(BS\)/i }),
-    ).toBeVisible();
+    expect(await screen.findByRole("columnheader", { name: /Date \(BS\)/i })).toBeVisible();
     const newDateInput = screen.getByRole("textbox", { name: "New entry date" });
     expect((newDateInput as HTMLInputElement).value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });

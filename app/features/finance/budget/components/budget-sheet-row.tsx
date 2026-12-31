@@ -17,15 +17,8 @@ import type {
   BudgetNumberFormat,
 } from "../types";
 import { formatShortEntryDate } from "../utils/budget-date";
-import {
-  DEFAULT_BUDGET_CATEGORIES,
-  formatAmount,
-  parseAmountInput,
-} from "../utils/budget-format";
-import {
-  CELL_INPUT_CLASS,
-  CELL_SELECT_TRIGGER_CLASS,
-} from "./budget-cell-styles";
+import { DEFAULT_BUDGET_CATEGORIES, formatAmount, parseAmountInput } from "../utils/budget-format";
+import { CELL_INPUT_CLASS, CELL_SELECT_TRIGGER_CLASS } from "./budget-cell-styles";
 import { BudgetDateCellInput } from "./budget-date-cell-input";
 
 interface BudgetSheetRowProps {
@@ -154,10 +147,7 @@ export const BudgetSheetRow = memo(function BudgetSheetRow({
       </td>
 
       <td className="h-9 w-36 border-r border-border/70 p-0">
-        <Select
-          value={entry.category}
-          onValueChange={(value) => void commit({ category: value })}
-        >
+        <Select value={entry.category} onValueChange={(value) => void commit({ category: value })}>
           <SelectTrigger
             aria-label={`Category for ${entry.title}`}
             className={CELL_SELECT_TRIGGER_CLASS}
@@ -193,10 +183,7 @@ export const BudgetSheetRow = memo(function BudgetSheetRow({
                 setEditingAmount(false);
               }
             }}
-            className={cn(
-              CELL_INPUT_CLASS,
-              "text-right font-mono tabular-nums",
-            )}
+            className={cn(CELL_INPUT_CLASS, "text-right font-mono tabular-nums")}
           />
         ) : (
           <button

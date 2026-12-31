@@ -13,10 +13,7 @@ import {
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
 import { InfoHint } from "~/shared/components/info-hint";
-import {
-  SegmentedControl,
-  type SegmentedOption,
-} from "~/shared/components/segmented-control";
+import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import {
@@ -28,11 +25,7 @@ import {
 } from "../../utils/currency";
 import { TAX_RULES } from "../data/tax-rules";
 import { useSalaryTax } from "../hooks/use-salary-tax";
-import type {
-  PayFrequency,
-  RemoteAreaCategory,
-  SalaryTaxSlabBreakdown,
-} from "../types";
+import type { PayFrequency, RemoteAreaCategory, SalaryTaxSlabBreakdown } from "../types";
 import { SalaryAmountField } from "./salary-amount-field";
 
 const FREQUENCY_OPTIONS: readonly SegmentedOption<PayFrequency>[] = [
@@ -40,19 +33,9 @@ const FREQUENCY_OPTIONS: readonly SegmentedOption<PayFrequency>[] = [
   { value: "annual", label: "Annual" },
 ];
 
-const REMOTE_AREA_KEYS: readonly RemoteAreaCategory[] = [
-  "none",
-  "A",
-  "B",
-  "C",
-  "D",
-  "E",
-];
+const REMOTE_AREA_KEYS: readonly RemoteAreaCategory[] = ["none", "A", "B", "C", "D", "E"];
 
-function formatSlabRange(
-  slab: SalaryTaxSlabBreakdown,
-  numberFormat: CurrencyNumberFormat,
-): string {
+function formatSlabRange(slab: SalaryTaxSlabBreakdown, numberFormat: CurrencyNumberFormat): string {
   if (slab.from === 0 && slab.to !== null) {
     return `Up to ${formatAmount(slab.to, numberFormat)}`;
   }
@@ -63,15 +46,7 @@ function formatSlabRange(
 }
 
 export function SalaryTaxView() {
-  const {
-    numberFormat,
-    form,
-    isDirty,
-    result,
-    updateField,
-    setFrequency,
-    reset,
-  } = useSalaryTax();
+  const { numberFormat, form, isDirty, result, updateField, setFrequency, reset } = useSalaryTax();
   const [showMoreDeductions, setShowMoreDeductions] = useState(false);
 
   const { deductions } = TAX_RULES;
@@ -79,9 +54,7 @@ export function SalaryTaxView() {
   const expandedFirstSlabLimit = Math.round(
     baseFirstSlabLimit * deductions.disabilityFirstSlabMultiplier,
   );
-  const disabilityBoostPct = formatPercent(
-    deductions.disabilityFirstSlabMultiplier - 1,
-  );
+  const disabilityBoostPct = formatPercent(deductions.disabilityFirstSlabMultiplier - 1);
   const firstSlabRatePct = formatPercent(TAX_RULES.slabs[0]?.rate ?? 0);
   const medicalRatePct = formatPercent(deductions.medicalCreditRate);
   const femaleRebatePct = formatPercent(deductions.femaleRebateRate);
@@ -89,10 +62,7 @@ export function SalaryTaxView() {
   const pensionPct = formatPercent(deductions.pensionFirstSlabFraction);
 
   const remoteAreaSummary = REMOTE_AREA_KEYS.filter((key) => key !== "none")
-    .map(
-      (key) =>
-        `${key} ${formatCurrency(deductions.remoteAreaDeductions[key], numberFormat)}`,
-    )
+    .map((key) => `${key} ${formatCurrency(deductions.remoteAreaDeductions[key], numberFormat)}`)
     .join(" · ");
 
   return (
@@ -116,25 +86,19 @@ export function SalaryTaxView() {
       {/* Top KPI strip */}
       <div className="grid shrink-0 grid-cols-2 divide-x divide-y divide-border border-b border-border bg-muted/15 sm:grid-cols-4 sm:divide-y-0">
         <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-muted-foreground">
-            Monthly Take-Home
-          </div>
+          <div className="text-[11px] font-medium text-muted-foreground">Monthly Take-Home</div>
           <div className="mt-0.5 text-base font-semibold text-foreground tabular-nums">
             {formatCurrency(result.monthlyTakeHomeAfterTax, numberFormat)}
           </div>
         </div>
         <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-muted-foreground">
-            Annual Tax
-          </div>
+          <div className="text-[11px] font-medium text-muted-foreground">Annual Tax</div>
           <div className="mt-0.5 text-base font-semibold text-rose-600 tabular-nums dark:text-rose-400">
             {formatCurrency(result.netAnnualTax, numberFormat)}
           </div>
         </div>
         <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-muted-foreground">
-            Monthly Tax
-          </div>
+          <div className="text-[11px] font-medium text-muted-foreground">Monthly Tax</div>
           <div className="mt-0.5 text-base font-semibold text-foreground tabular-nums">
             {formatCurrency(result.netMonthlyTax, numberFormat)}
           </div>
@@ -143,9 +107,8 @@ export function SalaryTaxView() {
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
             Effective Rate
             <InfoHint label="Effective Rate">
-              Annual Tax ÷ Gross Income × 100. Because lower income sits in
-              lower slabs, this is smaller than your top marginal rate (
-              {formatPercent(result.marginalTaxRate)}).
+              Annual Tax ÷ Gross Income × 100. Because lower income sits in lower slabs, this is
+              smaller than your top marginal rate ({formatPercent(result.marginalTaxRate)}).
             </InfoHint>
           </div>
           <div className="mt-0.5 text-base font-semibold text-foreground tabular-nums">
@@ -163,10 +126,7 @@ export function SalaryTaxView() {
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <Label
-                htmlFor="salary-amount"
-                className="whitespace-nowrap text-xs font-medium"
-              >
+              <Label htmlFor="salary-amount" className="whitespace-nowrap text-xs font-medium">
                 Salary (NPR)
               </Label>
               <SegmentedControl
@@ -253,14 +213,9 @@ export function SalaryTaxView() {
                       label="House Ins."
                       hintLabel="House Insurance"
                       hint={`Residential building insurance premium up to ${formatCurrency(deductions.buildingInsuranceCap, numberFormat)}/yr.`}
-                      meta={formatAmount(
-                        deductions.buildingInsuranceCap,
-                        numberFormat,
-                      )}
+                      meta={formatAmount(deductions.buildingInsuranceCap, numberFormat)}
                       value={form.buildingInsuranceRaw}
-                      onChange={(value) =>
-                        updateField("buildingInsuranceRaw", value)
-                      }
+                      onChange={(value) => updateField("buildingInsuranceRaw", value)}
                     />
 
                     <SalaryAmountField
@@ -282,23 +237,16 @@ export function SalaryTaxView() {
                         Remote Area
                       </Label>
                       <InfoHint label="Remote Area Allowance">
-                        Annual hardship deduction by government category:{" "}
-                        {remoteAreaSummary}.
+                        Annual hardship deduction by government category: {remoteAreaSummary}.
                       </InfoHint>
                     </div>
                     <Select
                       value={form.remoteAreaCategory}
                       onValueChange={(value) =>
-                        updateField(
-                          "remoteAreaCategory",
-                          value as RemoteAreaCategory,
-                        )
+                        updateField("remoteAreaCategory", value as RemoteAreaCategory)
                       }
                     >
-                      <SelectTrigger
-                        id="remote-area"
-                        className="h-8 w-full text-xs"
-                      >
+                      <SelectTrigger id="remote-area" className="h-8 w-full text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent position="popper" align="start">
@@ -331,9 +279,7 @@ export function SalaryTaxView() {
                       hint={`${medicalRatePct} of approved medical expenses subtracted directly from final tax, capped at ${formatCurrency(deductions.medicalCreditCap, numberFormat)}/yr.`}
                       meta={medicalRatePct}
                       value={form.medicalExpensesRaw}
-                      onChange={(value) =>
-                        updateField("medicalExpensesRaw", value)
-                      }
+                      onChange={(value) => updateField("medicalExpensesRaw", value)}
                     />
                   </div>
 
@@ -342,9 +288,7 @@ export function SalaryTaxView() {
                       <input
                         type="checkbox"
                         checked={form.isDisabled}
-                        onChange={(e) =>
-                          updateField("isDisabled", e.target.checked)
-                        }
+                        onChange={(e) => updateField("isDisabled", e.target.checked)}
                         className="accent-foreground"
                       />
                       Disability (+{disabilityBoostPct} first slab)
@@ -366,16 +310,14 @@ export function SalaryTaxView() {
                 <input
                   type="checkbox"
                   checked={form.isSsfContributor}
-                  onChange={(e) =>
-                    updateField("isSsfContributor", e.target.checked)
-                  }
+                  onChange={(e) => updateField("isSsfContributor", e.target.checked)}
                   className="accent-foreground"
                 />
                 SSF contributor (0% first slab)
               </label>
               <InfoHint label="SSF Exemption">
-                Contributors to SSF or an approved pension fund are exempt from
-                the {firstSlabRatePct} Social Security Tax on the first slab.
+                Contributors to SSF or an approved pension fund are exempt from the{" "}
+                {firstSlabRatePct} Social Security Tax on the first slab.
               </InfoHint>
             </div>
 
@@ -384,16 +326,14 @@ export function SalaryTaxView() {
                 <input
                   type="checkbox"
                   checked={form.isFemaleEmployee}
-                  onChange={(e) =>
-                    updateField("isFemaleEmployee", e.target.checked)
-                  }
+                  onChange={(e) => updateField("isFemaleEmployee", e.target.checked)}
                   className="accent-foreground"
                 />
                 Female rebate ({femaleRebatePct})
               </label>
               <InfoHint label="Female Tax Rebate">
-                Resident female employees earning only employment income receive
-                a {femaleRebatePct} rebate on total calculated tax.
+                Resident female employees earning only employment income receive a {femaleRebatePct}{" "}
+                rebate on total calculated tax.
               </InfoHint>
             </div>
           </div>
@@ -444,9 +384,7 @@ export function SalaryTaxView() {
               ) : null}
               {result.medicalTaxCredit > 0 ? (
                 <div className="flex items-center justify-between px-4 py-2.5">
-                  <dt className="text-emerald-700 dark:text-emerald-400">
-                    Medical Credit
-                  </dt>
+                  <dt className="text-emerald-700 dark:text-emerald-400">Medical Credit</dt>
                   <dd className="font-mono font-medium text-emerald-700 tabular-nums dark:text-emerald-400">
                     −{formatCurrency(result.medicalTaxCredit, numberFormat)}
                   </dd>
@@ -473,15 +411,9 @@ export function SalaryTaxView() {
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted text-xs font-bold tracking-wide text-foreground/90 uppercase">
-                    <th className="border-r border-border px-4 py-2.5 text-left">
-                      Slab (NPR)
-                    </th>
-                    <th className="w-24 border-r border-border px-4 py-2.5 text-right">
-                      Rate
-                    </th>
-                    <th className="w-36 border-r border-border px-4 py-2.5 text-right">
-                      Taxable
-                    </th>
+                    <th className="border-r border-border px-4 py-2.5 text-left">Slab (NPR)</th>
+                    <th className="w-24 border-r border-border px-4 py-2.5 text-right">Rate</th>
+                    <th className="w-36 border-r border-border px-4 py-2.5 text-right">Taxable</th>
                     <th className="w-32 px-4 py-2.5 text-right">Tax</th>
                   </tr>
                 </thead>
@@ -500,9 +432,7 @@ export function SalaryTaxView() {
                       <td className="border-r border-border px-4 py-2.5 text-right font-mono text-xs tabular-nums">
                         {slab.waivedBySsf ? (
                           <span>
-                            <s className="mr-1 text-muted-foreground">
-                              {formatPercent(slab.rate)}
-                            </s>
+                            <s className="mr-1 text-muted-foreground">{formatPercent(slab.rate)}</s>
                             0%
                           </span>
                         ) : (

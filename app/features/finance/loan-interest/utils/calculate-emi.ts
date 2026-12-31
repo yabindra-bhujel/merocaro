@@ -1,7 +1,4 @@
-import {
-  normalizeNonNegativeAmount,
-  roundRupees,
-} from "../../utils/currency";
+import { normalizeNonNegativeAmount, roundRupees } from "../../utils/currency";
 import type { EmiInput, EmiResult, EmiScheduleRow } from "../types";
 
 const MAX_TENURE_MONTHS = 600; // 50 years upper bound to avoid runaway schedules
@@ -10,14 +7,11 @@ function toTotalMonths(tenureValue: number, unit: EmiInput["tenureUnit"]): numbe
   if (!Number.isFinite(tenureValue) || tenureValue <= 0) {
     return 0;
   }
-  const rawMonths =
-    unit === "years" ? Math.round(tenureValue * 12) : Math.round(tenureValue);
+  const rawMonths = unit === "years" ? Math.round(tenureValue * 12) : Math.round(tenureValue);
   return Math.max(0, Math.min(MAX_TENURE_MONTHS, rawMonths));
 }
 
-function aggregateYearlySchedule(
-  monthlySchedule: readonly EmiScheduleRow[],
-): EmiScheduleRow[] {
+function aggregateYearlySchedule(monthlySchedule: readonly EmiScheduleRow[]): EmiScheduleRow[] {
   const yearly: EmiScheduleRow[] = [];
 
   for (let i = 0; i < monthlySchedule.length; i += 12) {
@@ -82,8 +76,7 @@ export function calculateEmi(input: EmiInput): EmiResult {
   let totalInterest = 0;
 
   for (let month = 1; month <= totalMonths; month += 1) {
-    const interestPaid =
-      monthlyRate === 0 ? 0 : roundRupees(remainingBalance * monthlyRate);
+    const interestPaid = monthlyRate === 0 ? 0 : roundRupees(remainingBalance * monthlyRate);
     const isFinalMonth = month === totalMonths;
     const rawPrincipalPaid = isFinalMonth
       ? remainingBalance
@@ -107,8 +100,7 @@ export function calculateEmi(input: EmiInput): EmiResult {
   const totalPayment = roundRupees(principal + totalInterest);
   const principalSharePercent =
     totalPayment > 0 ? roundRupees((principal / totalPayment) * 100) : 0;
-  const interestSharePercent =
-    totalPayment > 0 ? roundRupees(100 - principalSharePercent) : 0;
+  const interestSharePercent = totalPayment > 0 ? roundRupees(100 - principalSharePercent) : 0;
 
   return {
     principal,

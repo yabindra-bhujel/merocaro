@@ -127,15 +127,11 @@ describe("createSqliteNoteRepository", () => {
   it("initializes schema even when list or remove is the first call", async () => {
     const fakeForList = createFakeDb();
     await createSqliteNoteRepository(fakeForList.db).list();
-    expect(fakeForList.execCalls[0].sql).toContain(
-      "CREATE TABLE IF NOT EXISTS notes",
-    );
+    expect(fakeForList.execCalls[0].sql).toContain("CREATE TABLE IF NOT EXISTS notes");
 
     const fakeForRemove = createFakeDb();
     await createSqliteNoteRepository(fakeForRemove.db).remove("n-1");
-    expect(fakeForRemove.execCalls[0].sql).toContain(
-      "CREATE TABLE IF NOT EXISTS notes",
-    );
+    expect(fakeForRemove.execCalls[0].sql).toContain("CREATE TABLE IF NOT EXISTS notes");
     expect(fakeForRemove.execCalls[1].sql).toContain("DELETE FROM notes");
   });
 });

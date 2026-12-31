@@ -57,36 +57,22 @@ describe("SettingsView", () => {
     expect(within(sidebarNav).getByRole("link", { name: "Notes" })).toBeVisible();
 
     await user.click(screen.getByRole("switch", { name: "Show Notes" }));
-    expect(
-      within(sidebarNav).queryByRole("link", { name: "Notes" }),
-    ).not.toBeInTheDocument();
-    expect(window.localStorage.getItem(HIDDEN_NAV_STORAGE_KEY)).toBe(
-      JSON.stringify(["notes"]),
-    );
+    expect(within(sidebarNav).queryByRole("link", { name: "Notes" })).not.toBeInTheDocument();
+    expect(window.localStorage.getItem(HIDDEN_NAV_STORAGE_KEY)).toBe(JSON.stringify(["notes"]));
     expect(screen.getByText("1 hidden")).toBeVisible();
 
     // Hiding a parent disables its child switches.
     await user.click(screen.getByRole("switch", { name: "Show Finance" }));
-    expect(
-      within(sidebarNav).queryByRole("button", { name: "Finance" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("switch", { name: "Show Budget" }),
-    ).toBeDisabled();
+    expect(within(sidebarNav).queryByRole("button", { name: "Finance" })).not.toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Show Budget" })).toBeDisabled();
 
     // Settings always remains visible in sidebar.
-    expect(
-      within(sidebarNav).getByRole("link", { name: "Settings" }),
-    ).toBeVisible();
+    expect(within(sidebarNav).getByRole("link", { name: "Settings" })).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Show all" }));
 
-    expect(
-      within(sidebarNav).getByRole("link", { name: "Notes" }),
-    ).toBeVisible();
-    expect(
-      within(sidebarNav).getByRole("button", { name: "Finance" }),
-    ).toBeVisible();
+    expect(within(sidebarNav).getByRole("link", { name: "Notes" })).toBeVisible();
+    expect(within(sidebarNav).getByRole("button", { name: "Finance" })).toBeVisible();
     expect(window.localStorage.getItem(HIDDEN_NAV_STORAGE_KEY)).toBeNull();
   });
 });

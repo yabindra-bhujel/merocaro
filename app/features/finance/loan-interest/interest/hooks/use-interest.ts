@@ -16,17 +16,8 @@ import {
   roundRupees,
   type CurrencyNumberFormat,
 } from "../../../utils/currency";
-import type {
-  CompoundFrequency,
-  InterestMethod,
-  PeriodMode,
-  RateUnit,
-} from "../types";
-import {
-  calculateInterest,
-  diffAdDays,
-  durationToYears,
-} from "../utils/calculate-interest";
+import type { CompoundFrequency, InterestMethod, PeriodMode, RateUnit } from "../types";
+import { calculateInterest, diffAdDays, durationToYears } from "../utils/calculate-interest";
 
 const DEFAULT_PRINCIPAL = 100_000;
 
@@ -45,11 +36,7 @@ function formatDateForSystem(adIso: string, system: "ad" | "bs"): string {
 function getOneYearAgoIso(todayIso: string): string {
   const [year, month, day] = todayIso.split("-").map(Number);
   const date = new Date(year - 1, month - 1, day);
-  return formatIsoParts(
-    date.getFullYear(),
-    date.getMonth() + 1,
-    date.getDate(),
-  );
+  return formatIsoParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
 export interface InterestFormState {
@@ -117,16 +104,10 @@ export function useInterest() {
     (key) => form[key] !== defaultForm[key],
   );
 
-  function updateField<K extends keyof InterestFormState>(
-    key: K,
-    value: InterestFormState[K],
-  ) {
+  function updateField<K extends keyof InterestFormState>(key: K, value: InterestFormState[K]) {
     const nextValue =
       key === "principalRaw"
-        ? (formatAmountInput(
-            value as string,
-            numberFormat,
-          ) as InterestFormState[K])
+        ? (formatAmountInput(value as string, numberFormat) as InterestFormState[K])
         : value;
     setForm((prev) => ({ ...prev, [key]: nextValue }));
   }
@@ -139,11 +120,7 @@ export function useInterest() {
       const parsed = parseAmountInput(prev.rateRaw);
       const nextRateRaw =
         parsed !== null && parsed > 0
-          ? String(
-              next === "monthly_per_100"
-                ? roundRupees(parsed / 12)
-                : roundRupees(parsed * 12),
-            )
+          ? String(next === "monthly_per_100" ? roundRupees(parsed / 12) : roundRupees(parsed * 12))
           : prev.rateRaw;
       return { ...prev, rateUnit: next, rateRaw: nextRateRaw };
     });
@@ -158,13 +135,9 @@ export function useInterest() {
       return { totalDays: null as number | null, dateError: null as string | null };
     }
     const startAd =
-      calendarSystem === "bs"
-        ? parseBsDateToAdIso(form.startDateRaw)
-        : form.startDateRaw.trim();
+      calendarSystem === "bs" ? parseBsDateToAdIso(form.startDateRaw) : form.startDateRaw.trim();
     const endAd =
-      calendarSystem === "bs"
-        ? parseBsDateToAdIso(form.endDateRaw)
-        : form.endDateRaw.trim();
+      calendarSystem === "bs" ? parseBsDateToAdIso(form.endDateRaw) : form.endDateRaw.trim();
     if (!startAd || !endAd) {
       return {
         totalDays: null,

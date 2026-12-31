@@ -44,15 +44,12 @@ export function EmiView() {
 
   const parsedRate = parseAmountInput(form.rateRaw);
   const isRateInvalid =
-    isInvalidAmountInput(form.rateRaw) ||
-    (parsedRate !== null && parsedRate > 100);
+    isInvalidAmountInput(form.rateRaw) || (parsedRate !== null && parsedRate > 100);
   const parsedTenure = parseAmountInput(form.tenureRaw);
   const isTenureInvalid =
-    isInvalidAmountInput(form.tenureRaw) ||
-    (parsedTenure !== null && parsedTenure <= 0);
+    isInvalidAmountInput(form.tenureRaw) || (parsedTenure !== null && parsedTenure <= 0);
 
-  const scheduleRows =
-    scheduleView === "yearly" ? result.yearlySchedule : result.monthlySchedule;
+  const scheduleRows = scheduleView === "yearly" ? result.yearlySchedule : result.monthlySchedule;
   const periodHeading = scheduleView === "yearly" ? "Year" : "Month";
 
   const resetButton = isDirty ? (
@@ -93,10 +90,7 @@ export function EmiView() {
         </div>
 
         <div className="w-36 space-y-1">
-          <Label
-            htmlFor="emi-rate"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="emi-rate" className="block text-[11px] font-medium text-muted-foreground">
             Interest Rate (% / yr)
           </Label>
           <Input
@@ -145,8 +139,7 @@ export function EmiView() {
         >
           <div>
             <div className="text-[11px] font-medium text-muted-foreground">
-              Monthly EMI ({result.totalMonths}{" "}
-              {result.totalMonths === 1 ? "month" : "months"})
+              Monthly EMI ({result.totalMonths} {result.totalMonths === 1 ? "month" : "months"})
             </div>
             <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-foreground tabular-nums">
               {formatCurrency(result.monthlyEmi, numberFormat, FIXED)}
@@ -208,9 +201,7 @@ export function EmiView() {
 
       {/* Schedule header bar */}
       <div className="flex shrink-0 items-center justify-between border-b border-border bg-background px-4 py-2">
-        <h2 className="text-xs font-bold tracking-wide text-foreground/90 uppercase">
-          Schedule
-        </h2>
+        <h2 className="text-xs font-bold tracking-wide text-foreground/90 uppercase">Schedule</h2>
         <SegmentedControl
           label="Schedule view"
           options={SCHEDULE_VIEWS}
@@ -225,28 +216,17 @@ export function EmiView() {
         <table className="w-full table-fixed border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-muted">
             <tr className="border-b border-border text-xs font-bold tracking-wide text-foreground/90 uppercase">
-              <th className="w-20 border-r border-border px-4 py-2.5 text-left">
-                {periodHeading}
-              </th>
-              <th className="border-r border-border px-4 py-2.5 text-right">
-                Principal
-              </th>
-              <th className="border-r border-border px-4 py-2.5 text-right">
-                Interest
-              </th>
-              <th className="border-r border-border px-4 py-2.5 text-right">
-                Total Payment
-              </th>
+              <th className="w-20 border-r border-border px-4 py-2.5 text-left">{periodHeading}</th>
+              <th className="border-r border-border px-4 py-2.5 text-right">Principal</th>
+              <th className="border-r border-border px-4 py-2.5 text-right">Interest</th>
+              <th className="border-r border-border px-4 py-2.5 text-right">Total Payment</th>
               <th className="px-4 py-2.5 text-right">Balance</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {scheduleRows.length === 0 ? (
               <tr>
-                <td
-                  colSpan={5}
-                  className="px-4 py-8 text-center text-xs text-muted-foreground"
-                >
+                <td colSpan={5} className="px-4 py-8 text-center text-xs text-muted-foreground">
                   Enter a positive loan amount and tenure.
                 </td>
               </tr>

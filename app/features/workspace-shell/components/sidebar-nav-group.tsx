@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 
 import {
@@ -33,23 +33,22 @@ interface SidebarCollapsibleItemProps {
   activePath: string;
 }
 
-function SidebarCollapsibleItem({
-  item,
-  activePath,
-}: SidebarCollapsibleItemProps) {
+function SidebarCollapsibleItem({ item, activePath }: SidebarCollapsibleItemProps) {
   const Icon = item.icon;
   const { state } = useSidebar();
   const isChildRouteActive = Boolean(
     item.children?.some((child) => isRouteActive(activePath, child.to)),
   );
   const [isOpen, setIsOpen] = useState(isChildRouteActive);
+  const [wasChildRouteActive, setWasChildRouteActive] = useState(isChildRouteActive);
   const submenuId = `sidebar-sub-${item.id}`;
 
-  useEffect(() => {
+  if (isChildRouteActive !== wasChildRouteActive) {
+    setWasChildRouteActive(isChildRouteActive);
     if (isChildRouteActive) {
       setIsOpen(true);
     }
-  }, [isChildRouteActive]);
+  }
 
   const activeParentClass = isChildRouteActive
     ? "font-medium text-sidebar-foreground group-data-[collapsible=icon]:bg-sidebar-primary group-data-[collapsible=icon]:text-sidebar-primary-foreground"
@@ -60,11 +59,7 @@ function SidebarCollapsibleItem({
       {/* In icon-rail mode the submenu is hidden, so the parent icon links directly
           to its default route; in expanded mode it toggles the child dropdown. */}
       {state === "collapsed" ? (
-        <SidebarMenuButton
-          asChild
-          tooltip={item.label}
-          className={activeParentClass}
-        >
+        <SidebarMenuButton asChild tooltip={item.label} className={activeParentClass}>
           <Link to={item.to} aria-label={item.label}>
             <Icon aria-hidden="true" />
             <span>{item.label}</span>
@@ -124,11 +119,7 @@ function SidebarCollapsibleItem({
   );
 }
 
-export function SidebarNavGroup({
-  label,
-  items,
-  activePath,
-}: SidebarNavGroupProps) {
+export function SidebarNavGroup({ label, items, activePath }: SidebarNavGroupProps) {
   return (
     <SidebarGroup>
       {label ? <SidebarGroupLabel>{label}</SidebarGroupLabel> : null}
@@ -137,13 +128,7 @@ export function SidebarNavGroup({
           {items.map((item) => {
             const hasChildren = Boolean(item.children && item.children.length > 0);
             if (hasChildren) {
-              return (
-                <SidebarCollapsibleItem
-                  key={item.id}
-                  item={item}
-                  activePath={activePath}
-                />
-              );
+              return <SidebarCollapsibleItem key={item.id} item={item} activePath={activePath} />;
             }
 
             const Icon = item.icon;

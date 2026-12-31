@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 
 import type { BudgetRepository } from "../data/budget-repository";
 import { createSqliteBudgetRepository } from "../data/sqlite-budget-repository";
@@ -40,8 +34,7 @@ const DEFAULT_FILTERS: BudgetFilters = {
 
 function sortEntries(entries: readonly BudgetEntry[]): BudgetEntry[] {
   return [...entries].sort(
-    (a, b) =>
-      a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt),
+    (a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt),
   );
 }
 
@@ -58,8 +51,8 @@ export function useBudget(repository?: BudgetRepository) {
   const activeRepository = repository ?? getDefaultRepository();
   const todayIso = useMemo(() => getLocalTodayIso(), []);
 
-  const [calendarSystem, setCalendarSystem] = useState<BudgetCalendarSystem>(
-    () => readBudgetCalendarSystem(),
+  const [calendarSystem, setCalendarSystem] = useState<BudgetCalendarSystem>(() =>
+    readBudgetCalendarSystem(),
   );
   const [period, setPeriod] = useState<BudgetPeriod>(() =>
     getPeriodForDate(todayIso, readBudgetCalendarSystem()),
@@ -117,9 +110,7 @@ export function useBudget(repository?: BudgetRepository) {
         }
       } catch (err) {
         if (active) {
-          setError(
-            err instanceof Error ? err.message : "Failed to load budget data",
-          );
+          setError(err instanceof Error ? err.message : "Failed to load budget data");
         }
       } finally {
         if (active) {
@@ -149,10 +140,7 @@ export function useBudget(repository?: BudgetRepository) {
     period.year === currentPeriod.year && period.month === currentPeriod.month;
 
   const periodEntries = useMemo(
-    () =>
-      entries.filter((entry) =>
-        isDateInPeriod(entry.date, period, calendarSystem),
-      ),
+    () => entries.filter((entry) => isDateInPeriod(entry.date, period, calendarSystem)),
     [entries, period, calendarSystem],
   );
 
@@ -166,10 +154,7 @@ export function useBudget(repository?: BudgetRepository) {
     [periodEntries, budgetLimits, periodKey],
   );
 
-  const filteredSummary = useMemo(
-    () => calculateSummary(filteredEntries, null),
-    [filteredEntries],
-  );
+  const filteredSummary = useMemo(() => calculateSummary(filteredEntries, null), [filteredEntries]);
 
   const previousPeriodKey = useMemo(
     () => formatPeriodKey(shiftPeriod(period, -1), calendarSystem),
@@ -183,8 +168,7 @@ export function useBudget(repository?: BudgetRepository) {
     [period, calendarSystem, todayIso],
   );
 
-  const hasActiveFilters =
-    filters.query.trim().length > 0 || filters.category !== "all";
+  const hasActiveFilters = filters.query.trim().length > 0 || filters.category !== "all";
 
   const clearFilters = useCallback(() => {
     setFilters(DEFAULT_FILTERS);
@@ -240,9 +224,7 @@ export function useBudget(repository?: BudgetRepository) {
           title,
           note: input.note.trim(),
         });
-        setEntries((prev) =>
-          sortEntries(prev.map((entry) => (entry.id === id ? updated : entry))),
-        );
+        setEntries((prev) => sortEntries(prev.map((entry) => (entry.id === id ? updated : entry))));
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update entry");
@@ -283,9 +265,7 @@ export function useBudget(repository?: BudgetRepository) {
         });
         return true;
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to save budget limit",
-        );
+        setError(err instanceof Error ? err.message : "Failed to save budget limit");
         return false;
       }
     },

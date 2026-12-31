@@ -23,10 +23,7 @@ export function NoteChecklistProgress({
   if (variant === "bar") {
     return (
       <div className={cn("flex items-center gap-2.5", className)}>
-        <div
-          aria-hidden="true"
-          className="h-1.5 w-24 overflow-hidden rounded-full bg-muted"
-        >
+        <div aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-muted">
           <div
             className="h-full rounded-full bg-foreground transition-[width] duration-200"
             style={{ width: `${percent}%` }}
@@ -53,10 +50,7 @@ export function NoteChecklistProgress({
       )}
       aria-label={`${stats.checked} of ${stats.total} checklist items completed`}
     >
-      <span
-        aria-hidden="true"
-        className="h-1 w-6 overflow-hidden rounded-full bg-border"
-      >
+      <span aria-hidden="true" className="h-1 w-6 overflow-hidden rounded-full bg-border">
         <span
           className="block h-full rounded-full bg-foreground transition-[width] duration-200"
           style={{ width: `${percent}%` }}

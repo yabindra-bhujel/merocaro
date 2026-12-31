@@ -133,9 +133,7 @@ describe("calculateSalaryTax", () => {
     expect(fractionBound.annualTaxableIncome).toBe(1_092_500);
 
     // High income hits absolute NPR 100,000 donation cap
-    const absBound = calculateSalaryTax(
-      baseInput({ salaryAmount: 3_000_000, donation: 150_000 }),
-    );
+    const absBound = calculateSalaryTax(baseInput({ salaryAmount: 3_000_000, donation: 150_000 }));
     expect(absBound.donationMaxCap).toBe(100_000);
     expect(absBound.donationAllowance).toBe(100_000);
   });

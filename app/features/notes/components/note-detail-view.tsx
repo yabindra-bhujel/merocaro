@@ -76,9 +76,7 @@ export function NoteDetailView() {
 
   const handleChangeDraft = useCallback(
     (id: string, patch: Partial<NoteUpdateInput>) => {
-      setManualMode((prev) =>
-        prev && prev.noteId === id ? prev : { noteId: id, mode },
-      );
+      setManualMode((prev) => (prev && prev.noteId === id ? prev : { noteId: id, mode }));
       updateNoteDraft(id, patch);
     },
     [mode, updateNoteDraft],
@@ -164,22 +162,14 @@ export function NoteDetailView() {
               <NotebookPen className="size-4" aria-hidden="true" />
             </div>
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-medium text-foreground">
-                Note not found
-              </p>
-              <p className="text-xs text-muted-foreground">
-                It may have been deleted or moved.
-              </p>
+              <p className="text-sm font-medium text-foreground">Note not found</p>
+              <p className="text-xs text-muted-foreground">It may have been deleted or moved.</p>
             </div>
             <div className="flex items-center gap-2">
               <Button asChild variant="outline" size="sm">
                 <Link to="/notes">Back to Notes</Link>
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => void handleCreateNote()}
-              >
+              <Button type="button" size="sm" onClick={() => void handleCreateNote()}>
                 <Plus aria-hidden="true" />
                 <span>New note</span>
               </Button>

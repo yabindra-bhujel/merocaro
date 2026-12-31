@@ -1,13 +1,5 @@
-import {
-  normalizeNonNegativeAmount,
-  roundRupees,
-} from "../../../utils/currency";
-import type {
-  CompoundFrequency,
-  InterestGrowthRow,
-  InterestInput,
-  InterestResult,
-} from "../types";
+import { normalizeNonNegativeAmount, roundRupees } from "../../../utils/currency";
+import type { CompoundFrequency, InterestGrowthRow, InterestInput, InterestResult } from "../types";
 
 const MAX_SCHEDULE_YEARS = 50;
 const MS_PER_DAY = 86_400_000;
@@ -52,11 +44,7 @@ export function diffAdDays(startAdIso: string, endAdIso: string): number | null 
   return Math.round((endMs - startMs) / MS_PER_DAY);
 }
 
-export function durationToYears(
-  years: number,
-  months: number,
-  days: number,
-): number {
+export function durationToYears(years: number, months: number, days: number): number {
   const y = normalizeNonNegativeAmount(years);
   const m = normalizeNonNegativeAmount(months);
   const d = normalizeNonNegativeAmount(days);
@@ -86,9 +74,7 @@ export function calculateInterest(input: InterestInput): InterestResult {
   const principal = normalizeNonNegativeAmount(input.principal);
   const rawRate = normalizeNonNegativeAmount(input.rateValue);
   const annualRatePercent =
-    input.rateUnit === "monthly_per_100"
-      ? roundRupees(rawRate * 12)
-      : rawRate;
+    input.rateUnit === "monthly_per_100" ? roundRupees(rawRate * 12) : rawRate;
   const monthlyRatePer100 = roundRupees(annualRatePercent / 12);
   const totalYears =
     Number.isFinite(input.totalYears) && input.totalYears > 0
@@ -136,9 +122,7 @@ export function calculateInterest(input: InterestInput): InterestResult {
             input.method,
             compoundsPerYear,
           );
-    const interestEarned = roundRupees(
-      Math.max(0, closingBalance - openingBalance),
-    );
+    const interestEarned = roundRupees(Math.max(0, closingBalance - openingBalance));
     schedule.push({
       year,
       openingBalance,
@@ -148,10 +132,8 @@ export function calculateInterest(input: InterestInput): InterestResult {
     openingBalance = closingBalance;
   }
 
-  const principalSharePercent =
-    totalAmount > 0 ? roundRupees((principal / totalAmount) * 100) : 0;
-  const interestSharePercent =
-    totalAmount > 0 ? roundRupees(100 - principalSharePercent) : 0;
+  const principalSharePercent = totalAmount > 0 ? roundRupees((principal / totalAmount) * 100) : 0;
+  const interestSharePercent = totalAmount > 0 ? roundRupees(100 - principalSharePercent) : 0;
 
   return {
     principal,

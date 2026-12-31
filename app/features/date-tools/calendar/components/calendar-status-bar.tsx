@@ -49,15 +49,14 @@ export function CalendarStatusBar({
   const timeLabel = formatMinutesAsClock(nowMinutes);
   const holiday = getNepalHoliday(selectedDate);
 
-  let bsParts: { year: number; month: number; day: number } | null = null;
+  let bsParts: { year: number; month: number; day: number } | null;
   try {
     bsParts = toBsDate(selectedDate);
   } catch {
     bsParts = null;
   }
 
-  const primaryLabel =
-    calendarSystem === "bs" ? bsNepaliLabel : `${adLabel} (${weekday})`;
+  const primaryLabel = calendarSystem === "bs" ? bsNepaliLabel : `${adLabel} (${weekday})`;
   const secondaryLabel = calendarSystem === "bs" ? adLabel : bsNepaliCompact;
   const copyValue =
     calendarSystem === "bs" && bsParts
@@ -82,9 +81,7 @@ export function CalendarStatusBar({
   return (
     <div className="flex h-10 shrink-0 items-center justify-between gap-4 border-t border-border bg-muted/20 px-4 text-xs text-muted-foreground">
       <div className="flex min-w-0 items-center gap-2.5 tabular-nums">
-        <span className="truncate font-semibold text-foreground">
-          {primaryLabel}
-        </span>
+        <span className="truncate font-semibold text-foreground">{primaryLabel}</span>
 
         <span aria-hidden="true" className="text-muted-foreground/50">
           ·
@@ -124,9 +121,7 @@ export function CalendarStatusBar({
           ) : (
             <Copy className="size-3" aria-hidden="true" />
           )}
-          <span className="hidden font-mono sm:inline">
-            {copied ? "Copied" : copyValue}
-          </span>
+          <span className="hidden font-mono sm:inline">{copied ? "Copied" : copyValue}</span>
         </button>
 
         <span className="border-l border-border pl-3 font-medium text-foreground/80">

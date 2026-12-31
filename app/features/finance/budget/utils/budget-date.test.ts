@@ -36,8 +36,12 @@ describe("budget-date", () => {
   it("matches dates within periods and formats short labels", () => {
     expect(isDateInPeriod("2026-12-30", { year: 2083, month: 9 }, "bs")).toBe(true);
     expect(isDateInPeriod("2027-01-15", { year: 2083, month: 9 }, "bs")).toBe(false);
-    expect(getDefaultDateForPeriod({ year: 2083, month: 9 }, "bs", "2026-12-30")).toBe("2026-12-30");
-    expect(getDefaultDateForPeriod({ year: 2083, month: 10 }, "bs", "2026-12-30")).toBe("2027-01-15");
+    expect(getDefaultDateForPeriod({ year: 2083, month: 9 }, "bs", "2026-12-30")).toBe(
+      "2026-12-30",
+    );
+    expect(getDefaultDateForPeriod({ year: 2083, month: 10 }, "bs", "2026-12-30")).toBe(
+      "2027-01-15",
+    );
     expect(formatShortEntryDate("2026-12-30", "bs")).toBe("2083-09-15");
     expect(formatShortEntryDate("2026-12-30", "ad")).toBe("2026-12-30");
     expect(parseBsDateToAdIso("2083-09-15")).toBe("2026-12-30");

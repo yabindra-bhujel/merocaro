@@ -97,10 +97,7 @@ export const SYSTEM_NAV_ITEMS: readonly AppNavItem[] = [
   },
 ];
 
-const ALL_NAV_ITEMS: readonly AppNavItem[] = [
-  ...WORKSPACE_NAV_ITEMS,
-  ...SYSTEM_NAV_ITEMS,
-];
+const ALL_NAV_ITEMS: readonly AppNavItem[] = [...WORKSPACE_NAV_ITEMS, ...SYSTEM_NAV_ITEMS];
 
 function matchesPath(pathname: string, target: string): boolean {
   return pathname === target || pathname.startsWith(`${target}/`);

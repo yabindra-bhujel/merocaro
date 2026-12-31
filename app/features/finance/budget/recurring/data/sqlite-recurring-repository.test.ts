@@ -88,12 +88,8 @@ describe("createSqliteRecurringRepository", () => {
     expect(created.dayOfMonth).toBe(32);
     expect(created.active).toBe(true);
     expect(created.note).toBe("200 Mbps");
-    expect(fake.execCalls[0].sql).toContain(
-      "CREATE TABLE IF NOT EXISTS budget_recurring_items",
-    );
-    expect(fake.execCalls[0].sql).toContain(
-      "CREATE TABLE IF NOT EXISTS budget_recurring_logs",
-    );
+    expect(fake.execCalls[0].sql).toContain("CREATE TABLE IF NOT EXISTS budget_recurring_items");
+    expect(fake.execCalls[0].sql).toContain("CREATE TABLE IF NOT EXISTS budget_recurring_logs");
     expect(fake.execCalls[1].sql).toContain("INSERT INTO budget_recurring_items");
     expect(fake.execCalls[1].bind?.[5]).toBe(1);
 
@@ -120,13 +116,8 @@ describe("createSqliteRecurringRepository", () => {
     expect(listed[0].active).toBe(false);
 
     await repo.markApplied(created.id, "bs-2083-09");
-    expect(fake.execCalls.at(-1)?.sql).toContain(
-      "INSERT OR IGNORE INTO budget_recurring_logs",
-    );
-    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([
-      created.id,
-      "bs-2083-09",
-    ]);
+    expect(fake.execCalls.at(-1)?.sql).toContain("INSERT OR IGNORE INTO budget_recurring_logs");
+    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([created.id, "bs-2083-09"]);
 
     fake.setQueryHandler(async () => [{ recurring_id: created.id }]);
     const appliedIds = await repo.listAppliedIds("bs-2083-09");
@@ -140,17 +131,13 @@ describe("createSqliteRecurringRepository", () => {
     expect(deleteCalls[1].sql).toContain("DELETE FROM budget_recurring_logs");
     expect(deleteCalls[1].bind).toEqual([created.id]);
 
-    expect(
-      fake.execCalls.filter((call) => call.sql.includes("CREATE TABLE")),
-    ).toHaveLength(1);
+    expect(fake.execCalls.filter((call) => call.sql.includes("CREATE TABLE"))).toHaveLength(1);
   });
 
   it("throws when toggling active status for a missing item", async () => {
     const fake = createFakeDb();
     const repo = createSqliteRecurringRepository(fake.db);
 
-    await expect(repo.setActive("missing-id", false)).rejects.toThrow(
-      "Recurring item not found",
-    );
+    await expect(repo.setActive("missing-id", false)).rejects.toThrow("Recurring item not found");
   });
 });

@@ -57,10 +57,7 @@ describe("preferences", () => {
     window.localStorage.setItem(HIDDEN_NAV_STORAGE_KEY, "{broken");
     expect(readHiddenNavIds()).toEqual([]);
 
-    window.localStorage.setItem(
-      HIDDEN_NAV_STORAGE_KEY,
-      JSON.stringify(["notes", 42, null]),
-    );
+    window.localStorage.setItem(HIDDEN_NAV_STORAGE_KEY, JSON.stringify(["notes", 42, null]));
     expect(readHiddenNavIds()).toEqual(["notes"]);
   });
 });

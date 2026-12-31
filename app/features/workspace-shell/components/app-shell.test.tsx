@@ -23,18 +23,14 @@ describe("AppShell", () => {
   it("renders skip link, single main landmark, sidebar links, and no footer storage text", () => {
     renderShell("/calendar");
 
-    expect(
-      screen.getByRole("link", { name: "Skip to main content" }),
-    ).toHaveAttribute("href", "#main-content");
+    expect(screen.getByRole("link", { name: "Skip to main content" })).toHaveAttribute(
+      "href",
+      "#main-content",
+    );
     expect(screen.getAllByRole("main")).toHaveLength(1);
 
-    expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByRole("link", { name: "Notes" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Notes" })).not.toHaveAttribute("aria-current");
     expect(screen.queryByText(/OPFS/i)).not.toBeInTheDocument();
     expect(screen.queryByText("Apps")).not.toBeInTheDocument();
   });
@@ -44,13 +40,8 @@ describe("AppShell", () => {
     renderShell("/calendar");
 
     await user.click(screen.getByRole("link", { name: "Notes" }));
-    expect(screen.getByRole("link", { name: "Notes" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByRole("link", { name: "Calendar" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    expect(screen.getByRole("link", { name: "Notes" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Calendar" })).not.toHaveAttribute("aria-current");
 
     const toggle = screen.getByRole("button", { name: "Toggle sidebar" });
     await user.click(toggle);
@@ -67,15 +58,11 @@ describe("AppShell", () => {
     const parentButton = screen.getByRole("button", { name: "Date Tools" });
     expect(parentButton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "Converter" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Age & Duration" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Age & Duration" })).toBeInTheDocument();
 
     await user.click(parentButton);
     expect(parentButton).toHaveAttribute("aria-expanded", "false");
-    expect(
-      screen.queryByRole("link", { name: "Converter" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Converter" })).not.toBeInTheDocument();
 
     await user.click(parentButton);
     expect(parentButton).toHaveAttribute("aria-expanded", "true");
@@ -88,20 +75,17 @@ describe("AppShell", () => {
 
     const financeButton = screen.getByRole("button", { name: "Finance" });
     expect(financeButton).toHaveAttribute("aria-expanded", "true");
-    expect(
-      screen.getByRole("link", { name: "Salary & Tax" }),
-    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Salary & Tax" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     expect(screen.getByRole("link", { name: "Budget" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "VAT & TDS" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Loan & Interest" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Loan & Interest" })).toBeInTheDocument();
 
     await user.click(financeButton);
     expect(financeButton).toHaveAttribute("aria-expanded", "false");
-    expect(
-      screen.queryByRole("link", { name: "Salary & Tax" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Salary & Tax" })).not.toBeInTheDocument();
 
     await user.click(financeButton);
     expect(financeButton).toHaveAttribute("aria-expanded", "true");

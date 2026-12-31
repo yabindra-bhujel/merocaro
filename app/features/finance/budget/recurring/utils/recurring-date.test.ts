@@ -6,12 +6,8 @@ import { resolveRecurringDateAdIso } from "./recurring-date";
 
 describe("resolveRecurringDateAdIso", () => {
   it("clamps AD day-of-month to February length", () => {
-    expect(
-      resolveRecurringDateAdIso(31, { year: 2026, month: 2 }, "ad"),
-    ).toBe("2026-02-28");
-    expect(
-      resolveRecurringDateAdIso(31, { year: 2024, month: 2 }, "ad"),
-    ).toBe("2024-02-29");
+    expect(resolveRecurringDateAdIso(31, { year: 2026, month: 2 }, "ad")).toBe("2026-02-28");
+    expect(resolveRecurringDateAdIso(31, { year: 2024, month: 2 }, "ad")).toBe("2024-02-29");
   });
 
   it("clamps BS day-of-month to the actual BS month length", () => {

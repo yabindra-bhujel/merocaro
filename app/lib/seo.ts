@@ -75,9 +75,7 @@ export function buildPageMeta({
     return descriptors;
   }
 
-  const canonicalUrl = normalizedSiteUrl
-    ? buildAbsoluteUrl(normalizedSiteUrl, path)
-    : undefined;
+  const canonicalUrl = normalizedSiteUrl ? buildAbsoluteUrl(normalizedSiteUrl, path) : undefined;
 
   if (canonicalUrl) {
     descriptors.push(

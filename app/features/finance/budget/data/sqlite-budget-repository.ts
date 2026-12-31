@@ -1,7 +1,4 @@
-import {
-  createSchemaInitializer,
-  type SqlDatabase,
-} from "~/lib/db/database";
+import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
 
 import type { BudgetEntry, BudgetEntryInput } from "../types";
@@ -19,9 +16,7 @@ import {
 export function createSqliteBudgetRepository(
   database: SqlDatabase = getLocalDatabase(),
 ): BudgetRepository {
-  const ensureSchema = createSchemaInitializer(() =>
-    database.exec(CREATE_BUDGET_TABLES_SQL),
-  );
+  const ensureSchema = createSchemaInitializer(() => database.exec(CREATE_BUDGET_TABLES_SQL));
 
   async function getEntryById(id: string): Promise<BudgetEntry> {
     const rows = await database.query<BudgetEntryRow>(
@@ -81,10 +76,7 @@ export function createSqliteBudgetRepository(
       return entry;
     },
 
-    async updateEntry(
-      id: string,
-      input: BudgetEntryInput,
-    ): Promise<BudgetEntry> {
+    async updateEntry(id: string, input: BudgetEntryInput): Promise<BudgetEntry> {
       await ensureSchema();
       await database.exec(
         `UPDATE budget_entries
@@ -121,16 +113,10 @@ export function createSqliteBudgetRepository(
       return limits;
     },
 
-    async setBudgetLimit(
-      periodKey: string,
-      amount: number | null,
-    ): Promise<void> {
+    async setBudgetLimit(periodKey: string, amount: number | null): Promise<void> {
       await ensureSchema();
       if (amount === null || !Number.isFinite(amount) || amount <= 0) {
-        await database.exec(
-          `DELETE FROM budget_limits WHERE period_key = ?`,
-          [periodKey],
-        );
+        await database.exec(`DELETE FROM budget_limits WHERE period_key = ?`, [periodKey]);
         return;
       }
 

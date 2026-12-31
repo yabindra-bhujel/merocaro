@@ -29,9 +29,7 @@ describe("workspace-frame and placeholder feature views", () => {
 
     for (const { Component, heading } of cases) {
       const { unmount } = render(<Component />);
-      expect(
-        screen.getByRole("heading", { level: 1, name: heading }),
-      ).toBeVisible();
+      expect(screen.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       unmount();
     }
   });

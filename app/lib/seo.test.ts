@@ -33,9 +33,7 @@ describe("buildPageMeta", () => {
       name: "twitter:card",
       content: "summary_large_image",
     });
-    expect(
-      meta.find((entry) => "name" in entry && entry.name === "robots"),
-    ).toBeUndefined();
+    expect(meta.find((entry) => "name" in entry && entry.name === "robots")).toBeUndefined();
   });
 
   it("defaults to https://merocaro.com when siteUrl is not overridden", () => {
@@ -71,9 +69,7 @@ describe("buildPageMeta", () => {
       property: "og:image",
       content: "/og-image.png",
     });
-    expect(
-      meta.find((entry) => "rel" in entry && entry.rel === "canonical"),
-    ).toBeUndefined();
+    expect(meta.find((entry) => "rel" in entry && entry.rel === "canonical")).toBeUndefined();
     expect(
       meta.find((entry) => "property" in entry && entry.property === "og:url"),
     ).toBeUndefined();
@@ -89,9 +85,7 @@ describe("buildPageMeta", () => {
     });
 
     expect(meta).toContainEqual({ name: "robots", content: "noindex, nofollow" });
-    expect(
-      meta.find((entry) => "rel" in entry && entry.rel === "canonical"),
-    ).toBeUndefined();
+    expect(meta.find((entry) => "rel" in entry && entry.rel === "canonical")).toBeUndefined();
   });
 
   it("emits WebApplication and FAQPage JSON-LD when configured", () => {
@@ -110,8 +104,7 @@ describe("buildPageMeta", () => {
     });
 
     const ldJsonEntries = meta.filter(
-      (entry): entry is { "script:ld+json": Record<string, unknown> } =>
-        "script:ld+json" in entry,
+      (entry): entry is { "script:ld+json": Record<string, unknown> } => "script:ld+json" in entry,
     );
     expect(ldJsonEntries).toHaveLength(2);
     expect(ldJsonEntries[0]["script:ld+json"]).toMatchObject({

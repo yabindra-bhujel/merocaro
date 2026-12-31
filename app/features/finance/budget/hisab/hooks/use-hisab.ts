@@ -5,10 +5,7 @@ import {
   parseBsDateToAdIso,
   readBudgetCalendarSystem,
 } from "../../utils/budget-date";
-import {
-  parseAmountInput,
-  readSavedNumberFormat,
-} from "../../utils/budget-format";
+import { parseAmountInput, readSavedNumberFormat } from "../../utils/budget-format";
 import type { HisabRepository } from "../data/hisab-repository";
 import { createSqliteHisabRepository } from "../data/sqlite-hisab-repository";
 import type { HisabDirection, HisabEntry } from "../types";
@@ -86,13 +83,9 @@ export function useHisab(repository?: HisabRepository) {
       }
 
       const adDate =
-        calendarSystem === "bs"
-          ? parseBsDateToAdIso(draft.dateRaw)
-          : draft.dateRaw.trim();
+        calendarSystem === "bs" ? parseBsDateToAdIso(draft.dateRaw) : draft.dateRaw.trim();
       if (!adDate || !/^\d{4}-\d{2}-\d{2}$/.test(adDate)) {
-        setError(
-          `Enter a valid ${calendarSystem.toUpperCase()} date (YYYY-MM-DD).`,
-        );
+        setError(`Enter a valid ${calendarSystem.toUpperCase()} date (YYYY-MM-DD).`);
         return false;
       }
 
@@ -119,13 +112,8 @@ export function useHisab(repository?: HisabRepository) {
     async (entry: HisabEntry): Promise<void> => {
       try {
         setError(null);
-        const updated = await activeRepository.setSettled(
-          entry.id,
-          !entry.settled,
-        );
-        setEntries((prev) =>
-          prev.map((item) => (item.id === updated.id ? updated : item)),
-        );
+        const updated = await activeRepository.setSettled(entry.id, !entry.settled);
+        setEntries((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       } catch {
         setError("Could not update settlement status.");
       }

@@ -3,15 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 class FakeWorker {
   onmessage: ((event: MessageEvent) => void) | null = null;
   onerror: ((event: ErrorEvent) => void) | null = null;
-  lastMessage: { id: number; type: string; sql: string; bind?: unknown[] } | null =
-    null;
+  lastMessage: { id: number; type: string; sql: string; bind?: unknown[] } | null = null;
 
-  postMessage(message: {
-    id: number;
-    type: string;
-    sql: string;
-    bind?: unknown[];
-  }) {
+  postMessage(message: { id: number; type: string; sql: string; bind?: unknown[] }) {
     this.lastMessage = message;
   }
 

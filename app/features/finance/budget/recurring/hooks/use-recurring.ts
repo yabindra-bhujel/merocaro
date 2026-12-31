@@ -9,10 +9,7 @@ import {
   getPeriodForDate,
   readBudgetCalendarSystem,
 } from "../../utils/budget-date";
-import {
-  parseAmountInput,
-  readSavedNumberFormat,
-} from "../../utils/budget-format";
+import { parseAmountInput, readSavedNumberFormat } from "../../utils/budget-format";
 import type { RecurringRepository } from "../data/recurring-repository";
 import { createSqliteRecurringRepository } from "../data/sqlite-recurring-repository";
 import type { RecurringItem } from "../types";
@@ -93,16 +90,12 @@ export function useRecurring(
   }, [activeRecurringRepo, currentPeriodKey]);
 
   const activeMonthlyTotal = useMemo(
-    () =>
-      items
-        .filter((item) => item.active)
-        .reduce((sum, item) => sum + item.amount, 0),
+    () => items.filter((item) => item.active).reduce((sum, item) => sum + item.amount, 0),
     [items],
   );
 
   const pendingCount = useMemo(
-    () =>
-      items.filter((item) => item.active && !appliedIds.has(item.id)).length,
+    () => items.filter((item) => item.active && !appliedIds.has(item.id)).length,
     [items, appliedIds],
   );
 
@@ -147,11 +140,7 @@ export function useRecurring(
       try {
         setError(null);
         setApplyingId(item.id);
-        const date = resolveRecurringDateAdIso(
-          item.dayOfMonth,
-          currentPeriod,
-          calendarSystem,
-        );
+        const date = resolveRecurringDateAdIso(item.dayOfMonth, currentPeriod, calendarSystem);
         await activeExpenseWriter.createEntry({
           date,
           title: item.title,
@@ -179,9 +168,7 @@ export function useRecurring(
   );
 
   const applyAllPending = useCallback(async (): Promise<void> => {
-    const pending = items.filter(
-      (item) => item.active && !appliedIds.has(item.id),
-    );
+    const pending = items.filter((item) => item.active && !appliedIds.has(item.id));
     for (const item of pending) {
       // Sequential writes keep OPFS SQLite operations ordered and predictable.
       await applyOne(item);
@@ -192,15 +179,8 @@ export function useRecurring(
     async (item: RecurringItem): Promise<void> => {
       try {
         setError(null);
-        const updated = await activeRecurringRepo.setActive(
-          item.id,
-          !item.active,
-        );
-        setItems((prev) =>
-          prev.map((current) =>
-            current.id === updated.id ? updated : current,
-          ),
-        );
+        const updated = await activeRecurringRepo.setActive(item.id, !item.active);
+        setItems((prev) => prev.map((current) => (current.id === updated.id ? updated : current)));
       } catch {
         setError("Could not update item status.");
       }

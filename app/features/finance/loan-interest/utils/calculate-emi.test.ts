@@ -18,18 +18,10 @@ describe("calculateEmi", () => {
     expect(result.monthlySchedule.at(-1)?.endingBalance).toBe(0);
     expect(result.yearlySchedule.at(-1)?.endingBalance).toBe(0);
 
-    const sumPrincipal = result.yearlySchedule.reduce(
-      (sum, row) => sum + row.principalPaid,
-      0,
-    );
+    const sumPrincipal = result.yearlySchedule.reduce((sum, row) => sum + row.principalPaid, 0);
     expect(Math.round(sumPrincipal * 100) / 100).toBe(1_000_000);
-    expect(result.totalPayment).toBeCloseTo(
-      result.principal + result.totalInterest,
-      2,
-    );
-    expect(
-      result.principalSharePercent + result.interestSharePercent,
-    ).toBeCloseTo(100, 2);
+    expect(result.totalPayment).toBeCloseTo(result.principal + result.totalInterest, 2);
+    expect(result.principalSharePercent + result.interestSharePercent).toBeCloseTo(100, 2);
   });
 
   it("handles 0% interest loans with equal principal installments", () => {

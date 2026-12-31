@@ -33,9 +33,7 @@ describe("NoteMarkdownPreview", () => {
       "href",
       "https://example.com",
     );
-    expect(
-      screen.queryByRole("link", { name: "Bad" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Bad" })).not.toBeInTheDocument();
   });
 
   it("maps interactive checkbox clicks to the right checklist index ignoring code fences", async () => {
@@ -49,9 +47,7 @@ describe("NoteMarkdownPreview", () => {
     ].join("\n");
 
     const user = userEvent.setup();
-    render(
-      <NoteMarkdownPreview content={markdown} onToggleChecklist={onToggle} />,
-    );
+    render(<NoteMarkdownPreview content={markdown} onToggleChecklist={onToggle} />);
 
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes).toHaveLength(2);
@@ -66,9 +62,7 @@ describe("NoteMarkdownPreview", () => {
   });
 
   it("renders raw HTML safely as inert text and shows empty message for blank input", () => {
-    const { rerender } = render(
-      <NoteMarkdownPreview content={"<script>alert(1)</script>"} />,
-    );
+    const { rerender } = render(<NoteMarkdownPreview content={"<script>alert(1)</script>"} />);
     expect(screen.getByText("<script>alert(1)</script>")).toBeVisible();
 
     rerender(<NoteMarkdownPreview content="   " />);

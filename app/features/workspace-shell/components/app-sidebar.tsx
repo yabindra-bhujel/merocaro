@@ -10,18 +10,12 @@ import {
 } from "~/components/ui/sidebar";
 import { readHiddenNavIds, subscribeToPreferences } from "~/lib/preferences";
 
-import {
-  filterVisibleNavItems,
-  SYSTEM_NAV_ITEMS,
-  WORKSPACE_NAV_ITEMS,
-} from "../config/navigation";
+import { filterVisibleNavItems, SYSTEM_NAV_ITEMS, WORKSPACE_NAV_ITEMS } from "../config/navigation";
 import { SidebarNavGroup } from "./sidebar-nav-group";
 
 export function AppSidebar() {
   const { pathname } = useLocation();
-  const [hiddenIds, setHiddenIds] = useState<string[]>(() =>
-    readHiddenNavIds(),
-  );
+  const [hiddenIds, setHiddenIds] = useState<string[]>(() => readHiddenNavIds());
 
   useEffect(() => {
     return subscribeToPreferences(() => {
@@ -55,16 +49,9 @@ export function AppSidebar() {
 
       <SidebarContent className="scroll-region py-2">
         <nav aria-label="Workspace apps" className="flex flex-1 flex-col">
-          <SidebarNavGroup
-            items={visibleWorkspaceItems}
-            activePath={pathname}
-          />
+          <SidebarNavGroup items={visibleWorkspaceItems} activePath={pathname} />
           <div className="mt-auto">
-            <SidebarNavGroup
-              label="System"
-              items={SYSTEM_NAV_ITEMS}
-              activePath={pathname}
-            />
+            <SidebarNavGroup label="System" items={SYSTEM_NAV_ITEMS} activePath={pathname} />
           </div>
         </nav>
       </SidebarContent>

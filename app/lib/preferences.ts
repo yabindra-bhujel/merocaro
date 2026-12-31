@@ -30,10 +30,7 @@ export function subscribeToPreferences(listener: () => void): () => void {
   }
 
   function handleStorage(event: StorageEvent) {
-    if (
-      event.key === null ||
-      (RESETTABLE_KEYS as readonly string[]).includes(event.key)
-    ) {
+    if (event.key === null || (RESETTABLE_KEYS as readonly string[]).includes(event.key)) {
       listener();
     }
   }
@@ -124,10 +121,7 @@ export function saveHiddenNavIds(ids: readonly string[]): void {
     if (unique.length === 0) {
       window.localStorage.removeItem(HIDDEN_NAV_STORAGE_KEY);
     } else {
-      window.localStorage.setItem(
-        HIDDEN_NAV_STORAGE_KEY,
-        JSON.stringify(unique),
-      );
+      window.localStorage.setItem(HIDDEN_NAV_STORAGE_KEY, JSON.stringify(unique));
     }
   } catch {
     // Ignore storage write errors.

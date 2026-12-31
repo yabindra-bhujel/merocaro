@@ -11,14 +11,9 @@ function createMemoryRecurringRepository(
   initialItems: RecurringItem[] = [],
   initialApplied: Record<string, string[]> = {},
 ): RecurringRepository {
-  const store = new Map<string, RecurringItem>(
-    initialItems.map((item) => [item.id, item]),
-  );
+  const store = new Map<string, RecurringItem>(initialItems.map((item) => [item.id, item]));
   const applied = new Map<string, Set<string>>(
-    Object.entries(initialApplied).map(([period, ids]) => [
-      period,
-      new Set(ids),
-    ]),
+    Object.entries(initialApplied).map(([period, ids]) => [period, new Set(ids)]),
   );
   let seq = initialItems.length + 1;
 
@@ -285,12 +280,7 @@ describe("useRecurring", () => {
       await result.current.applyAllPending();
     });
 
-    expect(order).toEqual([
-      "write:Rent",
-      "mark:r-1",
-      "write:Internet",
-      "mark:r-2",
-    ]);
+    expect(order).toEqual(["write:Rent", "mark:r-1", "write:Internet", "mark:r-2"]);
     expect(result.current.pendingCount).toBe(0);
     expect(result.current.appliedIds.has("r-1")).toBe(true);
     expect(result.current.appliedIds.has("r-2")).toBe(true);
@@ -352,13 +342,9 @@ describe("useRecurring", () => {
     };
     const writer = createMemoryExpenseWriter();
 
-    const { result: loadResult } = renderHook(() =>
-      useRecurring(failingLoadRepo, writer),
-    );
+    const { result: loadResult } = renderHook(() => useRecurring(failingLoadRepo, writer));
     await waitFor(() =>
-      expect(loadResult.current.error).toBe(
-        "Could not load recurring expenses.",
-      ),
+      expect(loadResult.current.error).toBe("Could not load recurring expenses."),
     );
 
     const repo = createMemoryRecurringRepository([makeItem({ id: "r-1" })]);
@@ -385,9 +371,7 @@ describe("useRecurring", () => {
     await act(async () => {
       await result.current.applyOne(result.current.items[0]);
     });
-    expect(result.current.error).toBe(
-      "Could not apply recurring expense to Expenses.",
-    );
+    expect(result.current.error).toBe("Could not apply recurring expense to Expenses.");
     expect(result.current.applyingId).toBeNull();
     expect(result.current.appliedIds.has("r-1")).toBe(false);
 

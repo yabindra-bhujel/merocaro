@@ -11,9 +11,7 @@ function createMemoryBudgetRepository(
   initialEntries: BudgetEntry[] = [],
   initialLimits: Record<string, number> = {},
 ): BudgetRepository {
-  const store = new Map<string, BudgetEntry>(
-    initialEntries.map((entry) => [entry.id, entry]),
-  );
+  const store = new Map<string, BudgetEntry>(initialEntries.map((entry) => [entry.id, entry]));
   const limits = { ...initialLimits };
   let seq = initialEntries.length + 1;
 
@@ -164,9 +162,7 @@ describe("useBudget", () => {
 
     act(() => {
       window.localStorage.setItem(CALENDAR_SYSTEM_STORAGE_KEY, "bs");
-      window.dispatchEvent(
-        new StorageEvent("storage", { key: CALENDAR_SYSTEM_STORAGE_KEY }),
-      );
+      window.dispatchEvent(new StorageEvent("storage", { key: CALENDAR_SYSTEM_STORAGE_KEY }));
     });
     expect(result.current.calendarSystem).toBe("bs");
     expect(result.current.periodKey).toBe("bs-2083-09");
@@ -228,10 +224,7 @@ describe("useBudget", () => {
       });
     });
 
-    expect(result.current.periodEntries.map((e) => e.title)).toEqual([
-      "Bus",
-      "Dinner",
-    ]);
+    expect(result.current.periodEntries.map((e) => e.title)).toEqual(["Bus", "Dinner"]);
     expect(result.current.periodEntries[1].note).toBe("With team");
 
     const dinnerId = result.current.periodEntries[1].id;
@@ -246,10 +239,7 @@ describe("useBudget", () => {
       });
     });
     expect(ok).toBe(true);
-    expect(result.current.periodEntries.map((e) => e.title)).toEqual([
-      "Team Dinner",
-      "Bus",
-    ]);
+    expect(result.current.periodEntries.map((e) => e.title)).toEqual(["Team Dinner", "Bus"]);
 
     await act(async () => {
       ok = await result.current.updateEntry(dinnerId, {
@@ -318,9 +308,7 @@ describe("useBudget", () => {
 
   it("saves, rounds, and clears budget limits", async () => {
     window.localStorage.setItem(CALENDAR_SYSTEM_STORAGE_KEY, "ad");
-    const repo = createMemoryBudgetRepository([
-      makeEntry({ id: "b-1", amount: 1000 }),
-    ]);
+    const repo = createMemoryBudgetRepository([makeEntry({ id: "b-1", amount: 1000 })]);
 
     const { result } = renderHook(() => useBudget(repo));
     await waitFor(() => expect(result.current.isLoading).toBe(false));

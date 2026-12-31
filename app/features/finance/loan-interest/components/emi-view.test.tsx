@@ -18,18 +18,11 @@ describe("EmiView", () => {
     const user = userEvent.setup();
     renderEmi();
 
-    expect(
-      screen.getByRole("heading", { name: "Loan & Interest" }),
-    ).toBeVisible();
-    expect(screen.getByRole("link", { name: "EMI" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(screen.getByRole("heading", { name: "Loan & Interest" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "EMI" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("Rs. 13,493.50")).toBeVisible();
     expect(screen.getByRole("columnheader", { name: "Year" })).toBeVisible();
-    expect(
-      screen.queryByRole("button", { name: "Reset" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Monthly" }));
     expect(screen.getByRole("columnheader", { name: "Month" })).toBeVisible();
@@ -41,9 +34,7 @@ describe("EmiView", () => {
 
     await user.click(screen.getByRole("button", { name: "Reset" }));
     expect(screen.getByLabelText("Tenure")).toHaveValue("10");
-    expect(
-      screen.queryByRole("button", { name: "Reset" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
   });
 
   it("flags invalid interest rate and shows empty message for zero loan amount", async () => {
@@ -57,8 +48,6 @@ describe("EmiView", () => {
 
     const principalInput = screen.getByLabelText("Loan Amount (NPR)");
     await user.clear(principalInput);
-    expect(
-      screen.getByText("Enter a positive loan amount and tenure."),
-    ).toBeVisible();
+    expect(screen.getByText("Enter a positive loan amount and tenure.")).toBeVisible();
   });
 });

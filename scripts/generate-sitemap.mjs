@@ -16,9 +16,7 @@ const PUBLIC_PATHS = [
   "/settings",
 ];
 
-const rawSiteUrl = (process.env.VITE_SITE_URL || "https://merocaro.com")
-  .trim()
-  .replace(/\/+$/, "");
+const rawSiteUrl = (process.env.VITE_SITE_URL || "https://merocaro.com").trim().replace(/\/+$/, "");
 
 if (!rawSiteUrl) {
   console.log(
@@ -68,11 +66,7 @@ if (existsSync(robotsPath)) {
       .filter((line) => !line.startsWith("# Uncomment") && !line.startsWith("# Sitemap:"))
       .join("\n")
       .trimEnd();
-    writeFileSync(
-      robotsPath,
-      `${cleaned}\n\nSitemap: ${origin}/sitemap.xml\n`,
-      "utf8",
-    );
+    writeFileSync(robotsPath, `${cleaned}\n\nSitemap: ${origin}/sitemap.xml\n`, "utf8");
     console.log(`Updated build/client/robots.txt with Sitemap: ${origin}/sitemap.xml`);
   }
 }

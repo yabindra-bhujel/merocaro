@@ -6,11 +6,7 @@ interface WorkspaceFrameProps {
 }
 
 export function WorkspaceFrame({ children, className }: WorkspaceFrameProps) {
-  return (
-    <div className={className ?? "flex h-full flex-col bg-background"}>
-      {children}
-    </div>
-  );
+  return <div className={className ?? "flex h-full flex-col bg-background"}>{children}</div>;
 }
 
 interface WorkspaceEmptyStateProps {
@@ -19,11 +15,7 @@ interface WorkspaceEmptyStateProps {
   description: string;
 }
 
-export function WorkspaceEmptyState({
-  icon,
-  title,
-  description,
-}: WorkspaceEmptyStateProps) {
+export function WorkspaceEmptyState({ icon, title, description }: WorkspaceEmptyStateProps) {
   return (
     <div className="flex flex-1 items-center justify-center p-8">
       <div className="flex max-w-sm flex-col items-center gap-2 text-center">

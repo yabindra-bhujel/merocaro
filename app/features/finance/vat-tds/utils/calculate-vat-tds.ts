@@ -1,20 +1,10 @@
-import {
-  normalizeNonNegativeAmount,
-  roundRupees,
-} from "../../utils/currency";
-import {
-  CUSTOM_TDS_CATEGORY_ID,
-  getTdsCategory,
-  VAT_TDS_RULES,
-} from "../data/tds-rates";
+import { normalizeNonNegativeAmount, roundRupees } from "../../utils/currency";
+import { CUSTOM_TDS_CATEGORY_ID, getTdsCategory, VAT_TDS_RULES } from "../data/tds-rates";
 import type { VatTdsInput, VatTdsResult } from "../types";
 
 function resolveTdsRate(input: VatTdsInput): { rate: number; isFinal: boolean } {
   if (input.tdsCategoryId === CUSTOM_TDS_CATEGORY_ID) {
-    const clampedPercent = Math.min(
-      100,
-      normalizeNonNegativeAmount(input.customTdsRatePercent),
-    );
+    const clampedPercent = Math.min(100, normalizeNonNegativeAmount(input.customTdsRatePercent));
     return { rate: clampedPercent / 100, isFinal: false };
   }
 

@@ -78,11 +78,7 @@ describe("useNotes", () => {
     const { result } = renderHook(() => useNotes(repository));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.notes.map((n) => n.id)).toEqual([
-      "pinned",
-      "new",
-      "old",
-    ]);
+    expect(result.current.notes.map((n) => n.id)).toEqual(["pinned", "new", "old"]);
     expect(result.current.activeNoteId).toBe("pinned");
     expect(result.current.activeNote?.id).toBe("pinned");
     expect(result.current.error).toBeNull();
@@ -222,9 +218,7 @@ describe("useNotes", () => {
 
   it("toggles pin immediately and cancels pending autosave for the same note", async () => {
     vi.useFakeTimers();
-    const { repository } = createMemoryNoteRepository([
-      makeNote({ id: "a", title: "Draft" }),
-    ]);
+    const { repository } = createMemoryNoteRepository([makeNote({ id: "a", title: "Draft" })]);
     const { result } = renderHook(() => useNotes(repository));
     await act(async () => {
       await Promise.resolve();
@@ -342,9 +336,7 @@ describe("useNotes", () => {
 
     window.localStorage.setItem(CALENDAR_SYSTEM_STORAGE_KEY, "bs");
     act(() => {
-      window.dispatchEvent(
-        new StorageEvent("storage", { key: CALENDAR_SYSTEM_STORAGE_KEY }),
-      );
+      window.dispatchEvent(new StorageEvent("storage", { key: CALENDAR_SYSTEM_STORAGE_KEY }));
     });
     expect(result.current.calendarSystem).toBe("bs");
 

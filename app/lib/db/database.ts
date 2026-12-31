@@ -2,10 +2,7 @@ export type SqlParam = string | number | null;
 
 export interface SqlDatabase {
   exec(sql: string, bind?: SqlParam[]): Promise<void>;
-  query<T extends Record<string, unknown>>(
-    sql: string,
-    bind?: SqlParam[],
-  ): Promise<T[]>;
+  query<T extends Record<string, unknown>>(sql: string, bind?: SqlParam[]): Promise<T[]>;
 }
 
 /**
@@ -14,9 +11,7 @@ export interface SqlDatabase {
  * Resets the cached promise if initialization fails so subsequent calls can
  * retry after transient worker or storage errors.
  */
-export function createSchemaInitializer(
-  init: () => Promise<void>,
-): () => Promise<void> {
+export function createSchemaInitializer(init: () => Promise<void>): () => Promise<void> {
   let schemaReady: Promise<void> | null = null;
 
   return function ensureSchema(): Promise<void> {

@@ -34,10 +34,7 @@ export function BudgetTabBar({ activeTab, right, error }: BudgetTabBarProps) {
             Budget
           </h1>
 
-          <nav
-            aria-label="Budget sections"
-            className="flex h-full items-stretch gap-5"
-          >
+          <nav aria-label="Budget sections" className="flex h-full items-stretch gap-5">
             {BUDGET_TABS.map((tab) => {
               const isActive = tab.id === activeTab;
               return (
@@ -66,9 +63,7 @@ export function BudgetTabBar({ activeTab, right, error }: BudgetTabBarProps) {
         </div>
 
         {right ? (
-          <div className="flex flex-wrap items-center gap-2 py-2 lg:py-0">
-            {right}
-          </div>
+          <div className="flex flex-wrap items-center gap-2 py-2 lg:py-0">{right}</div>
         ) : null}
       </header>
 

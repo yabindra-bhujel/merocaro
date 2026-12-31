@@ -29,9 +29,7 @@ export function CalendarGrid({
               key={weekday}
               className={cn(
                 "border-r border-border px-3 py-2 text-xs font-medium last:border-r-0",
-                tone === "holiday"
-                  ? "text-rose-600 dark:text-rose-400"
-                  : "text-muted-foreground",
+                tone === "holiday" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground",
               )}
             >
               {weekday}

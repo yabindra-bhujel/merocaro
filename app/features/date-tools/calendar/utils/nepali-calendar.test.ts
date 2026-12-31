@@ -56,12 +56,8 @@ describe("nepali-calendar", () => {
     expect(formatCompactBsDate("2026-12-30")).toBe("Poush 15, 2083");
     expect(formatMonthNameForSystem(2083, 9, "bs")).toBe("Poush");
     expect(formatMonthNameForSystem(2026, 12, "ad")).toBe("December");
-    expect(formatDayHeadingForSystem("2026-12-30", "bs")).toBe(
-      "Wednesday, Poush 15, 2083",
-    );
-    expect(formatDayHeadingForSystem("2026-12-30", "ad")).toBe(
-      "Wednesday, December 30, 2026",
-    );
+    expect(formatDayHeadingForSystem("2026-12-30", "bs")).toBe("Wednesday, Poush 15, 2083");
+    expect(formatDayHeadingForSystem("2026-12-30", "ad")).toBe("Wednesday, December 30, 2026");
   });
 
   it("builds a complete BS month grid with canonical AD dates and AD secondary hints", () => {
@@ -104,22 +100,13 @@ describe("nepali-calendar", () => {
       ),
     ).toBe(true);
 
-    expect(formatHeadingForSystem("2026-12-30", "month", "bs")).toBe(
-      "Poush 2083",
-    );
+    expect(formatHeadingForSystem("2026-12-30", "month", "bs")).toBe("Poush 2083");
     expect(formatHeadingForSystem("2026-12-30", "year", "bs")).toBe("2083");
-    expect(formatHeadingForSystem("2026-12-30", "month", "ad")).toBe(
-      "December 2026",
-    );
+    expect(formatHeadingForSystem("2026-12-30", "month", "ad")).toBe("December 2026");
   });
 
   it("shifts anchor dates across BS months and years", () => {
-    const nextMonthAd = shiftAnchorDateForSystem(
-      "2026-12-30",
-      "month",
-      "bs",
-      1,
-    );
+    const nextMonthAd = shiftAnchorDateForSystem("2026-12-30", "month", "bs", 1);
     expect(toBsDate(nextMonthAd)).toMatchObject({ year: 2083, month: 10 });
 
     const nextYearAd = shiftAnchorDateForSystem("2026-12-30", "year", "bs", 1);

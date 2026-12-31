@@ -4,10 +4,7 @@ import remarkGfm from "remark-gfm";
 
 import { cn } from "~/lib/utils";
 
-import {
-  getChecklistLineToIndexMap,
-  isSafeLinkHref,
-} from "../utils/note-helpers";
+import { getChecklistLineToIndexMap, isSafeLinkHref } from "../utils/note-helpers";
 
 interface NoteMarkdownPreviewProps {
   content: string;
@@ -24,9 +21,7 @@ function TaskCheckbox({
   onToggleChecklist?: (checklistIndex: number) => void;
 }) {
   const checklistIndex = useContext(TaskItemIndexContext);
-  const interactive = Boolean(
-    onToggleChecklist && checklistIndex !== undefined,
-  );
+  const interactive = Boolean(onToggleChecklist && checklistIndex !== undefined);
 
   return (
     <input
@@ -55,10 +50,7 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
   content,
   onToggleChecklist,
 }: NoteMarkdownPreviewProps) {
-  const checklistLineMap = useMemo(
-    () => getChecklistLineToIndexMap(content),
-    [content],
-  );
+  const checklistLineMap = useMemo(() => getChecklistLineToIndexMap(content), [content]);
 
   const components = useMemo<Components>(
     () => ({
@@ -78,9 +70,7 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
         </h3>
       ),
       h4: ({ children }) => (
-        <h4 className="mt-3.5 mb-1 text-sm font-semibold text-foreground first:mt-0">
-          {children}
-        </h4>
+        <h4 className="mt-3.5 mb-1 text-sm font-semibold text-foreground first:mt-0">{children}</h4>
       ),
       h5: ({ children }) => (
         <h5 className="mt-3 mb-1 text-xs font-semibold tracking-wide text-foreground uppercase first:mt-0">
@@ -93,9 +83,7 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
         </h6>
       ),
       p: ({ children }) => (
-        <p className="text-[15px] leading-relaxed text-foreground">
-          {children}
-        </p>
+        <p className="text-[15px] leading-relaxed text-foreground">{children}</p>
       ),
       a: ({ href, children }) => {
         if (!href || !isSafeLinkHref(href)) {
@@ -149,18 +137,14 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
         const isTaskItem = className?.includes("task-list-item");
         const line = node?.position?.start.line;
         const checklistIndex =
-          isTaskItem && line !== undefined
-            ? checklistLineMap.get(line)
-            : undefined;
+          isTaskItem && line !== undefined ? checklistLineMap.get(line) : undefined;
 
         const item = (
           <li
             className={cn(
               isTaskItem &&
                 "rounded-md px-1.5 py-0.5 -mx-1.5 has-[>input:checked]:text-muted-foreground has-[>input:checked]:line-through has-[>input:checked]:decoration-muted-foreground/60",
-              isTaskItem &&
-                onToggleChecklist &&
-                "transition-colors hover:bg-muted/50",
+              isTaskItem && onToggleChecklist && "transition-colors hover:bg-muted/50",
             )}
           >
             {children}
@@ -182,12 +166,7 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
           return null;
         }
 
-        return (
-          <TaskCheckbox
-            checked={Boolean(checked)}
-            onToggleChecklist={onToggleChecklist}
-          />
-        );
+        return <TaskCheckbox checked={Boolean(checked)} onToggleChecklist={onToggleChecklist} />;
       },
       pre: ({ children }) => (
         <pre className="overflow-x-auto rounded-lg border border-border bg-muted/45 p-3.5 font-mono text-xs leading-relaxed text-foreground [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-xs">
@@ -201,9 +180,7 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
       ),
       table: ({ children }) => (
         <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full border-collapse text-left text-sm">
-            {children}
-          </table>
+          <table className="w-full border-collapse text-left text-sm">{children}</table>
         </div>
       ),
       thead: ({ children }) => (
@@ -211,23 +188,15 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
           {children}
         </thead>
       ),
-      tbody: ({ children }) => (
-        <tbody className="divide-y divide-border/70">{children}</tbody>
-      ),
+      tbody: ({ children }) => <tbody className="divide-y divide-border/70">{children}</tbody>,
       th: ({ children }) => <th className="px-3 py-2">{children}</th>,
-      td: ({ children }) => (
-        <td className="px-3 py-2 text-foreground">{children}</td>
-      ),
+      td: ({ children }) => <td className="px-3 py-2 text-foreground">{children}</td>,
       img: ({ src, alt }) => {
         if (!src || !isSafeLinkHref(src)) {
           return null;
         }
         return (
-          <img
-            src={src}
-            alt={alt ?? ""}
-            className="max-w-full rounded-lg border border-border"
-          />
+          <img src={src} alt={alt ?? ""} className="max-w-full rounded-lg border border-border" />
         );
       },
     }),
@@ -235,9 +204,7 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
   );
 
   if (!content.trim()) {
-    return (
-      <p className="text-sm text-muted-foreground">Nothing written yet.</p>
-    );
+    return <p className="text-sm text-muted-foreground">Nothing written yet.</p>;
   }
 
   return (

@@ -6,9 +6,7 @@ export function getSignedAmount(entry: HisabEntry): number {
   return entry.direction === "lent" ? entry.amount : -entry.amount;
 }
 
-export function calculateHisabTotals(
-  entries: readonly HisabEntry[],
-): HisabTotals {
+export function calculateHisabTotals(entries: readonly HisabEntry[]): HisabTotals {
   let toReceive = 0;
   let toPay = 0;
   let openCount = 0;
@@ -37,9 +35,7 @@ export function calculateHisabTotals(
 }
 
 /** Aggregates unsettled entries by person (case-insensitive) sorted by largest balance. */
-export function calculatePersonBalances(
-  entries: readonly HisabEntry[],
-): HisabPersonBalance[] {
+export function calculatePersonBalances(entries: readonly HisabEntry[]): HisabPersonBalance[] {
   const byKey = new Map<string, HisabPersonBalance>();
 
   for (const entry of entries) {
@@ -63,8 +59,6 @@ export function calculatePersonBalances(
   }
 
   return [...byKey.values()].sort(
-    (a, b) =>
-      Math.abs(b.netBalance) - Math.abs(a.netBalance) ||
-      a.person.localeCompare(b.person),
+    (a, b) => Math.abs(b.netBalance) - Math.abs(a.netBalance) || a.person.localeCompare(b.person),
   );
 }

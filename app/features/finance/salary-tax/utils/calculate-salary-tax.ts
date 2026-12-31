@@ -1,13 +1,6 @@
-import {
-  normalizeNonNegativeAmount,
-  roundRupees,
-} from "../../utils/currency";
+import { normalizeNonNegativeAmount, roundRupees } from "../../utils/currency";
 import { TAX_RULES } from "../data/tax-rules";
-import type {
-  SalaryTaxInput,
-  SalaryTaxResult,
-  SalaryTaxSlabBreakdown,
-} from "../types";
+import type { SalaryTaxInput, SalaryTaxResult, SalaryTaxSlabBreakdown } from "../types";
 
 function clampDeduction(raw: number, cap: number): number {
   return roundRupees(Math.min(normalizeNonNegativeAmount(raw), cap));
@@ -30,29 +23,16 @@ export function calculateSalaryTax(input: SalaryTaxInput): SalaryTaxResult {
   // by the same delta so each subsequent band keeps its statutory width.
   const baseFirstSlabLimit = slabs[0]?.upTo ?? 0;
   const disabilityExtra = input.isDisabled
-    ? roundRupees(
-        baseFirstSlabLimit * (deductions.disabilityFirstSlabMultiplier - 1),
-      )
+    ? roundRupees(baseFirstSlabLimit * (deductions.disabilityFirstSlabMultiplier - 1))
     : 0;
   const effectiveFirstSlabLimit = baseFirstSlabLimit + disabilityExtra;
 
   // Combined cap for SSF, EPF, and CIT: lowest of actual contribution,
   // 1/3 of gross income, or the statutory NPR ceiling.
-  const retirementIncomeCap = roundRupees(
-    annualGrossIncome * deductions.retirementIncomeFraction,
-  );
-  const retirementMaxCap = Math.min(
-    retirementIncomeCap,
-    deductions.retirementCap,
-  );
-  const retirementAllowance = clampDeduction(
-    input.retirementContribution,
-    retirementMaxCap,
-  );
-  const lifeInsuranceAllowance = clampDeduction(
-    input.lifeInsurance,
-    deductions.lifeInsuranceCap,
-  );
+  const retirementIncomeCap = roundRupees(annualGrossIncome * deductions.retirementIncomeFraction);
+  const retirementMaxCap = Math.min(retirementIncomeCap, deductions.retirementCap);
+  const retirementAllowance = clampDeduction(input.retirementContribution, retirementMaxCap);
+  const lifeInsuranceAllowance = clampDeduction(input.lifeInsurance, deductions.lifeInsuranceCap);
   const healthInsuranceAllowance = clampDeduction(
     input.healthInsurance,
     deductions.healthInsuranceCap,
@@ -61,12 +41,9 @@ export function calculateSalaryTax(input: SalaryTaxInput): SalaryTaxResult {
     input.buildingInsurance,
     deductions.buildingInsuranceCap,
   );
-  const remoteAreaAllowance =
-    deductions.remoteAreaDeductions[input.remoteAreaCategory] ?? 0;
+  const remoteAreaAllowance = deductions.remoteAreaDeductions[input.remoteAreaCategory] ?? 0;
 
-  const pensionMaxCap = roundRupees(
-    effectiveFirstSlabLimit * deductions.pensionFirstSlabFraction,
-  );
+  const pensionMaxCap = roundRupees(effectiveFirstSlabLimit * deductions.pensionFirstSlabFraction);
   const pensionAllowance = clampDeduction(input.pensionIncome, pensionMaxCap);
 
   // Section 12 donation cap is 5% of adjusted taxable income (before donation),
@@ -79,23 +56,14 @@ export function calculateSalaryTax(input: SalaryTaxInput): SalaryTaxResult {
       remoteAreaAllowance +
       pensionAllowance,
   );
-  const adjustedTaxableIncome = roundRupees(
-    Math.max(0, annualGrossIncome - preDonationDeductions),
-  );
+  const adjustedTaxableIncome = roundRupees(Math.max(0, annualGrossIncome - preDonationDeductions));
   const donationMaxCap = roundRupees(
-    Math.min(
-      adjustedTaxableIncome * deductions.donationIncomeFraction,
-      deductions.donationCap,
-    ),
+    Math.min(adjustedTaxableIncome * deductions.donationIncomeFraction, deductions.donationCap),
   );
   const donationAllowance = clampDeduction(input.donation, donationMaxCap);
 
-  const totalDeductions = roundRupees(
-    preDonationDeductions + donationAllowance,
-  );
-  const annualTaxableIncome = roundRupees(
-    Math.max(0, annualGrossIncome - totalDeductions),
-  );
+  const totalDeductions = roundRupees(preDonationDeductions + donationAllowance);
+  const annualTaxableIncome = roundRupees(Math.max(0, annualGrossIncome - totalDeductions));
 
   const slabBreakdown: SalaryTaxSlabBreakdown[] = [];
   let lowerBound = 0;
@@ -103,17 +71,14 @@ export function calculateSalaryTax(input: SalaryTaxInput): SalaryTaxResult {
   let marginalTaxRate = 0;
 
   for (const slab of slabs) {
-    const upperBound =
-      slab.upTo === null ? null : slab.upTo + disabilityExtra;
-    const bandWidth =
-      upperBound === null ? Number.POSITIVE_INFINITY : upperBound - lowerBound;
+    const upperBound = slab.upTo === null ? null : slab.upTo + disabilityExtra;
+    const bandWidth = upperBound === null ? Number.POSITIVE_INFINITY : upperBound - lowerBound;
     const taxableInBand =
       annualTaxableIncome > lowerBound
         ? roundRupees(Math.min(annualTaxableIncome - lowerBound, bandWidth))
         : 0;
 
-    const waivedBySsf =
-      Boolean(slab.isSocialSecurityTax) && input.isSsfContributor;
+    const waivedBySsf = Boolean(slab.isSocialSecurityTax) && input.isSsfContributor;
     const appliedRate = waivedBySsf ? 0 : slab.rate;
     const tax = roundRupees(taxableInBand * appliedRate);
 
@@ -142,8 +107,7 @@ export function calculateSalaryTax(input: SalaryTaxInput): SalaryTaxResult {
     ? roundRupees(grossAnnualTax * deductions.femaleRebateRate)
     : 0;
   const medicalTaxCredit = clampDeduction(
-    normalizeNonNegativeAmount(input.medicalExpenses) *
-      deductions.medicalCreditRate,
+    normalizeNonNegativeAmount(input.medicalExpenses) * deductions.medicalCreditRate,
     deductions.medicalCreditCap,
   );
 
@@ -151,12 +115,9 @@ export function calculateSalaryTax(input: SalaryTaxInput): SalaryTaxResult {
     Math.max(0, grossAnnualTax - femaleRebateAmount - medicalTaxCredit),
   );
   const netMonthlyTax = roundRupees(netAnnualTax / 12);
-  const annualTakeHomeAfterTax = roundRupees(
-    Math.max(0, annualGrossIncome - netAnnualTax),
-  );
+  const annualTakeHomeAfterTax = roundRupees(Math.max(0, annualGrossIncome - netAnnualTax));
   const monthlyTakeHomeAfterTax = roundRupees(annualTakeHomeAfterTax / 12);
-  const effectiveTaxRate =
-    annualGrossIncome > 0 ? netAnnualTax / annualGrossIncome : 0;
+  const effectiveTaxRate = annualGrossIncome > 0 ? netAnnualTax / annualGrossIncome : 0;
 
   return {
     annualGrossIncome,

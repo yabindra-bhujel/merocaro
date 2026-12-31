@@ -50,8 +50,7 @@ export function DateOffsetPanel({
   onBaseInputChange,
   onBaseSystemChange,
 }: DateOffsetPanelProps) {
-  const [offsetDirection, setOffsetDirection] =
-    useState<OffsetDirection>("add");
+  const [offsetDirection, setOffsetDirection] = useState<OffsetDirection>("add");
   const [offsetAmount, setOffsetAmount] = useState("90");
   const [offsetUnit, setOffsetUnit] = useState<OffsetUnit>("days");
   const [copied, setCopied] = useState(false);
@@ -113,9 +112,7 @@ export function DateOffsetPanel({
                   size="sm"
                   className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
                   onClick={() =>
-                    onBaseInputChange(
-                      baseSystem === "bs" ? formatBsIso(todayIso) : todayIso,
-                    )
+                    onBaseInputChange(baseSystem === "bs" ? formatBsIso(todayIso) : todayIso)
                   }
                 >
                   Today
@@ -155,10 +152,7 @@ export function DateOffsetPanel({
 
           <div className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4">
             <div className="flex h-6 items-center justify-between gap-2">
-              <Label
-                htmlFor="offset-amount"
-                className="text-xs font-medium text-muted-foreground"
-              >
+              <Label htmlFor="offset-amount" className="text-xs font-medium text-muted-foreground">
                 Offset
               </Label>
               <SegmentedToggle
@@ -239,10 +233,8 @@ export function DateOffsetPanel({
                   </div>
 
                   <p className="text-[11px] text-muted-foreground tabular-nums">
-                    {baseSystem === "bs"
-                      ? offsetResult.bsReadable
-                      : offsetResult.adReadable}{" "}
-                    · {offsetResult.weekday}
+                    {baseSystem === "bs" ? offsetResult.bsReadable : offsetResult.adReadable} ·{" "}
+                    {offsetResult.weekday}
                   </p>
                 </div>
 
@@ -251,13 +243,9 @@ export function DateOffsetPanel({
                     {baseSystem === "bs" ? "AD Equivalent" : "BS Equivalent"}
                   </span>
                   <div className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
-                    {baseSystem === "bs"
-                      ? offsetResult.adIso
-                      : offsetResult.bsIso}
+                    {baseSystem === "bs" ? offsetResult.adIso : offsetResult.bsIso}
                   </div>
-                  <p className="text-[11px] text-muted-foreground tabular-nums">
-                    {secondaryLabel}
-                  </p>
+                  <p className="text-[11px] text-muted-foreground tabular-nums">{secondaryLabel}</p>
                 </div>
               </div>
             )}

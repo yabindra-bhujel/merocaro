@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  calculateInterest,
-  diffAdDays,
-  durationToYears,
-} from "./calculate-interest";
+import { calculateInterest, diffAdDays, durationToYears } from "./calculate-interest";
 
 describe("calculateInterest", () => {
   it("computes simple interest for annual and Nepal monthly per-100 (Byaj) rates", () => {

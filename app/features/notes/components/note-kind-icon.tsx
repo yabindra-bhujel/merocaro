@@ -17,11 +17,7 @@ const KIND_ICON_MAP = {
   note: NotebookText,
 } as const satisfies Record<NoteKind, typeof NotebookText>;
 
-export function NoteKindIcon({
-  content,
-  badge = false,
-  className,
-}: NoteKindIconProps) {
+export function NoteKindIcon({ content, badge = false, className }: NoteKindIconProps) {
   const kind = getNoteKind(content);
   const Icon = KIND_ICON_MAP[kind];
 
@@ -40,9 +36,6 @@ export function NoteKindIcon({
   }
 
   return (
-    <Icon
-      aria-hidden="true"
-      className={cn("size-3.5 shrink-0 text-muted-foreground", className)}
-    />
+    <Icon aria-hidden="true" className={cn("size-3.5 shrink-0 text-muted-foreground", className)} />
   );
 }

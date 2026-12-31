@@ -30,22 +30,15 @@ interface DateCalculatorPanelProps {
   mode: CalculatorMode;
 }
 
-export function DateCalculatorPanel({
-  todayIso,
-  defaultSystem,
-  mode,
-}: DateCalculatorPanelProps) {
-  const [calcSystem, setCalcSystem] =
-    useState<CalendarSystemPreference>(defaultSystem);
+export function DateCalculatorPanel({ todayIso, defaultSystem, mode }: DateCalculatorPanelProps) {
+  const [calcSystem, setCalcSystem] = useState<CalendarSystemPreference>(defaultSystem);
 
-  const [firstSystem, setFirstSystem] =
-    useState<CalendarSystemPreference>(defaultSystem);
+  const [firstSystem, setFirstSystem] = useState<CalendarSystemPreference>(defaultSystem);
   const [firstInput, setFirstInput] = useState(
     defaultSystem === "bs" ? "2055-01-01" : "1998-04-14",
   );
 
-  const [secondSystem, setSecondSystem] =
-    useState<CalendarSystemPreference>(defaultSystem);
+  const [secondSystem, setSecondSystem] = useState<CalendarSystemPreference>(defaultSystem);
   const [secondInput, setSecondInput] = useState(() =>
     defaultSystem === "bs" ? formatBsIso(todayIso) : todayIso,
   );
@@ -109,8 +102,7 @@ export function DateCalculatorPanel({
   const firstLabel = mode === "age" ? "Date of Birth" : "Start Date";
   const secondLabel = mode === "age" ? "As of Date" : "End Date";
   const activeResult = mode === "age" ? ageResult : diffResult;
-  const showNextBirthday =
-    mode === "age" && Boolean(ageResult?.nextBirthdayAdIso);
+  const showNextBirthday = mode === "age" && Boolean(ageResult?.nextBirthdayAdIso);
 
   return (
     <div className="flex flex-col divide-y divide-border">
@@ -172,9 +164,7 @@ export function DateCalculatorPanel({
                     size="sm"
                     className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
                     onClick={() =>
-                      setSecondInput(
-                        secondSystem === "bs" ? formatBsIso(todayIso) : todayIso,
-                      )
+                      setSecondInput(secondSystem === "bs" ? formatBsIso(todayIso) : todayIso)
                     }
                   >
                     Today
@@ -207,9 +197,7 @@ export function DateCalculatorPanel({
           </div>
 
           <div className="flex items-center justify-end gap-2">
-            <span className="text-[11px] text-muted-foreground">
-              Calculate month lengths in
-            </span>
+            <span className="text-[11px] text-muted-foreground">Calculate month lengths in</span>
             <SegmentedToggle
               ariaLabel="Calculation calendar system"
               options={SYSTEM_OPTIONS}
@@ -233,8 +221,7 @@ export function DateCalculatorPanel({
             <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-muted/25 p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted-foreground">
-                  {mode === "age" ? "Exact Age" : "Exact Duration"} (
-                  {calcSystem.toUpperCase()})
+                  {mode === "age" ? "Exact Age" : "Exact Duration"} ({calcSystem.toUpperCase()})
                 </span>
                 {activeResult.isInverted ? (
                   <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
@@ -265,8 +252,7 @@ export function DateCalculatorPanel({
               </div>
 
               <p className="text-[11px] text-muted-foreground tabular-nums">
-                {activeResult.weeks.toLocaleString()}{" "}
-                {activeResult.weeks === 1 ? "week" : "weeks"}
+                {activeResult.weeks.toLocaleString()} {activeResult.weeks === 1 ? "week" : "weeks"}
                 {activeResult.remainingDays > 0
                   ? `, ${activeResult.remainingDays} ${activeResult.remainingDays === 1 ? "day" : "days"}`
                   : ""}
@@ -274,15 +260,11 @@ export function DateCalculatorPanel({
             </div>
 
             <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-muted/25 p-4">
-              <span className="text-xs font-medium text-muted-foreground">
-                Total Days
-              </span>
+              <span className="text-xs font-medium text-muted-foreground">Total Days</span>
               <div className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
                 {activeResult.totalDays.toLocaleString()}
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                Calendar days between dates
-              </p>
+              <p className="text-[11px] text-muted-foreground">Calendar days between dates</p>
             </div>
 
             {showNextBirthday && ageResult ? (
@@ -298,9 +280,7 @@ export function DateCalculatorPanel({
                   </span>
                 </div>
                 <div className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
-                  {calcSystem === "bs"
-                    ? ageResult.nextBirthdayBsIso
-                    : ageResult.nextBirthdayAdIso}
+                  {calcSystem === "bs" ? ageResult.nextBirthdayBsIso : ageResult.nextBirthdayAdIso}
                 </div>
                 <p className="text-[11px] text-muted-foreground tabular-nums">
                   {ageResult.nextBirthdayAdIso

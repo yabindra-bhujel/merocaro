@@ -7,10 +7,7 @@ import {
   readSavedNumberFormat,
   type CurrencyNumberFormat,
 } from "../../utils/currency";
-import {
-  DEFAULT_TDS_CATEGORY_ID,
-  getTdsCategory,
-} from "../data/tds-rates";
+import { DEFAULT_TDS_CATEGORY_ID, getTdsCategory } from "../data/tds-rates";
 import type { VatMode } from "../types";
 import { calculateVatTds } from "../utils/calculate-vat-tds";
 
@@ -23,9 +20,7 @@ export interface VatTdsFormState {
   customTdsRateRaw: string;
 }
 
-function createDefaultForm(
-  numberFormat: CurrencyNumberFormat,
-): VatTdsFormState {
+function createDefaultForm(numberFormat: CurrencyNumberFormat): VatTdsFormState {
   return {
     vatMode: "add",
     amountRaw: formatAmount(DEFAULT_AMOUNT, numberFormat),
@@ -51,16 +46,10 @@ export function useVatTds() {
     (key) => form[key] !== defaultForm[key],
   );
 
-  function updateField<K extends keyof VatTdsFormState>(
-    key: K,
-    value: VatTdsFormState[K],
-  ) {
+  function updateField<K extends keyof VatTdsFormState>(key: K, value: VatTdsFormState[K]) {
     const nextValue =
       key === "amountRaw"
-        ? (formatAmountInput(
-            value as string,
-            numberFormat,
-          ) as VatTdsFormState[K])
+        ? (formatAmountInput(value as string, numberFormat) as VatTdsFormState[K])
         : value;
     setForm((prev) => ({ ...prev, [key]: nextValue }));
   }

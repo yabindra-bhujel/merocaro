@@ -6,11 +6,7 @@ import { CalendarStatusBar } from "./calendar-status-bar";
 describe("CalendarStatusBar", () => {
   it("shows compact AD date with single weekday and no NPT in AD mode", () => {
     render(
-      <CalendarStatusBar
-        selectedDate="2026-12-30"
-        calendarSystem="ad"
-        nowMinutes={19 * 60 + 50}
-      />,
+      <CalendarStatusBar selectedDate="2026-12-30" calendarSystem="ad" nowMinutes={19 * 60 + 50} />,
     );
 
     expect(screen.getByText("Dec 30, 2026 (Wed)")).toBeVisible();

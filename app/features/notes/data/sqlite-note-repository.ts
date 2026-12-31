@@ -1,24 +1,14 @@
-import {
-  createSchemaInitializer,
-  type SqlDatabase,
-} from "~/lib/db/database";
+import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
 
 import type { Note, NoteCreateInput, NoteUpdateInput } from "../types";
 import type { NoteRepository } from "./note-repository";
-import {
-  CREATE_NOTES_TABLE_SQL,
-  mapNoteRow,
-  NOTE_COLUMNS_SQL,
-  type NoteRow,
-} from "./note-schema";
+import { CREATE_NOTES_TABLE_SQL, mapNoteRow, NOTE_COLUMNS_SQL, type NoteRow } from "./note-schema";
 
 export function createSqliteNoteRepository(
   database: SqlDatabase = getLocalDatabase(),
 ): NoteRepository {
-  const ensureSchema = createSchemaInitializer(() =>
-    database.exec(CREATE_NOTES_TABLE_SQL),
-  );
+  const ensureSchema = createSchemaInitializer(() => database.exec(CREATE_NOTES_TABLE_SQL));
 
   async function getById(id: string): Promise<Note> {
     const rows = await database.query<NoteRow>(
@@ -56,17 +46,14 @@ export function createSqliteNoteRepository(
         updatedAt: now,
       };
 
-      await database.exec(
-        `INSERT INTO notes (${NOTE_COLUMNS_SQL}) VALUES (?, ?, ?, ?, ?, ?)`,
-        [
-          note.id,
-          note.title,
-          note.content,
-          note.pinned ? 1 : 0,
-          note.createdAt,
-          note.updatedAt,
-        ],
-      );
+      await database.exec(`INSERT INTO notes (${NOTE_COLUMNS_SQL}) VALUES (?, ?, ?, ?, ?, ?)`, [
+        note.id,
+        note.title,
+        note.content,
+        note.pinned ? 1 : 0,
+        note.createdAt,
+        note.updatedAt,
+      ]);
 
       return note;
     },
@@ -77,13 +64,7 @@ export function createSqliteNoteRepository(
         `UPDATE notes
          SET title = ?, content = ?, pinned = ?, updated_at = ?
          WHERE id = ?`,
-        [
-          input.title,
-          input.content,
-          input.pinned ? 1 : 0,
-          new Date().toISOString(),
-          id,
-        ],
+        [input.title, input.content, input.pinned ? 1 : 0, new Date().toISOString(), id],
       );
 
       return getById(id);

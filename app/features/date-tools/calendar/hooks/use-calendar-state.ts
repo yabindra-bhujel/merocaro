@@ -17,17 +17,12 @@ import {
 } from "../utils/view-preference";
 
 export function useCalendarState() {
-  const [view, setView] = useState<CalendarViewMode>(() =>
-    readSavedCalendarView(),
-  );
-  const [calendarSystem, setCalendarSystem] = useState<CalendarSystem>(() =>
+  const [view, setView] = useState<CalendarViewMode>(() => readSavedCalendarView());
+  const [calendarSystem, setCalendarSystemState] = useState<CalendarSystem>(() =>
     readSavedCalendarSystem(),
   );
 
-  const todayIso = useMemo(
-    () => getTodayIsoForSystem(calendarSystem),
-    [calendarSystem],
-  );
+  const todayIso = useMemo(() => getTodayIsoForSystem(calendarSystem), [calendarSystem]);
   const [anchorDate, setAnchorDate] = useState<string>(todayIso);
   const [selectedDate, setSelectedDate] = useState<string>(todayIso);
   const [nowMinutes, setNowMinutes] = useState<number>(() =>
@@ -43,13 +38,17 @@ export function useCalendarState() {
   }, [calendarSystem]);
 
   useEffect(() => {
-    setNowMinutes(getCurrentMinutesForSystem(calendarSystem));
     const timer = window.setInterval(() => {
       setNowMinutes(getCurrentMinutesForSystem(calendarSystem));
     }, 60_000);
 
     return () => window.clearInterval(timer);
   }, [calendarSystem]);
+
+  const setCalendarSystem = useCallback((next: CalendarSystem) => {
+    setCalendarSystemState(next);
+    setNowMinutes(getCurrentMinutesForSystem(next));
+  }, []);
 
   const month = useMemo(
     () => getDisplayMonth(anchorDate, calendarSystem),
@@ -61,15 +60,11 @@ export function useCalendarState() {
   );
 
   const goToPrevious = useCallback(() => {
-    setAnchorDate((prev) =>
-      shiftAnchorDateForSystem(prev, view, calendarSystem, -1),
-    );
+    setAnchorDate((prev) => shiftAnchorDateForSystem(prev, view, calendarSystem, -1));
   }, [view, calendarSystem]);
 
   const goToNext = useCallback(() => {
-    setAnchorDate((prev) =>
-      shiftAnchorDateForSystem(prev, view, calendarSystem, 1),
-    );
+    setAnchorDate((prev) => shiftAnchorDateForSystem(prev, view, calendarSystem, 1));
   }, [view, calendarSystem]);
 
   const goToToday = useCallback(() => {

@@ -1,7 +1,4 @@
-import {
-  createSchemaInitializer,
-  type SqlDatabase,
-} from "~/lib/db/database";
+import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
 
 import { normalizeNonNegativeAmount } from "../../utils/budget-format";
@@ -19,9 +16,7 @@ import {
 export function createSqliteRecurringRepository(
   database: SqlDatabase = getLocalDatabase(),
 ): RecurringRepository {
-  const ensureSchema = createSchemaInitializer(() =>
-    database.exec(CREATE_RECURRING_TABLES_SQL),
-  );
+  const ensureSchema = createSchemaInitializer(() => database.exec(CREATE_RECURRING_TABLES_SQL));
 
   async function getById(id: string): Promise<RecurringItem> {
     const rows = await database.query<RecurringRow>(
@@ -92,14 +87,8 @@ export function createSqliteRecurringRepository(
 
     async removeItem(id: string): Promise<void> {
       await ensureSchema();
-      await database.exec(
-        `DELETE FROM budget_recurring_items WHERE id = ?`,
-        [id],
-      );
-      await database.exec(
-        `DELETE FROM budget_recurring_logs WHERE recurring_id = ?`,
-        [id],
-      );
+      await database.exec(`DELETE FROM budget_recurring_items WHERE id = ?`, [id]);
+      await database.exec(`DELETE FROM budget_recurring_logs WHERE recurring_id = ?`, [id]);
     },
 
     async listAppliedIds(periodKey: string): Promise<string[]> {

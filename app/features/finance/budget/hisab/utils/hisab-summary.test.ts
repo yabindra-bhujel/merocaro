@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { HisabEntry } from "../types";
-import {
-  calculateHisabTotals,
-  calculatePersonBalances,
-} from "./hisab-summary";
+import { calculateHisabTotals, calculatePersonBalances } from "./hisab-summary";
 
 function makeEntry(overrides: Partial<HisabEntry>): HisabEntry {
   return {

@@ -8,19 +8,11 @@ import {
   readSavedCalendarSystem,
   toAdIso,
   toBsDate,
-  type DateParts,
 } from "~/lib/nepali-date";
 
 import type { BudgetCalendarSystem, BudgetPeriod } from "../types";
 
-export {
-  CALENDAR_SYSTEM_STORAGE_KEY,
-  getLocalTodayIso,
-  parseBsDateToAdIso,
-  toAdIso,
-  toBsDate,
-};
-export type BsDateParts = DateParts;
+export { CALENDAR_SYSTEM_STORAGE_KEY, getLocalTodayIso, parseBsDateToAdIso, toAdIso, toBsDate };
 
 const AD_MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -31,10 +23,7 @@ export function readBudgetCalendarSystem(): BudgetCalendarSystem {
   return readSavedCalendarSystem();
 }
 
-export function getPeriodForDate(
-  adIso: string,
-  system: BudgetCalendarSystem,
-): BudgetPeriod {
+export function getPeriodForDate(adIso: string, system: BudgetCalendarSystem): BudgetPeriod {
   if (system === "bs") {
     const bs = toBsDate(adIso);
     return { year: bs.year, month: bs.month };
@@ -48,17 +37,11 @@ export function getPeriodForDate(
  * Builds a storage key scoped by calendar system so AD and BS budgets for the
  * same numeric month never collide in SQLite.
  */
-export function formatPeriodKey(
-  period: BudgetPeriod,
-  system: BudgetCalendarSystem,
-): string {
+export function formatPeriodKey(period: BudgetPeriod, system: BudgetCalendarSystem): string {
   return `${system}-${period.year}-${String(period.month).padStart(2, "0")}`;
 }
 
-export function formatPeriodLabel(
-  period: BudgetPeriod,
-  system: BudgetCalendarSystem,
-): string {
+export function formatPeriodLabel(period: BudgetPeriod, system: BudgetCalendarSystem): string {
   if (system === "bs") {
     const name = BS_MONTH_NAMES[period.month - 1] ?? BS_MONTH_NAMES[0];
     return `${name} ${period.year}`;
@@ -100,10 +83,7 @@ export function getDefaultDateForPeriod(
   return formatIsoParts(period.year, period.month, 1);
 }
 
-export function formatShortEntryDate(
-  adIso: string,
-  system: BudgetCalendarSystem,
-): string {
+export function formatShortEntryDate(adIso: string, system: BudgetCalendarSystem): string {
   if (system === "bs") {
     try {
       const bs = toBsDate(adIso);

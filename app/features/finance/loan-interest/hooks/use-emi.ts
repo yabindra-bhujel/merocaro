@@ -49,10 +49,7 @@ export function useEmi() {
     (key) => form[key] !== defaultForm[key],
   );
 
-  function updateField<K extends keyof EmiFormState>(
-    key: K,
-    value: EmiFormState[K],
-  ) {
+  function updateField<K extends keyof EmiFormState>(key: K, value: EmiFormState[K]) {
     const nextValue =
       key === "principalRaw"
         ? (formatAmountInput(value as string, numberFormat) as EmiFormState[K])
@@ -68,11 +65,7 @@ export function useEmi() {
       const parsed = parseAmountInput(prev.tenureRaw);
       const nextTenureRaw =
         parsed !== null && parsed > 0
-          ? String(
-              next === "months"
-                ? Math.round(parsed * 12)
-                : roundRupees(parsed / 12),
-            )
+          ? String(next === "months" ? Math.round(parsed * 12) : roundRupees(parsed / 12))
           : prev.tenureRaw;
       return { ...prev, tenureUnit: next, tenureRaw: nextTenureRaw };
     });

@@ -4,10 +4,7 @@ import { Input } from "~/components/ui/input";
 import { cn } from "~/lib/utils";
 
 import type { BudgetCalendarSystem } from "../types";
-import {
-  formatShortEntryDate,
-  parseBsDateToAdIso,
-} from "../utils/budget-date";
+import { formatShortEntryDate, parseBsDateToAdIso } from "../utils/budget-date";
 import { CELL_INPUT_CLASS } from "./budget-cell-styles";
 
 interface BudgetDateCellInputProps {
@@ -32,9 +29,7 @@ export function BudgetDateCellInput({
   autoFocus = false,
   variant = "cell",
 }: BudgetDateCellInputProps) {
-  const [bsDraft, setBsDraft] = useState(() =>
-    formatShortEntryDate(value, "bs"),
-  );
+  const [bsDraft, setBsDraft] = useState(() => formatShortEntryDate(value, "bs"));
   const [invalid, setInvalid] = useState(false);
 
   const isField = variant === "field";
@@ -66,12 +61,7 @@ export function BudgetDateCellInput({
       return <Input {...adProps} className="h-8 font-mono text-xs tabular-nums" />;
     }
 
-    return (
-      <input
-        {...adProps}
-        className={cn(CELL_INPUT_CLASS, "font-mono tabular-nums")}
-      />
-    );
+    return <input {...adProps} className={cn(CELL_INPUT_CLASS, "font-mono tabular-nums")} />;
   }
 
   function commitBs() {

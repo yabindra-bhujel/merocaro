@@ -64,17 +64,13 @@ describe("useInterest", () => {
     act(() => {
       result.current.updateField("endDateRaw", "2082-12-01");
     });
-    expect(result.current.dateError).toBe(
-      "End date must be on or after start date.",
-    );
+    expect(result.current.dateError).toBe("End date must be on or after start date.");
     expect(result.current.result.interestAmount).toBe(0);
 
     act(() => {
       // Poush 2083 has 30 days, so day 32 must be rejected.
       result.current.updateField("endDateRaw", "2083-09-32");
     });
-    expect(result.current.dateError).toBe(
-      "Enter valid BS dates (YYYY-MM-DD).",
-    );
+    expect(result.current.dateError).toBe("Enter valid BS dates (YYYY-MM-DD).");
   });
 });

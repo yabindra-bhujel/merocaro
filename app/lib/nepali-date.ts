@@ -56,9 +56,7 @@ export function readSavedCalendarSystem(): CalendarSystemPreference {
   }
 
   try {
-    return window.localStorage.getItem(CALENDAR_SYSTEM_STORAGE_KEY) === "bs"
-      ? "bs"
-      : "ad";
+    return window.localStorage.getItem(CALENDAR_SYSTEM_STORAGE_KEY) === "bs" ? "bs" : "ad";
   } catch {
     return "ad";
   }
@@ -81,11 +79,7 @@ export function parseIsoParts(adIso: string): DateParts {
   return { year, month, day };
 }
 
-export function formatIsoParts(
-  year: number,
-  month: number,
-  day: number,
-): string {
+export function formatIsoParts(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
@@ -115,17 +109,9 @@ export function toBsDate(adIso: string): DateParts {
   return parts;
 }
 
-export function toAdIso(
-  bsYear: number,
-  bsMonth: number,
-  bsDay: number,
-): string {
+export function toAdIso(bsYear: number, bsMonth: number, bsDay: number): string {
   const date = new NepaliDate(bsYear, bsMonth - 1, bsDay).toJsDate();
-  return formatIsoParts(
-    date.getFullYear(),
-    date.getMonth() + 1,
-    date.getDate(),
-  );
+  return formatIsoParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
 export function getBsDaysInMonth(bsYear: number, bsMonth: number): number {
@@ -158,11 +144,7 @@ export function parseBsDateToAdIso(raw: string): string | null {
     // Round-trip check catches invalid BS dates (e.g., day 32 on a 30-day month)
     // because `nepali-date-converter` silently overflows instead of throwing.
     const roundTrip = toBsDate(adIso);
-    if (
-      roundTrip.year !== year ||
-      roundTrip.month !== month ||
-      roundTrip.day !== day
-    ) {
+    if (roundTrip.year !== year || roundTrip.month !== month || roundTrip.day !== day) {
       return null;
     }
     return adIso;

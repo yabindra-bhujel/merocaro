@@ -1,9 +1,5 @@
 import { roundRupees } from "../../utils/currency";
-import type {
-  BudgetCalendarSystem,
-  BudgetEntry,
-  BudgetFilters,
-} from "../types";
+import type { BudgetCalendarSystem, BudgetEntry, BudgetFilters } from "../types";
 import type { BudgetSummary } from "../types";
 import { formatShortEntryDate } from "./budget-date";
 
@@ -11,7 +7,6 @@ export {
   formatAmount,
   formatAmountInput,
   formatCurrency,
-  isInvalidAmountInput,
   normalizeNonNegativeAmount,
   NUMBER_FORMAT_STORAGE_KEY,
   parseAmountInput,
@@ -46,10 +41,7 @@ export function calculateSummary(
     budgetLimit !== null && Number.isFinite(budgetLimit) && budgetLimit > 0
       ? roundRupees(budgetLimit)
       : null;
-  const remaining =
-    normalizedLimit !== null
-      ? roundRupees(normalizedLimit - roundedSpent)
-      : null;
+  const remaining = normalizedLimit !== null ? roundRupees(normalizedLimit - roundedSpent) : null;
 
   return {
     spent: roundedSpent,
@@ -94,14 +86,7 @@ export function buildEntriesCsv(
   entries: readonly BudgetEntry[],
   calendarSystem: BudgetCalendarSystem,
 ): string {
-  const headers = [
-    "Date (AD)",
-    "Date (Display)",
-    "Item",
-    "Category",
-    "Amount (NPR)",
-    "Note",
-  ];
+  const headers = ["Date (AD)", "Date (Display)", "Item", "Category", "Amount (NPR)", "Note"];
 
   const lines = [headers.join(",")];
   for (const entry of entries) {

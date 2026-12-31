@@ -27,10 +27,7 @@ export function LoanTabBar({ activeTab, right }: LoanTabBarProps) {
           Loan & Interest
         </h1>
 
-        <nav
-          aria-label="Loan and interest sections"
-          className="flex h-full items-stretch gap-5"
-        >
+        <nav aria-label="Loan and interest sections" className="flex h-full items-stretch gap-5">
           {LOAN_TABS.map((tab) => {
             const isActive = tab.id === activeTab;
             return (

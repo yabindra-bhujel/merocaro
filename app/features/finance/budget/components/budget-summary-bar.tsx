@@ -30,9 +30,7 @@ export function BudgetSummaryBar({
   const isOverBudget = summary.remaining !== null && summary.remaining < 0;
 
   function openLimitEditor() {
-    setLimitDraft(
-      summary.budgetLimit !== null ? String(summary.budgetLimit) : "",
-    );
+    setLimitDraft(summary.budgetLimit !== null ? String(summary.budgetLimit) : "");
     setLimitError(null);
     setEditingLimit(true);
   }
@@ -72,9 +70,7 @@ export function BudgetSummaryBar({
   return (
     <div className="grid shrink-0 grid-cols-3 border-b border-border bg-muted/30">
       <div className="flex flex-col gap-0.5 border-r border-border px-4 py-3">
-        <span className="text-[11px] font-medium text-muted-foreground">
-          Monthly budget
-        </span>
+        <span className="text-[11px] font-medium text-muted-foreground">Monthly budget</span>
         {editingLimit ? (
           <form onSubmit={(e) => void commitLimit(e)} className="flex flex-col gap-1">
             <input
@@ -126,9 +122,7 @@ export function BudgetSummaryBar({
       </div>
 
       <div className="flex flex-col gap-0.5 border-r border-border px-4 py-3">
-        <span className="text-[11px] font-medium text-muted-foreground">
-          Spent
-        </span>
+        <span className="text-[11px] font-medium text-muted-foreground">Spent</span>
         <span className="text-base font-semibold tracking-tight text-foreground tabular-nums">
           {formatCurrency(summary.spent, numberFormat)}
         </span>
@@ -136,9 +130,7 @@ export function BudgetSummaryBar({
 
       <div className="flex flex-col gap-1 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-muted-foreground">
-            Remaining
-          </span>
+          <span className="text-[11px] font-medium text-muted-foreground">Remaining</span>
           {summary.budgetLimit !== null ? (
             <span className="text-[11px] text-muted-foreground tabular-nums">
               {usedPercent}% used

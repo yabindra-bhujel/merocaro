@@ -2,10 +2,7 @@ import type { CalendarSystem } from "../types";
 
 export type DayTone = "holiday" | "weekend" | "default";
 
-export function getWeekdayTone(
-  weekday: number,
-  system: CalendarSystem,
-): DayTone {
+export function getWeekdayTone(weekday: number, system: CalendarSystem): DayTone {
   if (system === "bs") {
     return weekday === 6 ? "holiday" : "default";
   }

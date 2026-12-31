@@ -25,12 +25,14 @@ describe("CalendarGrid and CalendarDayCell", () => {
     expect(screen.getByText("Sat").className).toContain("text-muted-foreground");
     expect(screen.getByText("Sat").className).not.toContain("text-sky-600");
 
-    expect(
-      screen.getByRole("button", { name: "2026-12-15" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    expect(
-      screen.getByRole("button", { name: "2026-12-30" }),
-    ).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "2026-12-15" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "2026-12-30" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
 
     await user.click(screen.getByRole("button", { name: "2026-12-20" }));
     expect(onSelectDate).toHaveBeenCalledWith("2026-12-20");
@@ -54,13 +56,10 @@ describe("CalendarGrid and CalendarDayCell", () => {
     const holidayLabel = screen.getByText("Tamu Lhosar");
     expect(holidayLabel).toBeVisible();
     expect(holidayLabel.closest("button")?.className).toContain("bg-background");
-    expect(holidayLabel.closest("button")?.className).not.toContain(
-      "bg-rose-50/45",
-    );
+    expect(holidayLabel.closest("button")?.className).not.toContain("bg-rose-50/45");
 
     expect(screen.getByText("Jan 1")).toBeVisible();
-    const expectedRowClass =
-      bsCells.length <= 35 ? "grid-rows-5" : "grid-rows-6";
+    const expectedRowClass = bsCells.length <= 35 ? "grid-rows-5" : "grid-rows-6";
     expect(container.querySelector(`.${expectedRowClass}`)).not.toBeNull();
   });
 });

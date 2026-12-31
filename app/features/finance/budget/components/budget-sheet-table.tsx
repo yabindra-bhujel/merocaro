@@ -136,11 +136,7 @@ export function BudgetSheetTable({
           />
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Item"
-          htmlFor="new-expense-item"
-          className="min-w-44 flex-1"
-        >
+        <BudgetAddField label="Item" htmlFor="new-expense-item" className="min-w-44 flex-1">
           <Input
             ref={addInputRef}
             id="new-expense-item"
@@ -153,11 +149,7 @@ export function BudgetSheetTable({
           />
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Category"
-          htmlFor="new-expense-category"
-          className="w-32"
-        >
+        <BudgetAddField label="Category" htmlFor="new-expense-category" className="w-32">
           <Select value={newCategory} onValueChange={setNewCategory}>
             <SelectTrigger
               id="new-expense-category"
@@ -177,11 +169,7 @@ export function BudgetSheetTable({
           </Select>
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Amount (NPR)"
-          htmlFor="new-expense-amount"
-          className="w-28"
-        >
+        <BudgetAddField label="Amount (NPR)" htmlFor="new-expense-amount" className="w-28">
           <Input
             id="new-expense-amount"
             type="text"
@@ -201,11 +189,7 @@ export function BudgetSheetTable({
           />
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Note"
-          htmlFor="new-expense-note"
-          className="min-w-36 flex-1"
-        >
+        <BudgetAddField label="Note" htmlFor="new-expense-note" className="min-w-36 flex-1">
           <Input
             id="new-expense-note"
             type="text"
@@ -221,14 +205,10 @@ export function BudgetSheetTable({
       <BudgetTable>
         <BudgetTableHead>
           <tr>
-            <th className={cn(BUDGET_TH_CLASS, "w-34")}>
-              Date ({calendarSystem.toUpperCase()})
-            </th>
+            <th className={cn(BUDGET_TH_CLASS, "w-34")}>Date ({calendarSystem.toUpperCase()})</th>
             <th className={BUDGET_TH_CLASS}>Item</th>
             <th className={cn(BUDGET_TH_CLASS, "w-36")}>Category</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-36 text-right")}>
-              Amount (NPR)
-            </th>
+            <th className={cn(BUDGET_TH_CLASS, "w-36 text-right")}>Amount (NPR)</th>
             <th className={cn(BUDGET_TH_CLASS, "w-64")}>Note</th>
             <th className={cn(BUDGET_TH_CLASS, "w-10 px-1")}>
               <span className="sr-only">Actions</span>
@@ -240,11 +220,7 @@ export function BudgetSheetTable({
           {entries.length === 0 ? (
             <BudgetTableEmpty
               colSpan={6}
-              message={
-                hasActiveFilters
-                  ? "No matching entries"
-                  : "No entries yet — add one above."
-              }
+              message={hasActiveFilters ? "No matching entries" : "No entries yet — add one above."}
             />
           ) : (
             entries.map((entry) => (

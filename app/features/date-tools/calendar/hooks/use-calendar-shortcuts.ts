@@ -15,12 +15,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
   }
 
   const tag = target.tagName;
-  return (
-    tag === "INPUT" ||
-    tag === "TEXTAREA" ||
-    tag === "SELECT" ||
-    target.isContentEditable
-  );
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
 export function useCalendarShortcuts({
@@ -31,12 +26,7 @@ export function useCalendarShortcuts({
 }: UseCalendarShortcutsOptions) {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        isEditableTarget(event.target)
-      ) {
+      if (event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) {
         return;
       }
 

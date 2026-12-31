@@ -70,9 +70,7 @@ export function CalendarDayCell({
           <span
             className={cn(
               "text-xs font-medium tabular-nums",
-              cell.inCurrentMonth
-                ? "text-muted-foreground/75"
-                : "text-muted-foreground/35",
+              cell.inCurrentMonth ? "text-muted-foreground/75" : "text-muted-foreground/35",
             )}
           >
             {cell.secondaryLabel}

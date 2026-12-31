@@ -37,10 +37,7 @@ function toUtcDayIndex(adIso: string): number {
   return Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY);
 }
 
-function getDatePartsForSystem(
-  adIso: string,
-  system: CalendarSystemPreference,
-): DateParts {
+function getDatePartsForSystem(adIso: string, system: CalendarSystemPreference): DateParts {
   return system === "bs" ? toBsDate(adIso) : parseIsoParts(adIso);
 }
 
@@ -50,9 +47,7 @@ function toAdIsoFromSystemParts(
   day: number,
   system: CalendarSystemPreference,
 ): string {
-  return system === "bs"
-    ? toAdIso(year, month, day)
-    : formatIsoParts(year, month, day);
+  return system === "bs" ? toAdIso(year, month, day) : formatIsoParts(year, month, day);
 }
 
 function clampDayToSystemMonth(
@@ -75,12 +70,7 @@ function shiftDateByMonths(
   const targetYear = Math.floor(totalMonths / 12);
   const targetMonth = (((totalMonths % 12) + 12) % 12) + 1;
   // Clamp days like AD Feb 29 or BS 32 to the target month's last valid day.
-  const targetDay = clampDayToSystemMonth(
-    targetYear,
-    targetMonth,
-    base.day,
-    system,
-  );
+  const targetDay = clampDayToSystemMonth(targetYear, targetMonth, base.day, system);
   return toAdIsoFromSystemParts(targetYear, targetMonth, targetDay, system);
 }
 
@@ -93,11 +83,7 @@ function parseFlexibleParts(raw: string): DateParts | null {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  if (
-    !Number.isInteger(year) ||
-    !Number.isInteger(month) ||
-    !Number.isInteger(day)
-  ) {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
     return null;
   }
   return { year, month, day };
@@ -142,11 +128,7 @@ export function parseBsDateInput(raw: string): string | null {
     const adIso = toAdIso(year, month, day);
     // Round-trip check catches invalid BS days (e.g., 32) that the library silently rolls over.
     const roundTrip = toBsDate(adIso);
-    if (
-      roundTrip.year !== year ||
-      roundTrip.month !== month ||
-      roundTrip.day !== day
-    ) {
+    if (roundTrip.year !== year || roundTrip.month !== month || roundTrip.day !== day) {
       return null;
     }
     return adIso;
@@ -155,10 +137,7 @@ export function parseBsDateInput(raw: string): string | null {
   }
 }
 
-export function parseDateInput(
-  raw: string,
-  system: CalendarSystemPreference,
-): string | null {
+export function parseDateInput(raw: string, system: CalendarSystemPreference): string | null {
   return system === "bs" ? parseBsDateInput(raw) : parseAdDateInput(raw);
 }
 
@@ -195,9 +174,7 @@ export function getDaysInSystemMonth(
   month: number,
   system: CalendarSystemPreference,
 ): number {
-  return system === "bs"
-    ? getBsDaysInMonth(year, month)
-    : getDaysInAdMonth(year, month);
+  return system === "bs" ? getBsDaysInMonth(year, month) : getDaysInAdMonth(year, month);
 }
 
 export function getDayOffsetFromToday(adIso: string, todayIso: string): number {
@@ -226,8 +203,7 @@ export function convertDate(
     return { error: "Enter a date (YYYY-MM-DD)." };
   }
 
-  const sourceSystem: CalendarSystemPreference =
-    direction === "bs-to-ad" ? "bs" : "ad";
+  const sourceSystem: CalendarSystemPreference = direction === "bs-to-ad" ? "bs" : "ad";
   const adIso = parseDateInput(trimmed, sourceSystem);
 
   if (!adIso) {
@@ -304,9 +280,7 @@ export function convertDateBatch(
   return rows;
 }
 
-export function formatBatchResults(
-  rows: readonly BatchConversionRow[],
-): string {
+export function formatBatchResults(rows: readonly BatchConversionRow[]): string {
   return rows.map((row) => (row.error ? "ERROR" : (row.resultIso ?? ""))).join("\n");
 }
 
@@ -350,7 +324,7 @@ export function calculateDateDifference(
     months -= 1;
     const prevMonth = toParts.month === 1 ? 12 : toParts.month - 1;
     const prevYear = toParts.month === 1 ? toParts.year - 1 : toParts.year;
-    let borrowDays = 30;
+    let borrowDays: number;
     try {
       borrowDays = getDaysInSystemMonth(prevYear, prevMonth, system);
     } catch {
@@ -402,18 +376,8 @@ function getNextBirthdayAdIso(
     for (let yearOffset = 0; yearOffset <= 2; yearOffset++) {
       const targetYear = asOfParts.year + yearOffset;
       // Clamp birthdays on Feb 29 or 32nd BS days when the target year lacks them.
-      const targetDay = clampDayToSystemMonth(
-        targetYear,
-        birthParts.month,
-        birthParts.day,
-        system,
-      );
-      const candidateAd = toAdIsoFromSystemParts(
-        targetYear,
-        birthParts.month,
-        targetDay,
-        system,
-      );
+      const targetDay = clampDayToSystemMonth(targetYear, birthParts.month, birthParts.day, system);
+      const candidateAd = toAdIsoFromSystemParts(targetYear, birthParts.month, targetDay, system);
       if (toUtcDayIndex(candidateAd) >= asOfDay) {
         return candidateAd;
       }
@@ -481,9 +445,7 @@ export function calculateDateOffset(
     if (unit === "days" || unit === "weeks") {
       const deltaDays = unit === "weeks" ? signed * 7 : signed;
       const base = parseIsoParts(baseAdIso);
-      const next = new Date(
-        Date.UTC(base.year, base.month - 1, base.day + deltaDays),
-      );
+      const next = new Date(Date.UTC(base.year, base.month - 1, base.day + deltaDays));
       resultAdIso = formatIsoParts(
         next.getUTCFullYear(),
         next.getUTCMonth() + 1,

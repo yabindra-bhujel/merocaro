@@ -46,10 +46,7 @@ describe("budget-format", () => {
 
   it("calculates monthly spent total and remaining budget", () => {
     const summary = calculateSummary(
-      [
-        makeEntry({ id: "1", amount: 12000 }),
-        makeEntry({ id: "2", amount: 3500.5 }),
-      ],
+      [makeEntry({ id: "1", amount: 12000 }), makeEntry({ id: "2", amount: 3500.5 })],
       15000,
     );
 
@@ -63,15 +60,21 @@ describe("budget-format", () => {
   it("filters entries and exports safe escaped CSV", () => {
     const entries = [
       makeEntry({ id: "1", title: "Internet bill", category: "Bills", note: "WorldLink" }),
-      makeEntry({ id: "2", title: "=SUM(A1)", category: "Other", amount: 1000, note: 'Has, "quotes"' }),
+      makeEntry({
+        id: "2",
+        title: "=SUM(A1)",
+        category: "Other",
+        amount: 1000,
+        note: 'Has, "quotes"',
+      }),
     ];
 
     expect(
       filterBudgetEntries(entries, { query: "world", category: "all" }).map((e) => e.id),
     ).toEqual(["1"]);
-    expect(
-      filterBudgetEntries(entries, { query: "", category: "Other" }).map((e) => e.id),
-    ).toEqual(["2"]);
+    expect(filterBudgetEntries(entries, { query: "", category: "Other" }).map((e) => e.id)).toEqual(
+      ["2"],
+    );
 
     const csv = buildEntriesCsv(entries, "ad");
     expect(csv).not.toContain("Type");

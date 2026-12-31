@@ -75,10 +75,7 @@ export function CalendarYearView({
   const entries = buildMonthEntries(year, calendarSystem, mode);
 
   const fiscalTotalDays = isFiscalActive
-    ? entries.reduce(
-        (sum, entry) => sum + getBsDaysInMonth(entry.year, entry.month),
-        0,
-      )
+    ? entries.reduce((sum, entry) => sum + getBsDaysInMonth(entry.year, entry.month), 0)
     : 0;
 
   return (
@@ -93,7 +90,9 @@ export function CalendarYearView({
                     {formatFiscalYearLabel(year)}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span>Shrawan {year} – Asar {year + 1}</span>
+                  <span>
+                    Shrawan {year} – Asar {year + 1}
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span>{fiscalTotalDays} days</span>
                 </>
@@ -143,9 +142,7 @@ export function CalendarYearView({
               todayIso,
             );
 
-            const bsDays = isFiscalActive
-              ? getBsDaysInMonth(entry.year, entry.month)
-              : null;
+            const bsDays = isFiscalActive ? getBsDaysInMonth(entry.year, entry.month) : null;
             const adRange =
               isFiscalActive && bsDays
                 ? `${formatShortAdDate(toAdIso(entry.year, entry.month, 1))} – ${formatShortAdDate(toAdIso(entry.year, entry.month, bsDays))}`
@@ -160,11 +157,7 @@ export function CalendarYearView({
                       onClick={() => onSelectMonth(entry.year, entry.month)}
                       className="w-fit rounded-sm text-left text-sm font-semibold tracking-tight text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      {formatMonthNameForSystem(
-                        entry.year,
-                        entry.month,
-                        calendarSystem,
-                      )}
+                      {formatMonthNameForSystem(entry.year, entry.month, calendarSystem)}
                       {isFiscalActive && entry.year !== year ? (
                         <>
                           {" "}
@@ -210,11 +203,7 @@ export function CalendarYearView({
 
                   {cells.map((cell) => {
                     const isSelected = cell.date === selectedDate;
-                    const tone = getCellTone(
-                      cell.weekday,
-                      cell.holiday,
-                      calendarSystem,
-                    );
+                    const tone = getCellTone(cell.weekday, cell.holiday, calendarSystem);
 
                     return (
                       <button
@@ -222,11 +211,7 @@ export function CalendarYearView({
                         type="button"
                         onClick={() => onSelectDay(cell.date)}
                         title={cell.holiday}
-                        aria-label={
-                          cell.holiday
-                            ? `${cell.date}, ${cell.holiday}`
-                            : cell.date
-                        }
+                        aria-label={cell.holiday ? `${cell.date}, ${cell.holiday}` : cell.date}
                         aria-pressed={isSelected}
                         className={cn(
                           "mx-auto flex size-7 items-center justify-center rounded-full text-xs tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",

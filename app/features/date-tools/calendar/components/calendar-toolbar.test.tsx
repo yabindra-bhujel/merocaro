@@ -26,30 +26,13 @@ describe("CalendarToolbar", () => {
       />,
     );
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "December 2026" }),
-    ).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "December 2026" })).toBeVisible();
     expect(screen.getByText("Mangsir – Poush 2083")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Today" })).toHaveAttribute(
-      "title",
-      "Today (T)",
-    );
-    expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute(
-      "title",
-      "Year view (Y)",
-    );
-    expect(screen.getByRole("button", { name: "AD" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "BS" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-    expect(screen.getByRole("button", { name: "Month" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: "Today" })).toHaveAttribute("title", "Today (T)");
+    expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute("title", "Year view (Y)");
+    expect(screen.getByRole("button", { name: "AD" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "BS" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Month" })).toHaveAttribute("aria-pressed", "true");
 
     await user.click(screen.getByRole("button", { name: "Today" }));
     await user.click(screen.getByRole("button", { name: "Previous month" }));
@@ -78,9 +61,7 @@ describe("CalendarToolbar", () => {
       />,
     );
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Poush 2083" }),
-    ).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Poush 2083" })).toBeVisible();
     expect(screen.getByText("Dec 2026 – Jan 2027")).toBeVisible();
 
     rerender(
@@ -96,9 +77,7 @@ describe("CalendarToolbar", () => {
       />,
     );
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "2083" }),
-    ).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "2083" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Previous year" })).toBeVisible();
   });
 });

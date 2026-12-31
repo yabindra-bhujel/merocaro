@@ -19,9 +19,7 @@ export function readSavedNumberFormat(): CurrencyNumberFormat {
   }
 
   try {
-    return window.localStorage.getItem(NUMBER_FORMAT_STORAGE_KEY) === "intl"
-      ? "intl"
-      : "nepal";
+    return window.localStorage.getItem(NUMBER_FORMAT_STORAGE_KEY) === "intl" ? "intl" : "nepal";
   } catch {
     return "nepal";
   }
@@ -91,11 +89,7 @@ export function formatCurrency(
  * Parses a plain non-negative amount input (supports commas and optional "Rs." / "NPR").
  */
 export function parseAmountInput(raw: string): number | null {
-  const cleaned = raw
-    .replace(/rs\.?/gi, "")
-    .replace(/npr/gi, "")
-    .replace(/,/g, "")
-    .trim();
+  const cleaned = raw.replace(/rs\.?/gi, "").replace(/npr/gi, "").replace(/,/g, "").trim();
 
   if (!cleaned || !/^\d+(?:\.\d+)?$/.test(cleaned)) {
     return null;
@@ -114,19 +108,12 @@ export function parseAmountInput(raw: string): number | null {
  * while preserving in-progress decimals (e.g., `"1000."`, `"1000.50"`).
  * Non-numeric input is returned untouched so validation can flag it.
  */
-export function formatAmountInput(
-  raw: string,
-  format: CurrencyNumberFormat,
-): string {
+export function formatAmountInput(raw: string, format: CurrencyNumberFormat): string {
   if (!raw.trim()) {
     return "";
   }
 
-  const cleaned = raw
-    .replace(/rs\.?/gi, "")
-    .replace(/npr/gi, "")
-    .replace(/,/g, "")
-    .trim();
+  const cleaned = raw.replace(/rs\.?/gi, "").replace(/npr/gi, "").replace(/,/g, "").trim();
 
   if (!/^\d*(?:\.\d*)?$/.test(cleaned) || cleaned === ".") {
     return raw;
@@ -138,13 +125,10 @@ export function formatAmountInput(
     return raw;
   }
 
-  const formatter =
-    format === "nepal" ? NEPAL_NUMBER_FORMATTER : INTL_NUMBER_FORMATTER;
+  const formatter = format === "nepal" ? NEPAL_NUMBER_FORMATTER : INTL_NUMBER_FORMATTER;
   const formattedInt = formatter.format(integerPart);
 
-  return decimalRaw !== undefined
-    ? `${formattedInt}.${decimalRaw}`
-    : formattedInt;
+  return decimalRaw !== undefined ? `${formattedInt}.${decimalRaw}` : formattedInt;
 }
 
 /** Formats a decimal ratio (e.g. `0.015`) as a percentage string (`"1.5%"`). */

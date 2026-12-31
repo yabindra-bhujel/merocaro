@@ -39,10 +39,7 @@ vi.mock("../data/sqlite-note-repository", () => ({
       mockState.notes.set(note.id, note);
       return note;
     },
-    async update(
-      id: string,
-      input: { title: string; content: string; pinned: boolean },
-    ) {
+    async update(id: string, input: { title: string; content: string; pinned: boolean }) {
       const existing = mockState.notes.get(id)!;
       const updated = {
         ...existing,
@@ -88,10 +85,7 @@ describe("Notes 2-screen flow", () => {
     const titleInput = await screen.findByRole("textbox", {
       name: "Note title",
     });
-    expect(screen.getByRole("button", { name: "Write" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: "Write" })).toHaveAttribute("aria-pressed", "true");
 
     const contentInput = screen.getByRole("textbox", { name: "Note content" });
     await user.type(titleInput, "Release Plan");
@@ -111,13 +105,9 @@ describe("Notes 2-screen flow", () => {
     // Switch to Preview mode and verify safe Markdown + interactive checklist
     await user.click(screen.getByRole("button", { name: "Preview" }));
     const preview = screen.getByLabelText("Markdown preview");
-    expect(
-      within(preview).getByRole("heading", { level: 2, name: "Goals" }),
-    ).toBeVisible();
+    expect(within(preview).getByRole("heading", { level: 2, name: "Goals" })).toBeVisible();
     expect(within(preview).getByText("Bold").tagName).toBe("STRONG");
-    expect(
-      within(preview).queryByRole("link", { name: "bad" }),
-    ).not.toBeInTheDocument();
+    expect(within(preview).queryByRole("link", { name: "bad" })).not.toBeInTheDocument();
 
     const checkbox = within(preview).getByRole("checkbox");
     expect(checkbox).not.toBeChecked();
@@ -138,33 +128,24 @@ describe("Notes 2-screen flow", () => {
 
     // Go back to index and confirm pinned section + clean preview + checklist badge
     await user.click(screen.getByRole("link", { name: "Notes" }));
-    expect(
-      await screen.findByRole("heading", { level: 2, name: "Pinned" }),
-    ).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 2, name: "Pinned" })).toBeVisible();
     expect(screen.getByText("Release Plan")).toBeVisible();
     expect(screen.getByText("1/1")).toBeVisible();
 
     // Filter notes by search
-    await user.type(
-      screen.getByRole("searchbox", { name: "Search notes" }),
-      "nomatch",
-    );
+    await user.type(screen.getByRole("searchbox", { name: "Search notes" }), "nomatch");
     expect(screen.getByText("No matching notes")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Clear search" }));
 
     // Open note again, delete via More actions menu
     await user.click(screen.getByRole("link", { name: /Release Plan/ }));
-    expect(await screen.findByRole("textbox", { name: "Note title" })).toHaveValue(
-      "Release Plan",
-    );
+    expect(await screen.findByRole("textbox", { name: "Note title" })).toHaveValue("Release Plan");
 
     await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(screen.getByRole("button", { name: "Delete note" }));
     const cancelDialog = await screen.findByRole("dialog");
     await user.click(within(cancelDialog).getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("textbox", { name: "Note title" })).toHaveValue(
-      "Release Plan",
-    );
+    expect(screen.getByRole("textbox", { name: "Note title" })).toHaveValue("Release Plan");
 
     await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(screen.getByRole("button", { name: "Delete note" }));
@@ -209,10 +190,7 @@ describe("Notes 2-screen flow", () => {
     // Open Checklist Note -> opens in Preview mode by default with interactive checkboxes
     await user.click(screen.getByRole("link", { name: /Checklist Note/ }));
     expect(await screen.findByText("Updated 2083-09-14")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Preview" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: "Preview" })).toHaveAttribute("aria-pressed", "true");
 
     // Jump to another note via the header switcher
     await user.click(screen.getByRole("button", { name: "Switch note" }));

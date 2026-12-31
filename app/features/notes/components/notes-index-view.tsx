@@ -1,25 +1,12 @@
 import { memo, useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import {
-  Clock,
-  Layers,
-  ListTodo,
-  NotebookPen,
-  Pin,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Clock, Layers, ListTodo, NotebookPen, Pin, Plus, Search, Trash2, X } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import type { CalendarSystemPreference } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
-import {
-  SegmentedControl,
-  type SegmentedOption,
-} from "~/shared/components/segmented-control";
+import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { useNotes } from "../hooks/use-notes";
@@ -109,10 +96,7 @@ const NoteCard = memo(function NoteCard({
               : "hidden text-muted-foreground group-focus-within:inline-flex group-hover:inline-flex",
           )}
         >
-          <Pin
-            className={cn("size-3", note.pinned && "fill-current")}
-            aria-hidden="true"
-          />
+          <Pin className={cn("size-3", note.pinned && "fill-current")} aria-hidden="true" />
         </Button>
       </div>
     </article>
@@ -263,9 +247,7 @@ export function NotesIndexView() {
       <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-background px-4">
         <div className="flex h-12 min-w-0 items-center gap-4">
           <div className="flex items-baseline gap-2">
-            <h1 className="text-base font-semibold tracking-tight text-foreground">
-              Notes
-            </h1>
+            <h1 className="text-base font-semibold tracking-tight text-foreground">Notes</h1>
             {notes.length > 0 ? (
               <span className="font-mono text-xs text-muted-foreground tabular-nums">
                 {notes.length}
@@ -327,36 +309,26 @@ export function NotesIndexView() {
       <div className="scroll-region flex-1">
         <div className="flex w-full flex-col gap-5 px-4 py-5">
           {isLoading ? (
-            <div className="py-12 text-center text-xs text-muted-foreground">
-              Loading notes…
-            </div>
+            <div className="py-12 text-center text-xs text-muted-foreground">Loading notes…</div>
           ) : notes.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
               <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
                 <NotebookPen className="size-4" aria-hidden="true" />
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-sm font-medium text-foreground">
-                  No notes yet
-                </p>
+                <p className="text-sm font-medium text-foreground">No notes yet</p>
                 <p className="text-xs text-muted-foreground">
                   Capture ideas, meeting minutes, or interactive checklists in Markdown.
                 </p>
               </div>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => void handleCreateNote()}
-              >
+              <Button type="button" size="sm" onClick={() => void handleCreateNote()}>
                 <Plus aria-hidden="true" />
                 <span>New note</span>
               </Button>
             </div>
           ) : filteredNotes.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-              <p className="text-sm font-medium text-foreground">
-                No matching notes
-              </p>
+              <p className="text-sm font-medium text-foreground">No matching notes</p>
               {hasActiveFilter ? (
                 <Button
                   type="button"

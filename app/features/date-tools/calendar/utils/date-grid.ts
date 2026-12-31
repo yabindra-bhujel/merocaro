@@ -1,14 +1,6 @@
 import type { CalendarDayCell, CalendarMonth, CalendarViewMode } from "../types";
 
-export const WEEKDAY_LABELS = [
-  "Sun",
-  "Mon",
-  "Tue",
-  "Wed",
-  "Thu",
-  "Fri",
-  "Sat",
-] as const;
+export const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 const MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -58,20 +50,12 @@ function toLocalDate(isoDate: string): Date {
   return new Date(year, month - 1, day);
 }
 
-export function getTodayIsoDate(): string {
-  const now = new Date();
-  return formatIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
-}
-
 export function getMonthFromDate(isoDate: string): CalendarMonth {
   const { year, month } = parseIsoDate(isoDate);
   return { year, month };
 }
 
-export function shiftMonth(
-  current: CalendarMonth,
-  delta: number,
-): CalendarMonth {
+export function shiftMonth(current: CalendarMonth, delta: number): CalendarMonth {
   const total = current.year * 12 + (current.month - 1) + delta;
   const year = Math.floor(total / 12);
   const month = (((total % 12) + 12) % 12) + 1;
@@ -82,11 +66,7 @@ function getDaysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }
 
-export function shiftAnchorDate(
-  anchorDate: string,
-  view: CalendarViewMode,
-  delta: number,
-): string {
+export function shiftAnchorDate(anchorDate: string, view: CalendarViewMode, delta: number): string {
   const { year, month, day } = parseIsoDate(anchorDate);
 
   if (view === "month") {
@@ -100,10 +80,7 @@ export function shiftAnchorDate(
   return formatIsoDate(nextYear, month, Math.min(day, maxDay));
 }
 
-export function formatViewHeading(
-  anchorDate: string,
-  view: CalendarViewMode,
-): string {
+export function formatViewHeading(anchorDate: string, view: CalendarViewMode): string {
   if (view === "month") {
     return formatMonthLabel(getMonthFromDate(anchorDate));
   }
@@ -137,12 +114,8 @@ const MS_PER_DAY = 86_400_000;
 export function getDayOffset(targetIso: string, baseIso: string): number {
   const target = parseIsoDate(targetIso);
   const base = parseIsoDate(baseIso);
-  const targetUtc = Math.floor(
-    Date.UTC(target.year, target.month - 1, target.day) / MS_PER_DAY,
-  );
-  const baseUtc = Math.floor(
-    Date.UTC(base.year, base.month - 1, base.day) / MS_PER_DAY,
-  );
+  const targetUtc = Math.floor(Date.UTC(target.year, target.month - 1, target.day) / MS_PER_DAY);
+  const baseUtc = Math.floor(Date.UTC(base.year, base.month - 1, base.day) / MS_PER_DAY);
   return targetUtc - baseUtc;
 }
 

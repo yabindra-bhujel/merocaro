@@ -2,15 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { parseBsDateToAdIso } from "~/lib/nepali-date";
 
-import {
-  getNepalHolidayByBsDate,
-  SUPPORTED_HOLIDAY_YEARS,
-} from "./nepal-holidays";
+import { getNepalHolidayByBsDate, SUPPORTED_HOLIDAY_YEARS } from "./nepal-holidays";
 
-const HOLIDAY_FILES = import.meta.glob<Record<string, string>>(
-  "./holidays/*.json",
-  { eager: true, import: "default" },
-);
+const HOLIDAY_FILES = import.meta.glob<Record<string, string>>("./holidays/*.json", {
+  eager: true,
+  import: "default",
+});
 
 describe("nepal-holidays", () => {
   it("resolves fixed annual BS public holidays across years", () => {
@@ -37,10 +34,7 @@ describe("nepal-holidays", () => {
 
         if (isFixed) {
           expect(key, `${path} fixed key format`).toMatch(/^\d{2}-\d{2}$/);
-          expect(
-            parseBsDateToAdIso(`2083-${key}`),
-            `${path} -> ${key}`,
-          ).not.toBeNull();
+          expect(parseBsDateToAdIso(`2083-${key}`), `${path} -> ${key}`).not.toBeNull();
         } else {
           expect(yearMatch, `${path} filename`).not.toBeNull();
           expect(key, `${path} year key prefix`).toMatch(
@@ -53,15 +47,9 @@ describe("nepal-holidays", () => {
   });
 
   it("resolves BS 2083 and 2084 festival holidays accurately", () => {
-    expect(getNepalHolidayByBsDate(2083, 5, 13)).toBe(
-      "Gai Jatra (Kathmandu Valley)",
-    );
-    expect(getNepalHolidayByBsDate(2083, 5, 29)).toBe(
-      "Haritalika Teej (Women)",
-    );
-    expect(getNepalHolidayByBsDate(2083, 6, 9)).toBe(
-      "Indra Jatra (Kathmandu Valley)",
-    );
+    expect(getNepalHolidayByBsDate(2083, 5, 13)).toBe("Gai Jatra (Kathmandu Valley)");
+    expect(getNepalHolidayByBsDate(2083, 5, 29)).toBe("Haritalika Teej (Women)");
+    expect(getNepalHolidayByBsDate(2083, 6, 9)).toBe("Indra Jatra (Kathmandu Valley)");
     expect(getNepalHolidayByBsDate(2083, 6, 18)).toBe("Jitiya Parva (Women)");
     expect(getNepalHolidayByBsDate(2083, 7, 3)).toBe("Vijaya Dashami");
     expect(getNepalHolidayByBsDate(2083, 7, 25)).toBe("Bhai Tika");
@@ -69,13 +57,9 @@ describe("nepal-holidays", () => {
     expect(getNepalHolidayByBsDate(2083, 11, 22)).toBe("Maha Shivaratri");
     expect(getNepalHolidayByBsDate(2083, 12, 7)).toBe("Fagu Purnima (Hilly)");
     expect(getNepalHolidayByBsDate(2083, 12, 8)).toBe("Fagu Purnima (Terai)");
-    expect(getNepalHolidayByBsDate(2083, 12, 23)).toBe(
-      "Ghode Jatra (Kathmandu Valley)",
-    );
+    expect(getNepalHolidayByBsDate(2083, 12, 23)).toBe("Ghode Jatra (Kathmandu Valley)");
 
-    expect(getNepalHolidayByBsDate(2084, 2, 6)).toBe(
-      "Buddha Jayanti / Ubhauli",
-    );
+    expect(getNepalHolidayByBsDate(2084, 2, 6)).toBe("Buddha Jayanti / Ubhauli");
     expect(getNepalHolidayByBsDate(2084, 6, 23)).toBe("Vijaya Dashami");
     expect(getNepalHolidayByBsDate(2084, 7, 14)).toBe("Bhai Tika");
     expect(getNepalHolidayByBsDate(2084, 9, 15)).toBe("Tamu Lhosar");

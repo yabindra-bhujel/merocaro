@@ -42,9 +42,7 @@ const AMOUNT_FIELD_KEYS = new Set<keyof SalaryTaxFormState>([
   "medicalExpensesRaw",
 ]);
 
-function createDefaultForm(
-  numberFormat: CurrencyNumberFormat,
-): SalaryTaxFormState {
+function createDefaultForm(numberFormat: CurrencyNumberFormat): SalaryTaxFormState {
   return {
     frequency: "monthly",
     salaryRaw: formatAmount(DEFAULT_MONTHLY_SALARY, numberFormat),
@@ -80,15 +78,9 @@ export function useSalaryTax() {
     (key) => form[key] !== defaultForm[key],
   );
 
-  function updateField<K extends keyof SalaryTaxFormState>(
-    key: K,
-    value: SalaryTaxFormState[K],
-  ) {
+  function updateField<K extends keyof SalaryTaxFormState>(key: K, value: SalaryTaxFormState[K]) {
     const nextValue = AMOUNT_FIELD_KEYS.has(key)
-      ? (formatAmountInput(
-          value as string,
-          numberFormat,
-        ) as SalaryTaxFormState[K])
+      ? (formatAmountInput(value as string, numberFormat) as SalaryTaxFormState[K])
       : value;
     setForm((prev) => ({ ...prev, [key]: nextValue }));
   }
@@ -102,9 +94,7 @@ export function useSalaryTax() {
       const nextSalaryRaw =
         parsed !== null && parsed > 0
           ? formatAmount(
-              next === "annual"
-                ? roundRupees(parsed * 12)
-                : roundRupees(parsed / 12),
+              next === "annual" ? roundRupees(parsed * 12) : roundRupees(parsed / 12),
               numberFormat,
             )
           : prev.salaryRaw;

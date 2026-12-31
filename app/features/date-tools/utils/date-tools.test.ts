@@ -52,17 +52,12 @@ describe("date-tools utilities", () => {
     expect(parseAdDateInput("2083-09-16")).toBeNull();
     expect(parseAdDateInput("1900-01-01")).toBeNull();
     expect(convertDate("2083-09-16", "ad-to-bs", todayIso)).toEqual({
-      error:
-        "Date must be a valid AD date supported by BS 2000–2090 (approx. 1943–2034).",
+      error: "Date must be a valid AD date supported by BS 2000–2090 (approx. 1943–2034).",
     });
   });
 
   it("converts batches and flags invalid lines without aborting", () => {
-    const rows = convertDateBatch(
-      "2083-09-15\n\n2083-13-01\n2083-01-01",
-      "bs-to-ad",
-      todayIso,
-    );
+    const rows = convertDateBatch("2083-09-15\n\n2083-13-01\n2083-01-01", "bs-to-ad", todayIso);
     expect(rows).toHaveLength(3);
     expect(rows[0]).toMatchObject({
       lineNumber: 1,
@@ -117,49 +112,28 @@ describe("date-tools utilities", () => {
   });
 
   it("adds and subtracts days, weeks, and BS/AD months", () => {
-    const plusDays = calculateDateOffset(
-      "2026-12-30",
-      10,
-      "days",
-      "add",
-      "ad",
-      todayIso,
-    );
+    const plusDays = calculateDateOffset("2026-12-30", 10, "days", "add", "ad", todayIso);
     expect("error" in plusDays).toBe(false);
     if (!("error" in plusDays)) {
       expect(plusDays.adIso).toBe("2027-01-09");
       expect(plusDays.offsetFromToday).toBe(10);
     }
 
-    const minusWeeks = calculateDateOffset(
-      "2026-12-30",
-      2,
-      "weeks",
-      "subtract",
-      "ad",
-      todayIso,
-    );
+    const minusWeeks = calculateDateOffset("2026-12-30", 2, "weeks", "subtract", "ad", todayIso);
     expect("error" in minusWeeks).toBe(false);
     if (!("error" in minusWeeks)) {
       expect(minusWeeks.adIso).toBe("2026-12-16");
       expect(minusWeeks.offsetFromToday).toBe(-14);
     }
 
-    const plusBsMonths = calculateDateOffset(
-      "2026-04-14",
-      3,
-      "months",
-      "add",
-      "bs",
-      todayIso,
-    );
+    const plusBsMonths = calculateDateOffset("2026-04-14", 3, "months", "add", "bs", todayIso);
     expect("error" in plusBsMonths).toBe(false);
     if (!("error" in plusBsMonths)) {
       expect(plusBsMonths.bsIso).toBe("2083-04-01");
     }
 
-    expect(
-      calculateDateOffset("2026-12-30", -5, "days", "add", "ad", todayIso),
-    ).toEqual({ error: "Enter a whole number (0 or greater)." });
+    expect(calculateDateOffset("2026-12-30", -5, "days", "add", "ad", todayIso)).toEqual({
+      error: "Enter a whole number (0 or greater).",
+    });
   });
 });

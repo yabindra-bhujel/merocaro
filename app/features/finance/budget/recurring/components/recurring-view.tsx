@@ -75,9 +75,7 @@ export function RecurringView() {
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/15 px-4 py-3">
         <div className="flex items-center gap-6 tabular-nums">
           <div>
-            <div className="text-[11px] font-medium text-muted-foreground">
-              Monthly Fixed Total
-            </div>
+            <div className="text-[11px] font-medium text-muted-foreground">Monthly Fixed Total</div>
             <div className="text-base font-semibold text-foreground">
               {formatCurrency(activeMonthlyTotal, numberFormat)}
             </div>
@@ -87,9 +85,7 @@ export function RecurringView() {
               {currentPeriodLabel}
             </div>
             <div className="text-sm font-medium text-muted-foreground">
-              {pendingCount === 0
-                ? "All active items added"
-                : `${pendingCount} pending`}
+              {pendingCount === 0 ? "All active items added" : `${pendingCount} pending`}
             </div>
           </div>
         </div>
@@ -106,11 +102,7 @@ export function RecurringView() {
       </div>
 
       <BudgetAddBar onSubmit={(event) => void handleAdd(event)}>
-        <BudgetAddField
-          label="Item"
-          htmlFor="recurring-title"
-          className="min-w-44 flex-1"
-        >
+        <BudgetAddField label="Item" htmlFor="recurring-title" className="min-w-44 flex-1">
           <Input
             id="recurring-title"
             value={titleInput}
@@ -120,17 +112,9 @@ export function RecurringView() {
           />
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Category"
-          htmlFor="recurring-category"
-          className="w-36"
-        >
+        <BudgetAddField label="Category" htmlFor="recurring-category" className="w-36">
           <Select value={categoryInput} onValueChange={setCategoryInput}>
-            <SelectTrigger
-              id="recurring-category"
-              size="sm"
-              className="h-8 w-full text-xs"
-            >
+            <SelectTrigger id="recurring-category" size="sm" className="h-8 w-full text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper" align="start">
@@ -143,30 +127,20 @@ export function RecurringView() {
           </Select>
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Amount (NPR)"
-          htmlFor="recurring-amount"
-          className="w-32"
-        >
+        <BudgetAddField label="Amount (NPR)" htmlFor="recurring-amount" className="w-32">
           <Input
             id="recurring-amount"
             inputMode="decimal"
             value={amountInput}
             onChange={(event) =>
-              setAmountInput(
-                formatAmountInput(event.target.value, numberFormat),
-              )
+              setAmountInput(formatAmountInput(event.target.value, numberFormat))
             }
             placeholder="15000"
             className="h-8 font-mono text-xs tabular-nums"
           />
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Note"
-          htmlFor="recurring-note"
-          className="min-w-36 flex-1"
-        >
+        <BudgetAddField label="Note" htmlFor="recurring-note" className="min-w-36 flex-1">
           <Input
             id="recurring-note"
             value={noteInput}
@@ -183,9 +157,7 @@ export function RecurringView() {
             <th className={cn(BUDGET_TH_CLASS, "px-4")}>Item</th>
             <th className={cn(BUDGET_TH_CLASS, "w-36")}>Category</th>
             <th className={cn(BUDGET_TH_CLASS, "w-40 text-right")}>Amount</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-44")}>
-              {currentPeriodLabel}
-            </th>
+            <th className={cn(BUDGET_TH_CLASS, "w-44")}>{currentPeriodLabel}</th>
             <th className={cn(BUDGET_TH_CLASS, "w-24 text-right")}>Action</th>
           </tr>
         </BudgetTableHead>
@@ -208,21 +180,12 @@ export function RecurringView() {
                   )}
                 >
                   <td className={cn(BUDGET_TD_CLASS, "px-4")}>
-                    <div className="font-semibold text-foreground">
-                      {item.title}
-                    </div>
+                    <div className="font-semibold text-foreground">{item.title}</div>
                     {item.note ? (
-                      <div className="text-xs text-muted-foreground">
-                        {item.note}
-                      </div>
+                      <div className="text-xs text-muted-foreground">{item.note}</div>
                     ) : null}
                   </td>
-                  <td
-                    className={cn(
-                      BUDGET_TD_CLASS,
-                      "font-medium text-muted-foreground",
-                    )}
-                  >
+                  <td className={cn(BUDGET_TD_CLASS, "font-medium text-muted-foreground")}>
                     {item.category}
                   </td>
                   <td
@@ -261,11 +224,7 @@ export function RecurringView() {
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={
-                          item.active
-                            ? `Pause ${item.title}`
-                            : `Resume ${item.title}`
-                        }
+                        aria-label={item.active ? `Pause ${item.title}` : `Resume ${item.title}`}
                         title={item.active ? "Pause" : "Resume"}
                         onClick={() => void toggleActive(item)}
                       >

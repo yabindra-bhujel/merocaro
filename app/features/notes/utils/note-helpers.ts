@@ -69,10 +69,7 @@ export function getChecklistLineToIndexMap(content: string): Map<number, number>
   return map;
 }
 
-export function toggleChecklistItem(
-  content: string,
-  targetIndex: number,
-): string {
+export function toggleChecklistItem(content: string, targetIndex: number): string {
   const usesCrlf = content.includes("\r\n");
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   let inCodeBlock = false;
@@ -185,14 +182,9 @@ export function getNoteWordCount(content: string): number {
   return trimmed.split(/\s+/).length;
 }
 
-export function formatNoteDate(
-  isoTimestamp: string,
-  system: CalendarSystemPreference,
-): string {
+export function formatNoteDate(isoTimestamp: string, system: CalendarSystemPreference): string {
   const date = new Date(isoTimestamp);
-  const adIso = Number.isNaN(date.getTime())
-    ? isoTimestamp.slice(0, 10)
-    : getLocalTodayIso(date);
+  const adIso = Number.isNaN(date.getTime()) ? isoTimestamp.slice(0, 10) : getLocalTodayIso(date);
 
   if (system === "bs") {
     try {
@@ -237,9 +229,7 @@ export function isSafeLinkHref(rawUrl: string): boolean {
   try {
     const parsed = new URL(trimmed);
     return (
-      parsed.protocol === "http:" ||
-      parsed.protocol === "https:" ||
-      parsed.protocol === "mailto:"
+      parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "mailto:"
     );
   } catch {
     return false;

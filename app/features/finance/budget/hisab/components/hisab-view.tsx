@@ -46,9 +46,7 @@ export function HisabView() {
   const [personInput, setPersonInput] = useState("");
   const [direction, setDirection] = useState<HisabDirection>("lent");
   const [amountInput, setAmountInput] = useState("");
-  const [dateInput, setDateInput] = useState(() =>
-    formatShortEntryDate(todayIso, calendarSystem),
-  );
+  const [dateInput, setDateInput] = useState(() => formatShortEntryDate(todayIso, calendarSystem));
   const [noteInput, setNoteInput] = useState("");
 
   async function handleAdd(event: SubmitEvent<HTMLFormElement>) {
@@ -74,25 +72,19 @@ export function HisabView() {
       {/* Summary strip */}
       <div className="grid shrink-0 grid-cols-3 divide-x divide-border border-b border-border bg-muted/15">
         <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-muted-foreground">
-            To Receive
-          </div>
+          <div className="text-[11px] font-medium text-muted-foreground">To Receive</div>
           <div className="mt-0.5 text-base font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
             {formatCurrency(totals.toReceive, numberFormat)}
           </div>
         </div>
         <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-muted-foreground">
-            To Pay
-          </div>
+          <div className="text-[11px] font-medium text-muted-foreground">To Pay</div>
           <div className="mt-0.5 text-base font-semibold text-rose-600 tabular-nums dark:text-rose-400">
             {formatCurrency(totals.toPay, numberFormat)}
           </div>
         </div>
         <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-muted-foreground">
-            Net Balance
-          </div>
+          <div className="text-[11px] font-medium text-muted-foreground">Net Balance</div>
           <div className="mt-0.5 text-base font-semibold text-foreground tabular-nums">
             {formatCurrency(totals.net, numberFormat)}
           </div>
@@ -100,11 +92,7 @@ export function HisabView() {
       </div>
 
       <BudgetAddBar onSubmit={(event) => void handleAdd(event)}>
-        <BudgetAddField
-          label="Person"
-          htmlFor="hisab-person"
-          className="min-w-36 flex-1"
-        >
+        <BudgetAddField label="Person" htmlFor="hisab-person" className="min-w-36 flex-1">
           <Input
             id="hisab-person"
             value={personInput}
@@ -133,19 +121,13 @@ export function HisabView() {
           </Select>
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Amount (NPR)"
-          htmlFor="hisab-amount"
-          className="w-28"
-        >
+        <BudgetAddField label="Amount (NPR)" htmlFor="hisab-amount" className="w-28">
           <Input
             id="hisab-amount"
             inputMode="decimal"
             value={amountInput}
             onChange={(event) =>
-              setAmountInput(
-                formatAmountInput(event.target.value, numberFormat),
-              )
+              setAmountInput(formatAmountInput(event.target.value, numberFormat))
             }
             placeholder="500"
             className="h-8 font-mono text-xs tabular-nums"
@@ -165,11 +147,7 @@ export function HisabView() {
           />
         </BudgetAddField>
 
-        <BudgetAddField
-          label="Note"
-          htmlFor="hisab-note"
-          className="min-w-36 flex-1"
-        >
+        <BudgetAddField label="Note" htmlFor="hisab-note" className="min-w-36 flex-1">
           <Input
             id="hisab-note"
             value={noteInput}
@@ -183,8 +161,7 @@ export function HisabView() {
       {/* Filter strip */}
       <div className="flex shrink-0 items-center justify-between border-b border-border bg-muted/10 px-4 py-2 text-xs text-muted-foreground">
         <span className="tabular-nums">
-          {visibleEntries.length}{" "}
-          {visibleEntries.length === 1 ? "entry" : "entries"}
+          {visibleEntries.length} {visibleEntries.length === 1 ? "entry" : "entries"}
         </span>
         <label className="flex cursor-pointer items-center gap-1.5 text-xs">
           <input
@@ -229,12 +206,7 @@ export function HisabView() {
                 >
                   {formatShortEntryDate(entry.date, calendarSystem)}
                 </td>
-                <td
-                  className={cn(
-                    BUDGET_TD_CLASS,
-                    "font-semibold text-foreground",
-                  )}
-                >
+                <td className={cn(BUDGET_TD_CLASS, "font-semibold text-foreground")}>
                   {entry.person}
                 </td>
                 <td className={BUDGET_TD_CLASS}>
@@ -249,12 +221,7 @@ export function HisabView() {
                     {entry.direction === "lent" ? "Lent" : "Borrowed"}
                   </span>
                 </td>
-                <td
-                  className={cn(
-                    BUDGET_TD_CLASS,
-                    "font-medium text-muted-foreground",
-                  )}
-                >
+                <td className={cn(BUDGET_TD_CLASS, "font-medium text-muted-foreground")}>
                   {entry.note || "—"}
                 </td>
                 <td
@@ -276,9 +243,7 @@ export function HisabView() {
                       variant="ghost"
                       size="icon-sm"
                       aria-label={
-                        entry.settled
-                          ? `Reopen ${entry.person}`
-                          : `Settle ${entry.person}`
+                        entry.settled ? `Reopen ${entry.person}` : `Settle ${entry.person}`
                       }
                       title={entry.settled ? "Reopen" : "Mark settled"}
                       onClick={() => void toggleSettled(entry)}

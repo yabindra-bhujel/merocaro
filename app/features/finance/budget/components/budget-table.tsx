@@ -2,11 +2,9 @@ import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 
-export const BUDGET_TH_CLASS =
-  "border-r border-border/80 px-3 py-2.5 font-bold last:border-r-0";
+export const BUDGET_TH_CLASS = "border-r border-border/80 px-3 py-2.5 font-bold last:border-r-0";
 
-export const BUDGET_TD_CLASS =
-  "border-r border-border px-3 py-2.5 last:border-r-0";
+export const BUDGET_TD_CLASS = "border-r border-border px-3 py-2.5 last:border-r-0";
 
 interface BudgetTableProps {
   children: ReactNode;
@@ -47,10 +45,7 @@ interface BudgetTableEmptyProps {
 export function BudgetTableEmpty({ colSpan, message }: BudgetTableEmptyProps) {
   return (
     <tr className="border-b border-border/70">
-      <td
-        colSpan={colSpan}
-        className="px-4 py-8 text-center text-sm text-muted-foreground"
-      >
+      <td colSpan={colSpan} className="px-4 py-8 text-center text-sm text-muted-foreground">
         {message}
       </td>
     </tr>
@@ -65,22 +60,13 @@ interface BudgetTableFooterProps {
 }
 
 /** Fixed summary footer rendered outside `BudgetTable` so totals stay visible while scrolling. */
-export function BudgetTableFooter({
-  left,
-  label,
-  value,
-  valueClassName,
-}: BudgetTableFooterProps) {
+export function BudgetTableFooter({ left, label, value, valueClassName }: BudgetTableFooterProps) {
   return (
     <div className="flex h-10 shrink-0 items-center justify-between gap-4 border-t border-border bg-muted px-4 text-xs tabular-nums">
       <span className="font-medium text-muted-foreground">{left}</span>
       <div className="flex items-center gap-2">
-        <span className="font-medium tracking-wide text-muted-foreground uppercase">
-          {label}
-        </span>
-        <span
-          className={cn("font-mono text-sm font-bold text-foreground", valueClassName)}
-        >
+        <span className="font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
+        <span className={cn("font-mono text-sm font-bold text-foreground", valueClassName)}>
           {value}
         </span>
       </div>

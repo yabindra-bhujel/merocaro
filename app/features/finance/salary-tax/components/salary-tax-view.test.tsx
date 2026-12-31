@@ -9,25 +9,17 @@ describe("SalaryTaxView", () => {
     const user = userEvent.setup();
     render(<SalaryTaxView />);
 
-    expect(
-      screen.getByRole("heading", { name: "Salary & Tax" }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole("combobox", { name: "Fiscal year" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Salary & Tax" })).toBeVisible();
+    expect(screen.queryByRole("combobox", { name: "Fiscal year" })).not.toBeInTheDocument();
 
     // Default: 1,00,000/month = 12,00,000/yr => 10,000 + 20,000 = 30,000 tax
     expect(screen.getAllByText("Rs. 30,000").length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText("−Rs. 0")).not.toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole("checkbox", { name: /SSF contributor/i }),
-    );
+    await user.click(screen.getByRole("checkbox", { name: /SSF contributor/i }));
     expect(screen.getAllByText("Rs. 20,000").length).toBeGreaterThanOrEqual(1);
 
-    await user.click(
-      screen.getByRole("checkbox", { name: /Female rebate/i }),
-    );
+    await user.click(screen.getByRole("checkbox", { name: /Female rebate/i }));
     expect(screen.getAllByText("Rs. 18,000").length).toBeGreaterThanOrEqual(1);
   });
 
@@ -51,9 +43,7 @@ describe("SalaryTaxView", () => {
     expect(screen.getAllByText("Rs. 27,500").length).toBeGreaterThanOrEqual(1);
 
     // Disability expands first slab to 15,00,000 => 11,90,000 * 1% = 11,900 - 1,500 = 10,400
-    await user.click(
-      screen.getByRole("checkbox", { name: /Disability/i }),
-    );
+    await user.click(screen.getByRole("checkbox", { name: /Disability/i }));
     expect(screen.getAllByText("Rs. 10,400").length).toBeGreaterThanOrEqual(1);
   });
 
@@ -69,9 +59,7 @@ describe("SalaryTaxView", () => {
     ).not.toBeInTheDocument();
 
     await user.click(hintButton);
-    expect(
-      screen.getByText(/Combined cap: lowest of actual contribution/i),
-    ).toBeVisible();
+    expect(screen.getByText(/Combined cap: lowest of actual contribution/i)).toBeVisible();
 
     await user.keyboard("{Escape}");
     expect(
@@ -79,21 +67,15 @@ describe("SalaryTaxView", () => {
     ).not.toBeInTheDocument();
 
     // Effective Rate also exposes a circular ? hint
-    await user.click(
-      screen.getByRole("button", { name: "About Effective Rate" }),
-    );
-    expect(
-      screen.getByText(/Annual Tax ÷ Gross Income × 100/i),
-    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "About Effective Rate" }));
+    expect(screen.getByText(/Annual Tax ÷ Gross Income × 100/i)).toBeVisible();
   });
 
   it("converts salary on Monthly/Annual toggle, flags invalid input, and resets state", async () => {
     const user = userEvent.setup();
     render(<SalaryTaxView />);
 
-    expect(
-      screen.queryByRole("button", { name: "Reset" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
 
     const salaryInput = screen.getByLabelText("Salary (NPR)");
     await user.click(screen.getByRole("button", { name: "Annual" }));
@@ -114,8 +96,6 @@ describe("SalaryTaxView", () => {
     await user.click(resetButton);
     expect(salaryInput).toHaveValue("1,00,000");
     expect(salaryInput).toHaveAttribute("aria-invalid", "false");
-    expect(
-      screen.queryByRole("button", { name: "Reset" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
   });
 });

@@ -4,10 +4,7 @@ import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
 import type { CalendarSystem, CalendarViewMode } from "../types";
-import {
-  formatCounterpartRangeLabel,
-  formatHeadingForSystem,
-} from "../utils/nepali-calendar";
+import { formatCounterpartRangeLabel, formatHeadingForSystem } from "../utils/nepali-calendar";
 
 const VIEW_OPTIONS: readonly {
   value: CalendarViewMode;
@@ -44,11 +41,7 @@ export function CalendarToolbar({
   onNext,
   onToday,
 }: CalendarToolbarProps) {
-  const counterpartRange = formatCounterpartRangeLabel(
-    anchorDate,
-    view,
-    calendarSystem,
-  );
+  const counterpartRange = formatCounterpartRangeLabel(anchorDate, view, calendarSystem);
 
   return (
     <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
@@ -65,13 +58,7 @@ export function CalendarToolbar({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            title="Today (T)"
-            onClick={onToday}
-          >
+          <Button type="button" variant="outline" size="sm" title="Today (T)" onClick={onToday}>
             Today
           </Button>
           <Button
@@ -112,9 +99,7 @@ export function CalendarToolbar({
                 type="button"
                 aria-pressed={isActive}
                 title={
-                  option.value === "bs"
-                    ? "Nepali calendar (BS / NPT)"
-                    : "Gregorian calendar (AD)"
+                  option.value === "bs" ? "Nepali calendar (BS / NPT)" : "Gregorian calendar (AD)"
                 }
                 onClick={() => onCalendarSystemChange(option.value)}
                 className={cn(

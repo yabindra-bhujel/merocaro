@@ -13,11 +13,7 @@ interface BudgetAddBarProps {
 /**
  * Shared horizontal quick-add form bar used across Expenses, Recurring, and Hisab.
  */
-export function BudgetAddBar({
-  onSubmit,
-  submitLabel = "Add",
-  children,
-}: BudgetAddBarProps) {
+export function BudgetAddBar({ onSubmit, submitLabel = "Add", children }: BudgetAddBarProps) {
   return (
     <form
       onSubmit={onSubmit}
@@ -41,12 +37,7 @@ interface BudgetAddFieldProps {
 /**
  * Standard labeled field wrapper inside `BudgetAddBar`.
  */
-export function BudgetAddField({
-  label,
-  htmlFor,
-  className,
-  children,
-}: BudgetAddFieldProps) {
+export function BudgetAddField({ label, htmlFor, className, children }: BudgetAddFieldProps) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
       {htmlFor ? (

@@ -108,9 +108,7 @@ describe("createSqliteHisabRepository", () => {
     expect(listed).toHaveLength(1);
     expect(listed[0].id).toBe(created.id);
     // Schema creation must only run once across subsequent repository calls.
-    expect(
-      fake.execCalls.filter((call) => call.sql.includes("CREATE TABLE")),
-    ).toHaveLength(1);
+    expect(fake.execCalls.filter((call) => call.sql.includes("CREATE TABLE"))).toHaveLength(1);
 
     fake.setQueryHandler(async () => [
       {
@@ -161,8 +159,6 @@ describe("createSqliteHisabRepository", () => {
     const fake = createFakeDb();
     const repo = createSqliteHisabRepository(fake.db);
 
-    await expect(repo.setSettled("missing-id", true)).rejects.toThrow(
-      "Hisab entry not found",
-    );
+    await expect(repo.setSettled("missing-id", true)).rejects.toThrow("Hisab entry not found");
   });
 });

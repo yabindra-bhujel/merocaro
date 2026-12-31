@@ -23,11 +23,7 @@ import {
   parseAmountInput,
   type CurrencyNumberFormat,
 } from "../../utils/currency";
-import {
-  CUSTOM_TDS_CATEGORY_ID,
-  getTdsCategory,
-  VAT_TDS_RULES,
-} from "../data/tds-rates";
+import { CUSTOM_TDS_CATEGORY_ID, getTdsCategory, VAT_TDS_RULES } from "../data/tds-rates";
 import { useVatTds } from "../hooks/use-vat-tds";
 import type { VatMode, VatTdsResult } from "../types";
 
@@ -48,9 +44,7 @@ function buildVoucherSummary(
     lines.push(
       `VAT (${formatPercent(result.vatRate)}): ${formatCurrency(result.vatAmount, numberFormat)}`,
     );
-    lines.push(
-      `Invoice Total: ${formatCurrency(result.invoiceTotal, numberFormat)}`,
-    );
+    lines.push(`Invoice Total: ${formatCurrency(result.invoiceTotal, numberFormat)}`);
   }
   lines.push(
     `TDS (${categoryLabel}, ${formatPercent(result.tdsRate)}): ${formatCurrency(result.tdsAmount, numberFormat)}`,
@@ -104,10 +98,7 @@ function CopyButton({ label, text, textLabel, className }: CopyButtonProps) {
       )}
     >
       {copied ? (
-        <Check
-          className="size-3.5 text-emerald-600 dark:text-emerald-400"
-          aria-hidden="true"
-        />
+        <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
       ) : (
         <Copy className="size-3.5" aria-hidden="true" />
       )}
@@ -117,22 +108,13 @@ function CopyButton({ label, text, textLabel, className }: CopyButtonProps) {
 }
 
 export function VatTdsView() {
-  const {
-    numberFormat,
-    form,
-    isDirty,
-    result,
-    updateField,
-    selectTdsCategory,
-    reset,
-  } = useVatTds();
+  const { numberFormat, form, isDirty, result, updateField, selectTdsCategory, reset } =
+    useVatTds();
 
   const vatRatePct = formatPercent(VAT_TDS_RULES.vatRate);
   const tdsRatePct = formatPercent(result.tdsRate);
   const isCustomTds = form.tdsCategoryId === CUSTOM_TDS_CATEGORY_ID;
-  const selectedCategory = isCustomTds
-    ? undefined
-    : getTdsCategory(form.tdsCategoryId);
+  const selectedCategory = isCustomTds ? undefined : getTdsCategory(form.tdsCategoryId);
   const activeCategoryLabel = selectedCategory?.label ?? "Custom";
 
   const parsedCustomRate = parseAmountInput(form.customTdsRateRaw);
@@ -180,9 +162,7 @@ export function VatTdsView() {
       {/* Top inline calculator bar */}
       <div className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border bg-muted/15 px-4 py-3">
         <div className="space-y-1">
-          <span className="block text-[11px] font-medium text-muted-foreground">
-            VAT Mode
-          </span>
+          <span className="block text-[11px] font-medium text-muted-foreground">VAT Mode</span>
           <SegmentedControl
             label="VAT mode"
             options={VAT_MODES}
@@ -218,24 +198,16 @@ export function VatTdsView() {
               TDS Category
             </Label>
             <InfoHint label="TDS Withholding Base">
-              TDS applies to the pre-VAT base amount even when a {vatRatePct}{" "}
-              VAT invoice is issued.
+              TDS applies to the pre-VAT base amount even when a {vatRatePct} VAT invoice is issued.
             </InfoHint>
           </div>
           <Select value={form.tdsCategoryId} onValueChange={selectTdsCategory}>
-            <SelectTrigger
-              id="tds-category"
-              className="h-8 w-full bg-background text-xs"
-            >
+            <SelectTrigger id="tds-category" className="h-8 w-full bg-background text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper" align="start">
               {VAT_TDS_RULES.categories.map((category) => (
-                <SelectItem
-                  key={category.id}
-                  value={category.id}
-                  className="text-xs"
-                >
+                <SelectItem key={category.id} value={category.id} className="text-xs">
                   {category.label} ({formatPercent(category.rate)})
                 </SelectItem>
               ))}
@@ -277,19 +249,14 @@ export function VatTdsView() {
                 <dt className="text-muted-foreground">Base Amount</dt>
                 <dd className="flex items-center gap-2 font-mono font-medium tabular-nums">
                   <span>{formatCurrency(result.baseAmount, numberFormat)}</span>
-                  <CopyButton
-                    label="Base Amount"
-                    text={String(result.baseAmount)}
-                  />
+                  <CopyButton label="Base Amount" text={String(result.baseAmount)} />
                 </dd>
               </div>
               {form.vatMode !== "none" ? (
                 <div className="flex items-center justify-between px-4 py-2.5">
                   <dt className="text-muted-foreground">VAT ({vatRatePct})</dt>
                   <dd className="flex items-center gap-2 font-mono tabular-nums">
-                    <span>
-                      {formatCurrency(result.vatAmount, numberFormat)}
-                    </span>
+                    <span>{formatCurrency(result.vatAmount, numberFormat)}</span>
                     <CopyButton label="VAT" text={String(result.vatAmount)} />
                   </dd>
                 </div>
@@ -297,13 +264,8 @@ export function VatTdsView() {
               <div className="flex items-center justify-between bg-muted/20 px-4 py-2.5 font-medium">
                 <dt className="text-foreground">Invoice Total</dt>
                 <dd className="flex items-center gap-2 font-mono font-semibold tabular-nums">
-                  <span>
-                    {formatCurrency(result.invoiceTotal, numberFormat)}
-                  </span>
-                  <CopyButton
-                    label="Invoice Total"
-                    text={String(result.invoiceTotal)}
-                  />
+                  <span>{formatCurrency(result.invoiceTotal, numberFormat)}</span>
+                  <CopyButton label="Invoice Total" text={String(result.invoiceTotal)} />
                 </dd>
               </div>
               <div className="flex items-center justify-between px-4 py-2.5">
@@ -313,18 +275,14 @@ export function VatTdsView() {
                     <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-foreground">
                       Final
                       <InfoHint label="Final Withholding Tax">
-                        Tax is settled upon withholding — the recipient does not
-                        need to re-include this income in annual tax returns.
+                        Tax is settled upon withholding — the recipient does not need to re-include
+                        this income in annual tax returns.
                       </InfoHint>
                     </span>
                   ) : null}
                   {isBelowThreshold && selectedCategory?.minThreshold ? (
                     <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-800 dark:text-amber-300">
-                      Below{" "}
-                      {formatCurrency(
-                        selectedCategory.minThreshold,
-                        numberFormat,
-                      )}
+                      Below {formatCurrency(selectedCategory.minThreshold, numberFormat)}
                     </span>
                   ) : null}
                 </dt>
@@ -340,10 +298,7 @@ export function VatTdsView() {
                 <dt className="text-foreground">Net Payable</dt>
                 <dd className="flex items-center gap-2 font-mono font-bold text-foreground tabular-nums">
                   <span>{formatCurrency(result.netPayable, numberFormat)}</span>
-                  <CopyButton
-                    label="Net Payable"
-                    text={String(result.netPayable)}
-                  />
+                  <CopyButton label="Net Payable" text={String(result.netPayable)} />
                 </dd>
               </div>
             </dl>
@@ -355,13 +310,8 @@ export function VatTdsView() {
           >
             <div className="flex flex-1 flex-col justify-center px-4 py-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Pay Vendor
-                </span>
-                <CopyButton
-                  label="Pay Vendor"
-                  text={String(result.netPayable)}
-                />
+                <span className="text-[11px] font-medium text-muted-foreground">Pay Vendor</span>
+                <CopyButton label="Pay Vendor" text={String(result.netPayable)} />
               </div>
               <div className="mt-0.5 font-mono text-xl font-bold text-foreground tabular-nums">
                 {formatCurrency(result.netPayable, numberFormat)}
@@ -373,10 +323,7 @@ export function VatTdsView() {
                 <span className="text-[11px] font-medium text-muted-foreground">
                   Deposit to IRD
                 </span>
-                <CopyButton
-                  label="Deposit to IRD"
-                  text={String(result.tdsAmount)}
-                />
+                <CopyButton label="Deposit to IRD" text={String(result.tdsAmount)} />
               </div>
               <div className="mt-0.5 font-mono text-xl font-bold text-rose-600 tabular-nums dark:text-rose-400">
                 {formatCurrency(result.tdsAmount, numberFormat)}
@@ -404,14 +351,12 @@ export function VatTdsView() {
                     <span className="inline-flex items-center gap-1.5">
                       TDS Category
                       <InfoHint label="Final Withholding Tax">
-                        Categories marked Final settle income tax at source and
-                        do not need to be re-included in annual returns.
+                        Categories marked Final settle income tax at source and do not need to be
+                        re-included in annual returns.
                       </InfoHint>
                     </span>
                   </th>
-                  <th className="w-24 border-r border-border px-4 py-2.5 text-right">
-                    Rate
-                  </th>
+                  <th className="w-24 border-r border-border px-4 py-2.5 text-right">Rate</th>
                   <th className="px-4 py-2.5 text-left">Note</th>
                 </tr>
               </thead>
@@ -439,10 +384,7 @@ export function VatTdsView() {
                         >
                           <span className="inline-flex size-3.5 shrink-0 items-center justify-center">
                             {isSelected ? (
-                              <Check
-                                className="size-3.5 text-foreground"
-                                aria-hidden="true"
-                              />
+                              <Check className="size-3.5 text-foreground" aria-hidden="true" />
                             ) : null}
                           </span>
                           <span>{category.label}</span>

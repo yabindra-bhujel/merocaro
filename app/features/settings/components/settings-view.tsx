@@ -22,10 +22,7 @@ import {
   type ThemePreference,
 } from "~/lib/preferences";
 import { cn } from "~/lib/utils";
-import {
-  SegmentedControl,
-  type SegmentedOption,
-} from "~/shared/components/segmented-control";
+import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 const CALENDAR_OPTIONS: readonly SegmentedOption<CalendarSystemPreference>[] = [
@@ -45,15 +42,14 @@ const THEME_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
 ];
 
 export function SettingsView() {
-  const [calendarSystem, setCalendarSystem] =
-    useState<CalendarSystemPreference>(() => readSavedCalendarSystem());
+  const [calendarSystem, setCalendarSystem] = useState<CalendarSystemPreference>(() =>
+    readSavedCalendarSystem(),
+  );
   const [numberFormat, setNumberFormat] = useState<CurrencyNumberFormat>(() =>
     readSavedNumberFormat(),
   );
   const [theme, setTheme] = useState<ThemePreference>(() => readSavedTheme());
-  const [hiddenIds, setHiddenIds] = useState<string[]>(() =>
-    readHiddenNavIds(),
-  );
+  const [hiddenIds, setHiddenIds] = useState<string[]>(() => readHiddenNavIds());
 
   const hiddenSet = new Set(hiddenIds);
   const groupItems = WORKSPACE_NAV_ITEMS.filter(
@@ -81,9 +77,7 @@ export function SettingsView() {
   }
 
   function toggleNavItem(id: string) {
-    const next = hiddenSet.has(id)
-      ? hiddenIds.filter((item) => item !== id)
-      : [...hiddenIds, id];
+    const next = hiddenSet.has(id) ? hiddenIds.filter((item) => item !== id) : [...hiddenIds, id];
     setHiddenIds(next);
     saveHiddenNavIds(next);
   }
@@ -106,14 +100,9 @@ export function SettingsView() {
             <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
               <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
                 <div className="flex items-center gap-3">
-                  <Calendar
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <Calendar className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <div>
-                    <div className="text-sm font-medium text-foreground">
-                      Calendar System
-                    </div>
+                    <div className="text-sm font-medium text-foreground">Calendar System</div>
                     <div className="text-xs text-muted-foreground">
                       Calendar, Budget, Interest, and Notes
                     </div>
@@ -129,14 +118,9 @@ export function SettingsView() {
 
               <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
                 <div className="flex items-center gap-3">
-                  <Hash
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <Hash className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <div>
-                    <div className="text-sm font-medium text-foreground">
-                      Number Format
-                    </div>
+                    <div className="text-sm font-medium text-foreground">Number Format</div>
                     <div className="text-xs text-muted-foreground">
                       Lakh / crore or international grouping
                     </div>
@@ -152,14 +136,9 @@ export function SettingsView() {
 
               <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
                 <div className="flex items-center gap-3">
-                  <Sun
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <Sun className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <div>
-                    <div className="text-sm font-medium text-foreground">
-                      Appearance
-                    </div>
+                    <div className="text-sm font-medium text-foreground">Appearance</div>
                     <div className="text-xs text-muted-foreground">
                       Light, dark, or match system
                     </div>
@@ -213,10 +192,7 @@ export function SettingsView() {
                   >
                     <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/35 px-4 py-2.5">
                       <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <Icon
-                          className="size-4 text-muted-foreground"
-                          aria-hidden="true"
-                        />
+                        <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
                         {item.label}
                       </span>
                       <Switch
@@ -268,10 +244,7 @@ export function SettingsView() {
                     className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 sm:col-span-2"
                   >
                     <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                      <Icon
-                        className="size-4 text-muted-foreground"
-                        aria-hidden="true"
-                      />
+                      <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
                       {item.label}
                     </span>
                     <Switch

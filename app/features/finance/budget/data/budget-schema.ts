@@ -42,9 +42,7 @@ export const CREATE_BUDGET_TABLES_SQL = `
   );
 `;
 
-export function normalizeBudgetCategory(
-  raw: string | null | undefined,
-): string {
+export function normalizeBudgetCategory(raw: string | null | undefined): string {
   const trimmed = raw?.trim();
   return trimmed ? trimmed : DEFAULT_CATEGORY;
 }

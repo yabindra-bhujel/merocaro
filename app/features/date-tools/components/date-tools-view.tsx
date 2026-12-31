@@ -5,11 +5,7 @@ import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { DateCalculatorPanel } from "../calculator/date-calculator-panel";
 import { DateConverterPanel } from "../converter/date-converter-panel";
-import type {
-  CalculatorMode,
-  ConversionDirection,
-  DateToolsTab,
-} from "../utils/date-tools";
+import type { CalculatorMode, ConversionDirection, DateToolsTab } from "../utils/date-tools";
 import { SegmentedToggle } from "./segmented-toggle";
 
 interface DateToolsViewProps {

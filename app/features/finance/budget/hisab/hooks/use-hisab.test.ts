@@ -6,12 +6,8 @@ import type { HisabRepository } from "../data/hisab-repository";
 import type { HisabEntry, HisabEntryInput } from "../types";
 import { useHisab } from "./use-hisab";
 
-function createMemoryHisabRepository(
-  initialEntries: HisabEntry[] = [],
-): HisabRepository {
-  const store = new Map<string, HisabEntry>(
-    initialEntries.map((entry) => [entry.id, entry]),
-  );
+function createMemoryHisabRepository(initialEntries: HisabEntry[] = []): HisabRepository {
+  const store = new Map<string, HisabEntry>(initialEntries.map((entry) => [entry.id, entry]));
   let seq = initialEntries.length + 1;
 
   return {
@@ -173,9 +169,7 @@ describe("useHisab", () => {
       });
     });
     expect(ok).toBe(false);
-    expect(result.current.error).toBe(
-      "Enter a valid BS date (YYYY-MM-DD).",
-    );
+    expect(result.current.error).toBe("Enter a valid BS date (YYYY-MM-DD).");
     expect(createSpy).not.toHaveBeenCalled();
   });
 
@@ -198,9 +192,7 @@ describe("useHisab", () => {
     });
 
     expect(ok).toBe(false);
-    expect(result.current.error).toBe(
-      "Enter a valid AD date (YYYY-MM-DD).",
-    );
+    expect(result.current.error).toBe("Enter a valid AD date (YYYY-MM-DD).");
     expect(createSpy).not.toHaveBeenCalled();
   });
 
@@ -299,9 +291,7 @@ describe("useHisab", () => {
     };
 
     const { result: loadResult } = renderHook(() => useHisab(failingListRepo));
-    await waitFor(() =>
-      expect(loadResult.current.error).toBe("Could not load Hisab entries."),
-    );
+    await waitFor(() => expect(loadResult.current.error).toBe("Could not load Hisab entries."));
 
     const repo = createMemoryHisabRepository([makeEntry({ id: "h-1" })]);
     vi.spyOn(repo, "createEntry").mockRejectedValueOnce(new Error("boom"));

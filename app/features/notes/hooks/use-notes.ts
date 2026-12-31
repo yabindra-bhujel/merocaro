@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   CALENDAR_SYSTEM_STORAGE_KEY,
@@ -46,8 +39,9 @@ export function useNotes(repository?: NoteRepository) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<NoteFilter>("all");
   const deferredQuery = useDeferredValue(query);
-  const [calendarSystem, setCalendarSystem] =
-    useState<CalendarSystemPreference>(() => readSavedCalendarSystem());
+  const [calendarSystem, setCalendarSystem] = useState<CalendarSystemPreference>(() =>
+    readSavedCalendarSystem(),
+  );
   const [saveState, setSaveState] = useState<NoteSaveState>("idle");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -307,9 +301,7 @@ export function useNotes(repository?: NoteRepository) {
         const remaining = notesRef.current.filter((note) => note.id !== id);
         notesRef.current = remaining;
         setNotes(remaining);
-        setActiveNoteId((prev) =>
-          prev === id ? (remaining[0]?.id ?? null) : prev,
-        );
+        setActiveNoteId((prev) => (prev === id ? (remaining[0]?.id ?? null) : prev));
         setSaveState("idle");
         return true;
       } catch (err) {

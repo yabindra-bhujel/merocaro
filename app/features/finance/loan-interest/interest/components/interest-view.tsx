@@ -15,19 +15,10 @@ import { InfoHint } from "~/shared/components/info-hint";
 import { SegmentedControl } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
-import {
-  formatAmount,
-  formatCurrency,
-  isInvalidAmountInput,
-} from "../../../utils/currency";
+import { formatAmount, formatCurrency, isInvalidAmountInput } from "../../../utils/currency";
 import { LoanTabBar } from "../../components/loan-tab-bar";
 import { useInterest } from "../hooks/use-interest";
-import type {
-  CompoundFrequency,
-  InterestMethod,
-  PeriodMode,
-  RateUnit,
-} from "../types";
+import type { CompoundFrequency, InterestMethod, PeriodMode, RateUnit } from "../types";
 
 const RATE_UNITS: readonly { value: RateUnit; label: string }[] = [
   { value: "annual_percent", label: "% / yr" },
@@ -113,8 +104,8 @@ export function InterestView() {
               Rate
             </Label>
             <InfoHint label="Byaj Rate">
-              Switch to Rs./100/mo for local monthly rates (e.g. Rs. 2 = 2% per
-              month = 24% per year).
+              Switch to Rs./100/mo for local monthly rates (e.g. Rs. 2 = 2% per month = 24% per
+              year).
             </InfoHint>
           </div>
           <div className="flex items-center gap-2">
@@ -137,9 +128,7 @@ export function InterestView() {
         </div>
 
         <div className="space-y-1">
-          <span className="block text-[11px] font-medium text-muted-foreground">
-            Method
-          </span>
+          <span className="block text-[11px] font-medium text-muted-foreground">Method</span>
           <SegmentedControl
             label="Interest method"
             options={METHODS}
@@ -162,19 +151,12 @@ export function InterestView() {
                 updateField("compoundFrequency", value as CompoundFrequency)
               }
             >
-              <SelectTrigger
-                id="interest-compounding"
-                className="h-8 w-full bg-background text-xs"
-              >
+              <SelectTrigger id="interest-compounding" className="h-8 w-full bg-background text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper" align="start">
                 {COMPOUND_OPTIONS.map((option) => (
-                  <SelectItem
-                    key={option.value}
-                    value={option.value}
-                    className="text-xs"
-                  >
+                  <SelectItem key={option.value} value={option.value} className="text-xs">
                     {option.label}
                   </SelectItem>
                 ))}
@@ -187,9 +169,7 @@ export function InterestView() {
       {/* Period bar: Duration or BS/AD date range */}
       <div className="flex shrink-0 flex-wrap items-end gap-4 border-b border-border bg-background px-4 py-2.5">
         <div className="space-y-1">
-          <span className="block text-[11px] font-medium text-muted-foreground">
-            Period
-          </span>
+          <span className="block text-[11px] font-medium text-muted-foreground">Period</span>
           <SegmentedControl
             label="Period mode"
             options={PERIOD_MODES}
@@ -282,13 +262,10 @@ export function InterestView() {
               />
             </div>
             {dateError ? (
-              <span className="pb-1.5 text-xs text-destructive">
-                {dateError}
-              </span>
+              <span className="pb-1.5 text-xs text-destructive">{dateError}</span>
             ) : totalDays !== null ? (
               <span className="pb-1.5 font-mono text-xs text-muted-foreground tabular-nums">
-                {formatAmount(totalDays, numberFormat)}{" "}
-                {totalDays === 1 ? "day" : "days"}
+                {formatAmount(totalDays, numberFormat)} {totalDays === 1 ? "day" : "days"}
               </span>
             ) : null}
           </div>
@@ -303,8 +280,8 @@ export function InterestView() {
         >
           <div>
             <div className="text-[11px] font-medium text-muted-foreground">
-              Total Interest ({result.annualRatePercent}% / yr · Rs.{" "}
-              {result.monthlyRatePer100}/100/mo)
+              Total Interest ({result.annualRatePercent}% / yr · Rs. {result.monthlyRatePer100}
+              /100/mo)
             </div>
             <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-foreground tabular-nums">
               {formatCurrency(result.interestAmount, numberFormat, FIXED)}
@@ -368,25 +345,16 @@ export function InterestView() {
         <table className="w-full table-fixed border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-muted">
             <tr className="border-b border-border text-xs font-bold tracking-wide text-foreground/90 uppercase">
-              <th className="w-20 border-r border-border px-4 py-2.5 text-left">
-                Year
-              </th>
-              <th className="border-r border-border px-4 py-2.5 text-right">
-                Opening
-              </th>
-              <th className="border-r border-border px-4 py-2.5 text-right">
-                Interest
-              </th>
+              <th className="w-20 border-r border-border px-4 py-2.5 text-left">Year</th>
+              <th className="border-r border-border px-4 py-2.5 text-right">Opening</th>
+              <th className="border-r border-border px-4 py-2.5 text-right">Interest</th>
               <th className="px-4 py-2.5 text-right">Closing</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {result.schedule.length === 0 ? (
               <tr>
-                <td
-                  colSpan={4}
-                  className="px-4 py-8 text-center text-xs text-muted-foreground"
-                >
+                <td colSpan={4} className="px-4 py-8 text-center text-xs text-muted-foreground">
                   Enter a positive principal and period.
                 </td>
               </tr>

@@ -40,12 +40,7 @@ describe("note-helpers", () => {
       makeNote({ id: "pinned-new", pinned: true, updatedAt: "2026-12-29T00:00:00Z" }),
     ]);
 
-    expect(sorted.map((n) => n.id)).toEqual([
-      "pinned-new",
-      "pinned-old",
-      "new",
-      "old",
-    ]);
+    expect(sorted.map((n) => n.id)).toEqual(["pinned-new", "pinned-old", "new", "old"]);
   });
 
   it("filters notes by query, pinned state, and checklists", () => {
@@ -114,9 +109,7 @@ describe("note-helpers", () => {
       "Monochrome first — color on hover",
     );
     expect(
-      stripInlineMarkdown(
-        "Use `code`, __strong__, _em_, ~~old~~, and [docs](https://example.com)",
-      ),
+      stripInlineMarkdown("Use `code`, __strong__, _em_, ~~old~~, and [docs](https://example.com)"),
     ).toBe("Use code, strong, em, old, and docs");
     expect(getNotePreview("   ")).toBe("No additional text");
     expect(getNotePreview("```")).toBe("No additional text");
@@ -132,22 +125,12 @@ describe("note-helpers", () => {
   });
 
   it("builds markdown export text, filenames, and validates safe links", () => {
-    expect(buildNoteMarkdown({ title: "Spec", content: "Body" })).toBe(
-      "# Spec\n\nBody",
-    );
-    expect(buildNoteMarkdown({ title: "Only Title", content: "" })).toBe(
-      "# Only Title\n",
-    );
-    expect(buildNoteMarkdown({ title: "  ", content: "Line 1\r\nLine 2" })).toBe(
-      "Line 1\nLine 2",
-    );
+    expect(buildNoteMarkdown({ title: "Spec", content: "Body" })).toBe("# Spec\n\nBody");
+    expect(buildNoteMarkdown({ title: "Only Title", content: "" })).toBe("# Only Title\n");
+    expect(buildNoteMarkdown({ title: "  ", content: "Line 1\r\nLine 2" })).toBe("Line 1\nLine 2");
 
-    expect(slugifyNoteFilename({ title: "Q1 Planning!" })).toBe(
-      "q1-planning.md",
-    );
-    expect(slugifyNoteFilename({ title: "会議メモ 2026" })).toBe(
-      "会議メモ-2026.md",
-    );
+    expect(slugifyNoteFilename({ title: "Q1 Planning!" })).toBe("q1-planning.md");
+    expect(slugifyNoteFilename({ title: "会議メモ 2026" })).toBe("会議メモ-2026.md");
     expect(slugifyNoteFilename({ title: "" })).toBe("note.md");
     expect(slugifyNoteFilename({ title: "!!!" })).toBe("note.md");
 
@@ -161,9 +144,7 @@ describe("note-helpers", () => {
   });
 
   it("exports a note as a downloadable markdown file and revokes the object URL", () => {
-    const createObjectURL = vi.fn<(obj: Blob | MediaSource) => string>(
-      () => "blob:mock-note",
-    );
+    const createObjectURL = vi.fn<(obj: Blob | MediaSource) => string>(() => "blob:mock-note");
     const revokeObjectURL = vi.fn();
     Object.defineProperty(URL, "createObjectURL", {
       value: createObjectURL,
@@ -176,24 +157,16 @@ describe("note-helpers", () => {
       writable: true,
     });
 
-    const clickSpy = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {});
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     let capturedAnchor: HTMLAnchorElement | null = null;
-    const appendSpy = vi
-      .spyOn(document.body, "appendChild")
-      .mockImplementation((node) => {
-        capturedAnchor = node as HTMLAnchorElement;
-        return node;
-      });
-    const removeSpy = vi
-      .spyOn(document.body, "removeChild")
-      .mockImplementation((node) => node);
+    const appendSpy = vi.spyOn(document.body, "appendChild").mockImplementation((node) => {
+      capturedAnchor = node as HTMLAnchorElement;
+      return node;
+    });
+    const removeSpy = vi.spyOn(document.body, "removeChild").mockImplementation((node) => node);
 
-    exportNoteAsMarkdown(
-      makeNote({ title: "Offsite Plan!", content: "- [ ] Bus" }),
-    );
+    exportNoteAsMarkdown(makeNote({ title: "Offsite Plan!", content: "- [ ] Bus" }));
 
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(createObjectURL.mock.calls[0][0]).toBeInstanceOf(Blob);

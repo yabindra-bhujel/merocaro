@@ -25,17 +25,10 @@ import {
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "~/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import type { CalendarSystemPreference } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
-import {
-  SegmentedControl,
-  type SegmentedOption,
-} from "~/shared/components/segmented-control";
+import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 
 import type { NoteSaveState } from "../hooks/use-notes";
 import type { Note, NoteEditorMode, NoteUpdateInput } from "../types";
@@ -147,14 +140,8 @@ export function NoteEditor({
     }
   }, [autoFocusTitle, note.id]);
 
-  const checklistStats = useMemo(
-    () => getChecklistStats(note.content),
-    [note.content],
-  );
-  const wordCount = useMemo(
-    () => getNoteWordCount(note.content),
-    [note.content],
-  );
+  const checklistStats = useMemo(() => getChecklistStats(note.content), [note.content]);
+  const wordCount = useMemo(() => getNoteWordCount(note.content), [note.content]);
 
   const switcherNotes = useMemo(() => {
     const q = switcherQuery.trim().toLowerCase();
@@ -162,9 +149,7 @@ export function NoteEditor({
       return allNotes;
     }
     return allNotes.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.content.toLowerCase().includes(q),
+      (item) => item.title.toLowerCase().includes(q) || item.content.toLowerCase().includes(q),
     );
   }, [allNotes, switcherQuery]);
 
@@ -184,10 +169,7 @@ export function NoteEditor({
     requestAnimationFrame(() => {
       if (textareaRef.current) {
         textareaRef.current.focus();
-        textareaRef.current.setSelectionRange(
-          result.selectionStart,
-          result.selectionEnd,
-        );
+        textareaRef.current.setSelectionRange(result.selectionStart, result.selectionEnd);
       }
     });
   }
@@ -277,9 +259,7 @@ export function NoteEditor({
                           >
                             <span className="flex min-w-0 flex-1 items-center gap-2">
                               <NoteKindIcon content={item.content} />
-                              <span className="truncate">
-                                {getNoteDisplayTitle(item)}
-                              </span>
+                              <span className="truncate">{getNoteDisplayTitle(item)}</span>
                             </span>
                             <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
                               {item.pinned ? (
@@ -325,9 +305,7 @@ export function NoteEditor({
                 aria-hidden="true"
                 className={cn(
                   "size-1.5 rounded-full transition-colors",
-                  saveState === "saving"
-                    ? "animate-pulse bg-muted-foreground"
-                    : "bg-foreground/70",
+                  saveState === "saving" ? "animate-pulse bg-muted-foreground" : "bg-foreground/70",
                 )}
               />
               {saveState === "saving" ? "Saving…" : "Saved"}
@@ -352,10 +330,7 @@ export function NoteEditor({
             onClick={() => onTogglePin(note.id)}
             className={cn(note.pinned && "bg-muted text-foreground")}
           >
-            <Pin
-              className={cn("size-3.5", note.pinned && "fill-current")}
-              aria-hidden="true"
-            />
+            <Pin className={cn("size-3.5", note.pinned && "fill-current")} aria-hidden="true" />
           </Button>
 
           <Popover open={menuOpen} onOpenChange={setMenuOpen}>
@@ -431,9 +406,7 @@ export function NoteEditor({
                   value={note.title}
                   aria-label="Note title"
                   placeholder="Untitled"
-                  onChange={(e) =>
-                    onChangeDraft(note.id, { title: e.target.value })
-                  }
+                  onChange={(e) => onChangeDraft(note.id, { title: e.target.value })}
                   className="w-full bg-transparent text-2xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground/45 focus:outline-none"
                 />
               </div>
@@ -444,9 +417,7 @@ export function NoteEditor({
                   value={note.content}
                   aria-label="Note content"
                   placeholder="Write in Markdown…"
-                  onChange={(e) =>
-                    onChangeDraft(note.id, { content: e.target.value })
-                  }
+                  onChange={(e) => onChangeDraft(note.id, { content: e.target.value })}
                   className="min-h-80 w-full flex-1 resize-none bg-transparent font-mono text-[13.5px] leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none"
                 />
               </div>
@@ -488,9 +459,7 @@ export function NoteEditor({
                 value={note.title}
                 aria-label="Note title"
                 placeholder="Untitled"
-                onChange={(e) =>
-                  onChangeDraft(note.id, { title: e.target.value })
-                }
+                onChange={(e) => onChangeDraft(note.id, { title: e.target.value })}
                 className="w-full bg-transparent text-3xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground/45 focus:outline-none"
               />
 
@@ -513,10 +482,7 @@ export function NoteEditor({
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <ListChecks className="size-3" aria-hidden="true" />
-                      <NoteChecklistProgress
-                        stats={checklistStats}
-                        variant="bar"
-                      />
+                      <NoteChecklistProgress stats={checklistStats} variant="bar" />
                     </span>
                   </>
                 ) : null}
@@ -528,9 +494,7 @@ export function NoteEditor({
                   value={note.content}
                   aria-label="Note content"
                   placeholder="Start writing in Markdown… (try ## Heading or - [ ] Task)"
-                  onChange={(e) =>
-                    onChangeDraft(note.id, { content: e.target.value })
-                  }
+                  onChange={(e) => onChangeDraft(note.id, { content: e.target.value })}
                   className="min-h-[calc(100dvh-16rem)] w-full resize-none bg-transparent font-mono text-[13.5px] leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none"
                 />
               ) : null}
@@ -540,15 +504,11 @@ export function NoteEditor({
                   {note.content.trim() ? (
                     <NoteMarkdownPreview
                       content={deferredContent}
-                      onToggleChecklist={(idx) =>
-                        onToggleChecklist(note.id, idx)
-                      }
+                      onToggleChecklist={(idx) => onToggleChecklist(note.id, idx)}
                     />
                   ) : (
                     <div className="flex flex-col items-start gap-2 py-4">
-                      <p className="text-sm text-muted-foreground">
-                        This note is empty.
-                      </p>
+                      <p className="text-sm text-muted-foreground">This note is empty.</p>
                       <Button
                         type="button"
                         variant="outline"
@@ -593,9 +553,7 @@ export function NoteEditor({
 
             <div className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground tabular-nums">
               <span>{wordCount === 1 ? "1 word" : `${wordCount} words`}</span>
-              <span className="hidden sm:inline">
-                {note.content.length} chars
-              </span>
+              <span className="hidden sm:inline">{note.content.length} chars</span>
             </div>
           </div>
         ) : null}

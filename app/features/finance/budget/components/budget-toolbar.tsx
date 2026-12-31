@@ -10,11 +10,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 
-import type {
-  BudgetCalendarSystem,
-  BudgetFilters,
-  BudgetPeriod,
-} from "../types";
+import type { BudgetCalendarSystem, BudgetFilters, BudgetPeriod } from "../types";
 import { formatPeriodLabel } from "../utils/budget-date";
 import { DEFAULT_BUDGET_CATEGORIES } from "../utils/budget-format";
 
@@ -75,12 +71,7 @@ export function BudgetToolbar({
       </div>
 
       {!isCurrentPeriod ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="xs"
-          onClick={onCurrentMonth}
-        >
+        <Button type="button" variant="outline" size="xs" onClick={onCurrentMonth}>
           Today
         </Button>
       ) : null}
@@ -93,9 +84,7 @@ export function BudgetToolbar({
         <Input
           type="search"
           value={filters.query}
-          onChange={(e) =>
-            onFiltersChange({ ...filters, query: e.target.value })
-          }
+          onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
           placeholder="Search…"
           aria-label="Search entries"
           className="h-7 w-40 pr-6 pl-7 text-xs md:text-xs"
@@ -114,15 +103,9 @@ export function BudgetToolbar({
 
       <Select
         value={filters.category}
-        onValueChange={(value) =>
-          onFiltersChange({ ...filters, category: value })
-        }
+        onValueChange={(value) => onFiltersChange({ ...filters, category: value })}
       >
-        <SelectTrigger
-          size="sm"
-          aria-label="Filter by category"
-          className="h-7 w-32 text-xs"
-        >
+        <SelectTrigger size="sm" aria-label="Filter by category" className="h-7 w-32 text-xs">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper" align="end">

@@ -74,10 +74,7 @@ function createWorkerClient(): SqlDatabase {
       await send("exec", sql, bind);
     },
 
-    async query<T extends Record<string, unknown>>(
-      sql: string,
-      bind?: SqlParam[],
-    ): Promise<T[]> {
+    async query<T extends Record<string, unknown>>(sql: string, bind?: SqlParam[]): Promise<T[]> {
       const rows = await send("query", sql, bind);
       return (rows ?? []) as T[];
     },

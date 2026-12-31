@@ -20,15 +20,7 @@ import {
 
 describe("date-grid", () => {
   it("exposes 7 weekday labels", () => {
-    expect(WEEKDAY_LABELS).toEqual([
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat",
-    ]);
+    expect(WEEKDAY_LABELS).toEqual(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
   });
 
   it("pads and formats ISO dates without timezone drift", () => {
@@ -69,9 +61,7 @@ describe("date-grid", () => {
     expect(formatViewHeading("2026-12-30", "year")).toBe("2026");
     expect(formatMonthLabel({ year: 2026, month: 12 })).toBe("December 2026");
     expect(formatMonthName(2026, 3)).toBe("March");
-    expect(formatDayHeading("2026-12-30")).toBe(
-      "Wednesday, December 30, 2026",
-    );
+    expect(formatDayHeading("2026-12-30")).toBe("Wednesday, December 30, 2026");
     expect(formatCompactAdDate("2026-12-30")).toBe("Dec 30, 2026");
     expect(formatShortWeekday("2026-12-30")).toBe("Wed");
     expect(formatMinutesAsClock(0)).toBe("00:00");

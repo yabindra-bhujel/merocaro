@@ -1,7 +1,4 @@
-import {
-  createSchemaInitializer,
-  type SqlDatabase,
-} from "~/lib/db/database";
+import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
 
 import { normalizeNonNegativeAmount } from "../../utils/budget-format";
@@ -18,9 +15,7 @@ import {
 export function createSqliteHisabRepository(
   database: SqlDatabase = getLocalDatabase(),
 ): HisabRepository {
-  const ensureSchema = createSchemaInitializer(() =>
-    database.exec(CREATE_HISAB_TABLE_SQL),
-  );
+  const ensureSchema = createSchemaInitializer(() => database.exec(CREATE_HISAB_TABLE_SQL));
 
   async function getById(id: string): Promise<HisabEntry> {
     const rows = await database.query<HisabRow>(
