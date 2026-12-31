@@ -18,5 +18,6 @@ export default {
     "/finance/emi/interest",
     "/notes",
     "/settings",
+    "/about",
   ],
 } satisfies Config;

@@ -17,5 +17,6 @@ export default [
     route("notes", "routes/notes.tsx"),
     route("notes/:noteId", "routes/note-detail.tsx"),
     route("settings", "routes/settings.tsx"),
+    route("about", "routes/about.tsx"),
   ]),
 ] satisfies RouteConfig;

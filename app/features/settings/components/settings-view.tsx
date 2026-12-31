@@ -1,5 +1,6 @@
 import { Calendar, Hash, Monitor, Moon, Sun } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { Switch } from "~/components/ui/switch";
 import {
@@ -263,8 +264,12 @@ export function SettingsView() {
 
           <DataBackupSection />
 
-          <footer className="border-t border-border pt-4 font-mono text-[11px] text-muted-foreground tabular-nums">
-            merocaro v{APP_VERSION}
+          <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-4 font-mono text-[11px] text-muted-foreground tabular-nums">
+            <span>merocaro v{APP_VERSION}</span>
+            <span aria-hidden="true">·</span>
+            <Link to="/about" className="font-sans hover:text-foreground">
+              About &amp; Privacy
+            </Link>
           </footer>
         </div>
       </div>

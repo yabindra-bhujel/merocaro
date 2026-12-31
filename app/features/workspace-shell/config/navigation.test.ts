@@ -27,7 +27,7 @@ describe("navigation config", () => {
       "vat-tds",
       "loan-emi",
     ]);
-    expect(SYSTEM_NAV_ITEMS.map((item) => item.id)).toEqual(["settings"]);
+    expect(SYSTEM_NAV_ITEMS.map((item) => item.id)).toEqual(["settings", "about"]);
   });
 
   it("finds navigation items for exact and nested paths, preferring children", () => {
@@ -43,6 +43,7 @@ describe("navigation config", () => {
     expect(findNavItemByPath("/finance/emi")?.id).toBe("loan-emi");
     expect(findNavItemByPath("/finance/emi/interest")?.id).toBe("loan-emi");
     expect(findNavItemByPath("/settings")?.id).toBe("settings");
+    expect(findNavItemByPath("/about")?.id).toBe("about");
     expect(findNavItemByPath("/unknown")).toBeUndefined();
     expect(findNavItemByPath("/")).toBeUndefined();
   });

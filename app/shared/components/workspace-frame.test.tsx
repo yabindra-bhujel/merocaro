@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import { SettingsView } from "~/features/settings";
@@ -28,7 +29,11 @@ describe("workspace-frame and placeholder feature views", () => {
     const cases = [{ Component: SettingsView, heading: "Settings" }];
 
     for (const { Component, heading } of cases) {
-      const { unmount } = render(<Component />);
+      const { unmount } = render(
+        <MemoryRouter>
+          <Component />
+        </MemoryRouter>,
+      );
       expect(screen.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       unmount();
     }

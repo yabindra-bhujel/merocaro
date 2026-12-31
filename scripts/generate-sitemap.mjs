@@ -14,6 +14,7 @@ const PUBLIC_PATHS = [
   "/finance/emi/interest",
   "/notes",
   "/settings",
+  "/about",
 ];
 
 const rawSiteUrl = (process.env.VITE_SITE_URL || "https://merocaro.com").trim().replace(/\/+$/, "");

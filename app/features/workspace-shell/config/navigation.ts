@@ -5,6 +5,7 @@ import {
   Calendar,
   CalendarClock,
   HandCoins,
+  Info,
   Landmark,
   NotebookPen,
   Receipt,
@@ -94,6 +95,12 @@ export const SYSTEM_NAV_ITEMS: readonly AppNavItem[] = [
     label: "Settings",
     to: "/settings",
     icon: Settings,
+  },
+  {
+    id: "about",
+    label: "About",
+    to: "/about",
+    icon: Info,
   },
 ];
 
