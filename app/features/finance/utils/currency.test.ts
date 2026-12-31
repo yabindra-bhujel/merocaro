@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import {
   formatAmount,
+  formatAmountInput,
   formatCurrency,
   isInvalidAmountInput,
   normalizeNonNegativeAmount,
@@ -66,5 +67,23 @@ describe("currency utilities", () => {
     expect(isInvalidAmountInput("Rs. 500")).toBe(false);
     expect(isInvalidAmountInput("abc")).toBe(true);
     expect(isInvalidAmountInput("-50")).toBe(true);
+  });
+
+  it("auto-formats live amount inputs while preserving in-progress decimals and invalid text", () => {
+    expect(formatAmountInput("", "nepal")).toBe("");
+    expect(formatAmountInput("   ", "intl")).toBe("");
+    expect(formatAmountInput("1000000", "nepal")).toBe("10,00,000");
+    expect(formatAmountInput("1000,000", "nepal")).toBe("10,00,000");
+    expect(formatAmountInput("1000,000", "intl")).toBe("1,000,000");
+    expect(formatAmountInput("Rs. 125000", "nepal")).toBe("1,25,000");
+    expect(formatAmountInput("1000.", "intl")).toBe("1,000.");
+    expect(formatAmountInput("1000.50", "intl")).toBe("1,000.50");
+    expect(formatAmountInput("1000.0", "nepal")).toBe("1,000.0");
+    expect(formatAmountInput(".5", "intl")).toBe("0.5");
+    expect(formatAmountInput("00100", "intl")).toBe("100");
+    expect(formatAmountInput("abc", "intl")).toBe("abc");
+    expect(formatAmountInput("-50", "intl")).toBe("-50");
+    expect(formatAmountInput("12.3.4", "intl")).toBe("12.3.4");
+    expect(formatAmountInput(".", "intl")).toBe(".");
   });
 });

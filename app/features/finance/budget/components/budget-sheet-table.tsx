@@ -19,6 +19,7 @@ import type {
 } from "../types";
 import {
   DEFAULT_BUDGET_CATEGORIES,
+  formatAmountInput,
   formatCurrency,
   parseAmountInput,
 } from "../utils/budget-format";
@@ -190,7 +191,7 @@ export function BudgetSheetTable({
             placeholder="0"
             aria-invalid={amountError}
             onChange={(e) => {
-              setNewAmount(e.target.value);
+              setNewAmount(formatAmountInput(e.target.value, numberFormat));
               if (amountError) setAmountError(false);
             }}
             className={cn(

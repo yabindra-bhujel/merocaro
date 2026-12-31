@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import {
   formatAmount,
+  formatAmountInput,
   parseAmountInput,
   readSavedNumberFormat,
   roundRupees,
@@ -28,6 +29,18 @@ export interface SalaryTaxFormState {
   isSsfContributor: boolean;
   isFemaleEmployee: boolean;
 }
+
+const AMOUNT_FIELD_KEYS = new Set<keyof SalaryTaxFormState>([
+  "salaryRaw",
+  "bonusRaw",
+  "retirementRaw",
+  "lifeInsuranceRaw",
+  "healthInsuranceRaw",
+  "buildingInsuranceRaw",
+  "donationRaw",
+  "pensionRaw",
+  "medicalExpensesRaw",
+]);
 
 function createDefaultForm(
   numberFormat: CurrencyNumberFormat,
@@ -71,7 +84,13 @@ export function useSalaryTax() {
     key: K,
     value: SalaryTaxFormState[K],
   ) {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    const nextValue = AMOUNT_FIELD_KEYS.has(key)
+      ? (formatAmountInput(
+          value as string,
+          numberFormat,
+        ) as SalaryTaxFormState[K])
+      : value;
+    setForm((prev) => ({ ...prev, [key]: nextValue }));
   }
 
   function setFrequency(next: PayFrequency) {

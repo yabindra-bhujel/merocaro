@@ -9,6 +9,7 @@ import { formatShortEntryDate } from "./budget-date";
 
 export {
   formatAmount,
+  formatAmountInput,
   formatCurrency,
   isInvalidAmountInput,
   normalizeNonNegativeAmount,

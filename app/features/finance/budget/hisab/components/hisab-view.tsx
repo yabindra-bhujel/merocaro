@@ -24,7 +24,7 @@ import {
   BudgetTableHead,
 } from "../../components/budget-table";
 import { formatShortEntryDate } from "../../utils/budget-date";
-import { formatCurrency } from "../../utils/budget-format";
+import { formatAmountInput, formatCurrency } from "../../utils/budget-format";
 import { useHisab } from "../hooks/use-hisab";
 import type { HisabDirection } from "../types";
 
@@ -142,7 +142,11 @@ export function HisabView() {
             id="hisab-amount"
             inputMode="decimal"
             value={amountInput}
-            onChange={(event) => setAmountInput(event.target.value)}
+            onChange={(event) =>
+              setAmountInput(
+                formatAmountInput(event.target.value, numberFormat),
+              )
+            }
             placeholder="500"
             className="h-8 font-mono text-xs tabular-nums"
           />

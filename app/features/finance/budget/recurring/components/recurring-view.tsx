@@ -25,6 +25,7 @@ import {
 } from "../../components/budget-table";
 import {
   DEFAULT_BUDGET_CATEGORIES,
+  formatAmountInput,
   formatCurrency,
 } from "../../utils/budget-format";
 import { useRecurring } from "../hooks/use-recurring";
@@ -151,7 +152,11 @@ export function RecurringView() {
             id="recurring-amount"
             inputMode="decimal"
             value={amountInput}
-            onChange={(event) => setAmountInput(event.target.value)}
+            onChange={(event) =>
+              setAmountInput(
+                formatAmountInput(event.target.value, numberFormat),
+              )
+            }
             placeholder="15000"
             className="h-8 font-mono text-xs tabular-nums"
           />

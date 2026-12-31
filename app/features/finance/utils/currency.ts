@@ -90,6 +90,44 @@ export function parseAmountInput(raw: string): number | null {
   return roundRupees(num);
 }
 
+/**
+ * Formats a live numeric amount input with Nepal or international grouping
+ * while preserving in-progress decimals (e.g., `"1000."`, `"1000.50"`).
+ * Non-numeric input is returned untouched so validation can flag it.
+ */
+export function formatAmountInput(
+  raw: string,
+  format: CurrencyNumberFormat,
+): string {
+  if (!raw.trim()) {
+    return "";
+  }
+
+  const cleaned = raw
+    .replace(/rs\.?/gi, "")
+    .replace(/npr/gi, "")
+    .replace(/,/g, "")
+    .trim();
+
+  if (!/^\d*(?:\.\d*)?$/.test(cleaned) || cleaned === ".") {
+    return raw;
+  }
+
+  const [integerRaw, decimalRaw] = cleaned.split(".");
+  const integerPart = integerRaw ? Number(integerRaw) : 0;
+  if (!Number.isSafeInteger(integerPart)) {
+    return raw;
+  }
+
+  const formatter =
+    format === "nepal" ? NEPAL_NUMBER_FORMATTER : INTL_NUMBER_FORMATTER;
+  const formattedInt = formatter.format(integerPart);
+
+  return decimalRaw !== undefined
+    ? `${formattedInt}.${decimalRaw}`
+    : formattedInt;
+}
+
 /** Returns true when a non-empty user input cannot be parsed as a non-negative amount. */
 export function isInvalidAmountInput(raw: string): boolean {
   return raw.trim().length > 0 && parseAmountInput(raw) === null;
