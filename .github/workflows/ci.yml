@@ -138,3 +138,35 @@ jobs:
             echo "Prerendered app routes not present on this branch yet; verifying build output exists."
             test -d build/client
           fi
+
+  e2e:
+    name: E2E
+    needs: verify-pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build for E2E
+        run: pnpm build
+
+      - name: Run E2E tests
+        env:
+          E2E_SKIP_BUILD: "1"
+        run: pnpm test:e2e

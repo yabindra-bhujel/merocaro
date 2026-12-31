@@ -5,7 +5,7 @@ import prettierConfig from "eslint-config-prettier";
 
 export default [
   {
-    ignores: ["build/**", ".react-router/**", "node_modules/**"],
+    ignores: ["build/**", ".react-router/**", "node_modules/**", "public/sw.js"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

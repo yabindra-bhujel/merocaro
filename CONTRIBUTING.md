@@ -29,7 +29,7 @@ Please follow the architecture and coding rules in [`AGENTS.md`](./AGENTS.md). H
 - Keep SQLite table definitions, column lists, row types, and row mappers in `data/<feature>-schema.ts`, separate from `sqlite-<feature>-repository.ts`. Always use parameterized SQL queries (`?`).
 - Guard `window`, `document`, and `localStorage` access with `typeof window !== "undefined"` so static prerendering succeeds cleanly.
 - Use `import type` for type-only imports, avoid `any` and `console.log`, and keep nesting shallow (`max-depth: 3`).
-- Write unit/component tests (`*.test.ts` / `*.test.tsx`) for new logic and key user flows.
+- Write unit/component tests (`*.test.ts` / `*.test.tsx`) for new logic and key user flows. For when to add Playwright E2E tests, see [`e2e/README.md`](./e2e/README.md).
 - Never weaken security headers (`COOP` / `COEP` in `public/_headers` and `vite.config.ts`) or allow unsafe HTML/URLs in Markdown rendering.
 
 ## Commits & Pull Requests

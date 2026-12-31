@@ -124,7 +124,10 @@ export function CalendarStatusBar({
           <span className="hidden font-mono sm:inline">{copied ? "Copied" : copyValue}</span>
         </button>
 
-        <span className="border-l border-border pl-3 font-medium text-foreground/80">
+        <span
+          suppressHydrationWarning
+          className="border-l border-border pl-3 font-medium text-foreground/80"
+        >
           {timeLabel}
           {calendarSystem === "bs" ? " NPT" : ""}
         </span>

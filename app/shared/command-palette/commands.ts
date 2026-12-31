@@ -1,0 +1,120 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowLeftRight,
+  BadgePercent,
+  Calculator,
+  Calendar,
+  HandCoins,
+  NotebookPen,
+  Settings,
+  Wallet,
+} from "lucide-react";
+
+export interface CommandPaletteRouteItem {
+  id: string;
+  kind: "route";
+  label: string;
+  description?: string;
+  to: string;
+  keywords: string;
+  icon: LucideIcon;
+}
+
+export interface CommandPaletteNoteItem {
+  id: string;
+  kind: "note";
+  label: string;
+  description: string;
+  to: string;
+  keywords: string;
+  icon: LucideIcon;
+}
+
+export type CommandPaletteItem = CommandPaletteRouteItem | CommandPaletteNoteItem;
+
+export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
+  {
+    id: "calendar",
+    kind: "route",
+    label: "Calendar",
+    description: "BS / AD calendar, Nepal public holidays",
+    to: "/calendar",
+    keywords: "calendar holidays 祝日 nepali bikram sambat",
+    icon: Calendar,
+  },
+  {
+    id: "date-converter",
+    kind: "route",
+    label: "Date converter",
+    description: "Convert between BS and AD dates",
+    to: "/date-tools/converter",
+    keywords: "convert converter bs ad 変換 nepali date",
+    icon: ArrowLeftRight,
+  },
+  {
+    id: "date-calculator",
+    kind: "route",
+    label: "Age & duration",
+    description: "Date difference and age calculator",
+    to: "/date-tools/calculator",
+    keywords: "age duration calculator 日付",
+    icon: Calculator,
+  },
+  {
+    id: "budget",
+    kind: "route",
+    label: "Budget",
+    description: "Monthly expenses and limits",
+    to: "/budget",
+    keywords: "budget expenses finance",
+    icon: Wallet,
+  },
+  {
+    id: "salary-tax",
+    kind: "route",
+    label: "Salary & tax",
+    description: "Nepal income tax estimator",
+    to: "/finance/salary-tax",
+    keywords: "salary tax payroll",
+    icon: BadgePercent,
+  },
+  {
+    id: "loan-emi",
+    kind: "route",
+    label: "Loan & EMI",
+    description: "Loan EMI and amortization schedule",
+    to: "/finance/emi",
+    keywords: "loan emi interest mortgage",
+    icon: HandCoins,
+  },
+  {
+    id: "notes",
+    kind: "route",
+    label: "Notes",
+    description: "Markdown notes and checklists",
+    to: "/notes",
+    keywords: "notes markdown checklist",
+    icon: NotebookPen,
+  },
+  {
+    id: "settings",
+    kind: "route",
+    label: "Settings",
+    description: "Preferences and data backup",
+    to: "/settings",
+    keywords: "settings backup preferences",
+    icon: Settings,
+  },
+];
+
+export function filterRouteCommands(query: string): CommandPaletteRouteItem[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return [...COMMAND_PALETTE_ROUTES];
+  }
+
+  return COMMAND_PALETTE_ROUTES.filter((item) => {
+    const haystack = `${item.label} ${item.description ?? ""} ${item.keywords}`.toLowerCase();
+    return haystack.includes(normalized);
+  });
+}

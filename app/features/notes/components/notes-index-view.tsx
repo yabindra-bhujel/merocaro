@@ -1,6 +1,17 @@
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Clock, Layers, ListTodo, NotebookPen, Pin, Plus, Search, Trash2, X } from "lucide-react";
+import {
+  Clock,
+  FileUp,
+  Layers,
+  ListTodo,
+  NotebookPen,
+  Pin,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -12,6 +23,7 @@ import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 import { useNotes } from "../hooks/use-notes";
 import type { Note, NoteFilter } from "../types";
 import {
+  collectNoteTags,
   formatNoteDate,
   getChecklistStats,
   getNoteDisplayTitle,
@@ -19,6 +31,7 @@ import {
 } from "../utils/note-helpers";
 import { NoteChecklistProgress } from "./note-checklist-progress";
 import { NoteDeleteDialog } from "./note-delete-dialog";
+import { NoteSearchHighlight } from "./note-search-highlight";
 
 const FILTER_OPTIONS: readonly SegmentedOption<NoteFilter>[] = [
   { value: "all", label: "All", icon: Layers },
@@ -29,6 +42,7 @@ const FILTER_OPTIONS: readonly SegmentedOption<NoteFilter>[] = [
 interface NoteItemProps {
   note: Note;
   calendarSystem: CalendarSystemPreference;
+  searchQuery: string;
   onTogglePin: (id: string) => void;
   onRequestDelete: (note: Note) => void;
 }
@@ -36,6 +50,7 @@ interface NoteItemProps {
 const NoteCard = memo(function NoteCard({
   note,
   calendarSystem,
+  searchQuery,
   onTogglePin,
   onRequestDelete,
 }: NoteItemProps) {
@@ -55,10 +70,10 @@ const NoteCard = memo(function NoteCard({
               isUntitled ? "text-muted-foreground" : "text-foreground",
             )}
           >
-            {getNoteDisplayTitle(note)}
+            <NoteSearchHighlight text={getNoteDisplayTitle(note)} query={searchQuery} />
           </h3>
           <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-            {getNotePreview(note.content)}
+            <NoteSearchHighlight text={getNotePreview(note.content)} query={searchQuery} />
           </p>
         </div>
 
@@ -106,6 +121,7 @@ const NoteCard = memo(function NoteCard({
 const NoteRow = memo(function NoteRow({
   note,
   calendarSystem,
+  searchQuery,
   onTogglePin,
   onRequestDelete,
 }: NoteItemProps) {
@@ -126,7 +142,7 @@ const NoteRow = memo(function NoteRow({
                 isUntitled ? "text-muted-foreground" : "text-foreground",
               )}
             >
-              {getNoteDisplayTitle(note)}
+              <NoteSearchHighlight text={getNoteDisplayTitle(note)} query={searchQuery} />
             </span>
             {note.pinned ? (
               <Pin
@@ -136,7 +152,7 @@ const NoteRow = memo(function NoteRow({
             ) : null}
           </div>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {getNotePreview(note.content)}
+            <NoteSearchHighlight text={getNotePreview(note.content)} query={searchQuery} />
           </p>
         </div>
 
@@ -189,16 +205,23 @@ export function NotesIndexView() {
     setQuery,
     filter,
     setFilter,
+    tagFilter,
+    setTagFilter,
     calendarSystem,
     isLoading,
     error,
     createNote,
+    importMarkdownFiles,
     togglePin,
     removeNote,
   } = useNotes();
 
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [pendingDelete, setPendingDelete] = useState<Note | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+
+  const availableTags = useMemo(() => collectNoteTags(notes), [notes]);
 
   const handleCreateNote = useCallback(async () => {
     const created = await createNote();
@@ -240,7 +263,17 @@ export function NotesIndexView() {
     [filteredNotes, showGroupedSections],
   );
 
-  const hasActiveFilter = Boolean(query.trim()) || filter !== "all";
+  const hasActiveFilter = Boolean(query.trim()) || filter !== "all" || Boolean(tagFilter);
+
+  async function handleImportFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) {
+      return;
+    }
+    const count = await importMarkdownFiles(fileList);
+    if (count > 0) {
+      setImportMessage(`Imported ${count} ${count === 1 ? "note" : "notes"}.`);
+    }
+  }
 
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
@@ -290,12 +323,76 @@ export function NotesIndexView() {
             ) : null}
           </div>
 
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => importInputRef.current?.click()}
+          >
+            <FileUp aria-hidden="true" />
+            <span className="hidden sm:inline">Import .md</span>
+          </Button>
+
           <Button type="button" size="sm" onClick={() => void handleCreateNote()}>
             <Plus aria-hidden="true" />
             <span>New note</span>
           </Button>
+
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".md,text/markdown"
+            multiple
+            className="sr-only"
+            onChange={(event) => {
+              void handleImportFiles(event.target.files);
+              event.target.value = "";
+            }}
+          />
         </div>
       </header>
+
+      {availableTags.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-4 py-2">
+          <span className="text-[11px] font-medium text-muted-foreground">Tags</span>
+          <button
+            type="button"
+            onClick={() => setTagFilter(null)}
+            className={cn(
+              "rounded-full border px-2 py-0.5 text-[11px] transition-colors",
+              tagFilter === null
+                ? "border-foreground/20 bg-foreground text-background"
+                : "border-border bg-background text-muted-foreground hover:text-foreground",
+            )}
+          >
+            All
+          </button>
+          {availableTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
+              className={cn(
+                "rounded-full border px-2 py-0.5 text-[11px] transition-colors",
+                tagFilter === tag
+                  ? "border-foreground/20 bg-foreground text-background"
+                  : "border-border bg-background text-muted-foreground hover:text-foreground",
+              )}
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {importMessage ? (
+        <div
+          role="status"
+          className="border-b border-border bg-muted/30 px-4 py-2 text-xs text-muted-foreground"
+        >
+          {importMessage}
+        </div>
+      ) : null}
 
       {error ? (
         <div
@@ -337,6 +434,7 @@ export function NotesIndexView() {
                   onClick={() => {
                     setQuery("");
                     setFilter("all");
+                    setTagFilter(null);
                   }}
                 >
                   Clear filters
@@ -360,6 +458,7 @@ export function NotesIndexView() {
                         key={note.id}
                         note={note}
                         calendarSystem={calendarSystem}
+                        searchQuery={query}
                         onTogglePin={handleTogglePin}
                         onRequestDelete={setPendingDelete}
                       />
@@ -399,6 +498,7 @@ export function NotesIndexView() {
                           key={note.id}
                           note={note}
                           calendarSystem={calendarSystem}
+                          searchQuery={query}
                           onTogglePin={handleTogglePin}
                           onRequestDelete={setPendingDelete}
                         />
@@ -411,6 +511,7 @@ export function NotesIndexView() {
                           key={note.id}
                           note={note}
                           calendarSystem={calendarSystem}
+                          searchQuery={query}
                           onTogglePin={handleTogglePin}
                           onRequestDelete={setPendingDelete}
                         />

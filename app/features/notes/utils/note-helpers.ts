@@ -1,3 +1,4 @@
+import { downloadTextFile } from "~/lib/download";
 import {
   formatIsoParts,
   getLocalTodayIso,
@@ -8,6 +9,11 @@ import {
 import type { ChecklistStats, Note, NoteFilter, NoteKind } from "../types";
 
 const CHECKLIST_LINE_RE = /^(\s*[-*]\s+\[)([ xX])(\]\s+.*)$/;
+const NOTE_TAG_RE = /(?:^|[\s(,])#([\p{L}\p{N}_-]+)/gu;
+
+function normalizeTag(tag: string): string {
+  return tag.toLowerCase();
+}
 
 export function sortNotes(notes: readonly Note[]): Note[] {
   return [...notes].sort((a, b) => {
@@ -111,18 +117,45 @@ export function getNoteKind(content: string): NoteKind {
   return "note";
 }
 
+export function extractNoteTags(note: Pick<Note, "title" | "content">): string[] {
+  const haystack = `${note.title}\n${note.content}`;
+  const tags = new Set<string>();
+  for (const match of haystack.matchAll(NOTE_TAG_RE)) {
+    const tag = match[1]?.trim();
+    if (tag) {
+      tags.add(normalizeTag(tag));
+    }
+  }
+  return [...tags].sort((a, b) => a.localeCompare(b));
+}
+
+export function collectNoteTags(notes: readonly Note[]): string[] {
+  const tags = new Set<string>();
+  for (const note of notes) {
+    for (const tag of extractNoteTags(note)) {
+      tags.add(tag);
+    }
+  }
+  return [...tags].sort((a, b) => a.localeCompare(b));
+}
+
 export function filterNotes(
   notes: readonly Note[],
   query: string,
   filter: NoteFilter = "all",
+  tag: string | null = null,
 ): Note[] {
   const normalized = query.trim().toLowerCase();
+  const normalizedTag = tag ? normalizeTag(tag) : null;
 
   return notes.filter((note) => {
     if (filter === "pinned" && !note.pinned) {
       return false;
     }
     if (filter === "checklists" && getChecklistStats(note.content).total === 0) {
+      return false;
+    }
+    if (normalizedTag && !extractNoteTags(note).includes(normalizedTag)) {
       return false;
     }
     if (!normalized) {
@@ -134,6 +167,24 @@ export function filterNotes(
       note.content.toLowerCase().includes(normalized)
     );
   });
+}
+
+export interface ParsedMarkdownImport {
+  title: string;
+  content: string;
+}
+
+export function parseMarkdownImport(filename: string, raw: string): ParsedMarkdownImport {
+  let content = raw.replace(/\r\n/g, "\n");
+  let title = filename.replace(/\.md$/i, "").trim();
+
+  const leadingH1 = /^#\s+(.+?)\s*(?:\n|$)/.exec(content);
+  if (leadingH1) {
+    title = leadingH1[1].trim() || title;
+    content = content.slice(leadingH1[0].length).replace(/^\n+/, "");
+  }
+
+  return { title, content };
 }
 
 export function getNoteDisplayTitle(note: Pick<Note, "title">): string {
@@ -238,13 +289,35 @@ export function isSafeLinkHref(rawUrl: string): boolean {
 
 export function exportNoteAsMarkdown(note: Note): void {
   const markdown = buildNoteMarkdown(note);
-  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = slugifyNoteFilename(note);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  downloadTextFile(markdown, slugifyNoteFilename(note), "text/markdown;charset=utf-8;");
+}
+
+export function splitSearchHighlight(
+  text: string,
+  query: string,
+): { text: string; match: boolean }[] {
+  const needle = query.trim();
+  if (!needle) {
+    return [{ text, match: false }];
+  }
+
+  const lower = text.toLowerCase();
+  const lowerNeedle = needle.toLowerCase();
+  const parts: { text: string; match: boolean }[] = [];
+  let start = 0;
+
+  while (start < text.length) {
+    const index = lower.indexOf(lowerNeedle, start);
+    if (index === -1) {
+      parts.push({ text: text.slice(start), match: false });
+      break;
+    }
+    if (index > start) {
+      parts.push({ text: text.slice(start, index), match: false });
+    }
+    parts.push({ text: text.slice(index, index + needle.length), match: true });
+    start = index + needle.length;
+  }
+
+  return parts.length > 0 ? parts : [{ text, match: false }];
 }

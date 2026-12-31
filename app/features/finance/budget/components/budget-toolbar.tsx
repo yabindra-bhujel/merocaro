@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -25,6 +25,7 @@ interface BudgetToolbarProps {
   onCurrentMonth: () => void;
   onFiltersChange: (filters: BudgetFilters) => void;
   onClearFilters: () => void;
+  onExportCsv: () => void;
 }
 
 /** Inline month navigation and filter controls placed inside `BudgetTabBar`. */
@@ -39,6 +40,7 @@ export function BudgetToolbar({
   onCurrentMonth,
   onFiltersChange,
   onClearFilters,
+  onExportCsv,
 }: BudgetToolbarProps) {
   const periodLabel = formatPeriodLabel(period, calendarSystem);
 
@@ -131,6 +133,11 @@ export function BudgetToolbar({
           Reset
         </Button>
       ) : null}
+
+      <Button type="button" variant="outline" size="xs" className="h-7 gap-1" onClick={onExportCsv}>
+        <Download className="size-3" aria-hidden="true" />
+        CSV
+      </Button>
     </div>
   );
 }

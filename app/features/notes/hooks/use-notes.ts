@@ -9,7 +9,12 @@ import {
 import type { NoteRepository } from "../data/note-repository";
 import { createSqliteNoteRepository } from "../data/sqlite-note-repository";
 import type { Note, NoteEditorMode, NoteFilter, NoteUpdateInput } from "../types";
-import { filterNotes, sortNotes, toggleChecklistItem } from "../utils/note-helpers";
+import {
+  filterNotes,
+  parseMarkdownImport,
+  sortNotes,
+  toggleChecklistItem,
+} from "../utils/note-helpers";
 
 const AUTOSAVE_DELAY_MS = 300;
 
@@ -38,6 +43,7 @@ export function useNotes(repository?: NoteRepository) {
   const [mode, setMode] = useState<NoteEditorMode>("split");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<NoteFilter>("all");
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
   const deferredQuery = useDeferredValue(query);
   const [calendarSystem, setCalendarSystem] = useState<CalendarSystemPreference>(() =>
     readSavedCalendarSystem(),
@@ -131,6 +137,7 @@ export function useNotes(repository?: NoteRepository) {
         setError(null);
         const list = sortNotes(await activeRepository.list());
         if (active) {
+          notesRef.current = list;
           setNotes(list);
           setActiveNoteId((prev) => prev ?? list[0]?.id ?? null);
         }
@@ -312,9 +319,46 @@ export function useNotes(repository?: NoteRepository) {
     [activeRepository],
   );
 
+  const importMarkdownFiles = useCallback(
+    async (files: FileList | File[]): Promise<number> => {
+      const list = [...files].filter((file) => file.name.toLowerCase().endsWith(".md"));
+      if (list.length === 0) {
+        return 0;
+      }
+
+      await flushPendingSave();
+
+      try {
+        setError(null);
+        const createdNotes: Note[] = [];
+        for (const file of list) {
+          const raw = await file.text();
+          const parsed = parseMarkdownImport(file.name, raw);
+          const created = await activeRepository.create({
+            title: parsed.title,
+            content: parsed.content,
+          });
+          createdNotes.push(created);
+        }
+
+        const next = sortNotes([...createdNotes, ...notesRef.current]);
+        notesRef.current = next;
+        setNotes(next);
+        if (createdNotes[0]) {
+          setActiveNoteId(createdNotes[0].id);
+        }
+        return createdNotes.length;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to import notes");
+        return 0;
+      }
+    },
+    [activeRepository, flushPendingSave],
+  );
+
   const filteredNotes = useMemo(
-    () => filterNotes(notes, deferredQuery, filter),
-    [notes, deferredQuery, filter],
+    () => filterNotes(notes, deferredQuery, filter, tagFilter),
+    [notes, deferredQuery, filter, tagFilter],
   );
 
   const activeNote = useMemo(
@@ -333,6 +377,9 @@ export function useNotes(repository?: NoteRepository) {
     setQuery,
     filter,
     setFilter,
+    tagFilter,
+    setTagFilter,
+    importMarkdownFiles,
     calendarSystem,
     saveState,
     isLoading,

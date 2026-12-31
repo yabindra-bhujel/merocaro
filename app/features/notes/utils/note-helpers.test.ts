@@ -3,8 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { Note } from "../types";
 import {
   buildNoteMarkdown,
+  collectNoteTags,
   exportNoteAsMarkdown,
+  extractNoteTags,
   filterNotes,
+  parseMarkdownImport,
+  splitSearchHighlight,
   formatNoteDate,
   getChecklistLineToIndexMap,
   getChecklistStats,
@@ -41,6 +45,33 @@ describe("note-helpers", () => {
     ]);
 
     expect(sorted.map((n) => n.id)).toEqual(["pinned-new", "pinned-old", "new", "old"]);
+  });
+
+  it("extracts hashtags for tag filters", () => {
+    expect(extractNoteTags({ title: "Plan #work", content: "detail #finance" })).toEqual([
+      "finance",
+      "work",
+    ]);
+    expect(
+      collectNoteTags([makeNote({ title: "A #x" }), makeNote({ content: "#y task" })]),
+    ).toEqual(["x", "y"]);
+    expect(
+      filterNotes([makeNote({ title: "A", content: "#alpha" })], "", "all", "alpha"),
+    ).toHaveLength(1);
+    expect(
+      filterNotes([makeNote({ title: "A", content: "#alpha" })], "", "all", "beta"),
+    ).toHaveLength(0);
+  });
+
+  it("parses markdown imports and highlights search terms", () => {
+    expect(parseMarkdownImport("meeting.md", "# Standup\n\n- [ ] Ship")).toEqual({
+      title: "Standup",
+      content: "- [ ] Ship",
+    });
+    expect(splitSearchHighlight("Dashain plan", "plan")).toEqual([
+      { text: "Dashain ", match: false },
+      { text: "plan", match: true },
+    ]);
   });
 
   it("filters notes by query, pinned state, and checklists", () => {

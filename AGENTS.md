@@ -21,7 +21,7 @@
 - **Browser API safety**: Guard `window`, `document`, and `localStorage` access with `typeof window !== "undefined"` so static prerendering (`react-router.config.ts`) succeeds cleanly.
 - **Code splitting**: Import routes from specific feature entry points rather than wide barrels when splitting large dependencies (e.g., Markdown).
 - **Security**: Never add `rehype-raw` or unvalidated `href` schemes; validate links with explicit protocol allowlists (`http:`, `https:`, `mailto:`). Keep `COOP` / `COEP` headers intact in `vite.config.ts` and `public/_headers` for SQLite WASM + OPFS.
-- **Tests**: Write `*.test.ts` / `*.test.tsx` unit tests (Vitest + React Testing Library) for schemas, repositories, hooks, pure utilities, and key user flows.
+- **Tests**: Write `*.test.ts` / `*.test.tsx` unit tests (Vitest + React Testing Library) for schemas, repositories, hooks, pure utilities, and key user flows. Add Playwright E2E tests only for real-browser/persistence/backup flows (see [`e2e/README.md`](./e2e/README.md)).
 - **Commits**: Follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `perf:`, `chore:`, `docs:`).
 
 ## Verification

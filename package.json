@@ -1,12 +1,14 @@
 {
   "name": "merocaro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.2",
   "scripts": {
-    "build": "react-router build && node scripts/generate-sitemap.mjs",
+    "build": "react-router build && node scripts/generate-sitemap.mjs && node scripts/write-service-worker.mjs",
+    "test:e2e": "playwright test e2e/smoke.spec.ts",
+    "test:e2e:install": "playwright install --with-deps chromium",
     "deadcode": "knip",
     "dev": "react-router dev",
     "format": "prettier --write .",
@@ -38,6 +40,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.57.0",
     "@react-router/dev": "^8.5.5",
     "@tailwindcss/vite": "^4.2.2",
     "@testing-library/jest-dom": "^8.0.0",
