@@ -12,6 +12,7 @@ import {
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
 import { InfoHint } from "~/shared/components/info-hint";
+import { SegmentedControl } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import {
@@ -126,28 +127,12 @@ export function InterestView() {
               placeholder="12"
               className="h-8 w-20 bg-background font-mono text-xs tabular-nums"
             />
-            <div
-              role="group"
-              aria-label="Rate unit"
-              className="inline-flex h-8 items-center rounded-md border border-border bg-muted/40 p-0.5"
-            >
-              {RATE_UNITS.map((unit) => (
-                <button
-                  key={unit.value}
-                  type="button"
-                  aria-pressed={form.rateUnit === unit.value}
-                  onClick={() => setRateUnit(unit.value)}
-                  className={cn(
-                    "h-full rounded px-2 text-xs font-medium whitespace-nowrap transition-colors",
-                    form.rateUnit === unit.value
-                      ? "bg-background text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {unit.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              label="Rate unit"
+              options={RATE_UNITS}
+              value={form.rateUnit}
+              onChange={setRateUnit}
+            />
           </div>
         </div>
 
@@ -155,28 +140,12 @@ export function InterestView() {
           <span className="block text-[11px] font-medium text-muted-foreground">
             Method
           </span>
-          <div
-            role="group"
-            aria-label="Interest method"
-            className="inline-flex h-8 items-center rounded-md border border-border bg-muted/40 p-0.5"
-          >
-            {METHODS.map((method) => (
-              <button
-                key={method.value}
-                type="button"
-                aria-pressed={form.method === method.value}
-                onClick={() => updateField("method", method.value)}
-                className={cn(
-                  "h-full rounded px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                  form.method === method.value
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {method.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Interest method"
+            options={METHODS}
+            value={form.method}
+            onChange={(value) => updateField("method", value)}
+          />
         </div>
 
         {form.method === "compound" ? (
@@ -221,28 +190,12 @@ export function InterestView() {
           <span className="block text-[11px] font-medium text-muted-foreground">
             Period
           </span>
-          <div
-            role="group"
-            aria-label="Period mode"
-            className="inline-flex h-8 items-center rounded-md border border-border bg-muted/40 p-0.5"
-          >
-            {PERIOD_MODES.map((mode) => (
-              <button
-                key={mode.value}
-                type="button"
-                aria-pressed={form.periodMode === mode.value}
-                onClick={() => updateField("periodMode", mode.value)}
-                className={cn(
-                  "h-full rounded px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                  form.periodMode === mode.value
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Period mode"
+            options={PERIOD_MODES}
+            value={form.periodMode}
+            onChange={(value) => updateField("periodMode", value)}
+          />
         </div>
 
         {form.periodMode === "duration" ? (

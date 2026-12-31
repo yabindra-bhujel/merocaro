@@ -13,18 +13,32 @@ import {
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
 import { InfoHint } from "~/shared/components/info-hint";
+import {
+  SegmentedControl,
+  type SegmentedOption,
+} from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import {
   formatAmount,
   formatCurrency,
+  formatPercent,
   isInvalidAmountInput,
   type CurrencyNumberFormat,
 } from "../../utils/currency";
 import { TAX_RULES } from "../data/tax-rules";
 import { useSalaryTax } from "../hooks/use-salary-tax";
-import type { RemoteAreaCategory, SalaryTaxSlabBreakdown } from "../types";
+import type {
+  PayFrequency,
+  RemoteAreaCategory,
+  SalaryTaxSlabBreakdown,
+} from "../types";
 import { SalaryAmountField } from "./salary-amount-field";
+
+const FREQUENCY_OPTIONS: readonly SegmentedOption<PayFrequency>[] = [
+  { value: "monthly", label: "Monthly" },
+  { value: "annual", label: "Annual" },
+];
 
 const REMOTE_AREA_KEYS: readonly RemoteAreaCategory[] = [
   "none",
@@ -34,10 +48,6 @@ const REMOTE_AREA_KEYS: readonly RemoteAreaCategory[] = [
   "D",
   "E",
 ];
-
-function formatPercent(rate: number): string {
-  return `${Math.round(rate * 10000) / 100}%`;
-}
 
 function formatSlabRange(
   slab: SalaryTaxSlabBreakdown,
@@ -159,28 +169,13 @@ export function SalaryTaxView() {
               >
                 Salary (NPR)
               </Label>
-              <div
-                role="group"
-                aria-label="Pay frequency"
-                className="inline-flex rounded-md border border-border bg-muted/40 p-0.5"
-              >
-                {(["monthly", "annual"] as const).map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={form.frequency === option}
-                    onClick={() => setFrequency(option)}
-                    className={cn(
-                      "rounded px-2 py-0.5 text-[11px] font-medium transition-colors",
-                      form.frequency === option
-                        ? "bg-background text-foreground shadow-xs"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {option === "monthly" ? "Monthly" : "Annual"}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                label="Pay frequency"
+                options={FREQUENCY_OPTIONS}
+                value={form.frequency}
+                onChange={setFrequency}
+                size="sm"
+              />
             </div>
             <Input
               id="salary-amount"

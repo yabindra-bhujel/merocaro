@@ -4,6 +4,7 @@ import {
   formatAmount,
   formatAmountInput,
   formatCurrency,
+  formatPercent,
   isInvalidAmountInput,
   normalizeNonNegativeAmount,
   NUMBER_FORMAT_STORAGE_KEY,
@@ -85,5 +86,12 @@ describe("currency utilities", () => {
     expect(formatAmountInput("-50", "intl")).toBe("-50");
     expect(formatAmountInput("12.3.4", "intl")).toBe("12.3.4");
     expect(formatAmountInput(".", "intl")).toBe(".");
+  });
+
+  it("formats decimal ratios as percentage strings", () => {
+    expect(formatPercent(0)).toBe("0%");
+    expect(formatPercent(0.015)).toBe("1.5%");
+    expect(formatPercent(0.13)).toBe("13%");
+    expect(formatPercent(0.29)).toBe("29%");
   });
 });

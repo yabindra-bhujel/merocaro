@@ -13,10 +13,12 @@ import {
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
 import { InfoHint } from "~/shared/components/info-hint";
+import { SegmentedControl } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import {
   formatCurrency,
+  formatPercent,
   isInvalidAmountInput,
   parseAmountInput,
   type CurrencyNumberFormat,
@@ -34,10 +36,6 @@ const VAT_MODES: readonly { value: VatMode; label: string }[] = [
   { value: "extract", label: "Extract VAT" },
   { value: "none", label: "No VAT" },
 ];
-
-function formatPercent(rate: number): string {
-  return `${Math.round(rate * 10000) / 100}%`;
-}
 
 function buildVoucherSummary(
   result: VatTdsResult,
@@ -185,28 +183,12 @@ export function VatTdsView() {
           <span className="block text-[11px] font-medium text-muted-foreground">
             VAT Mode
           </span>
-          <div
-            role="group"
-            aria-label="VAT mode"
-            className="inline-flex h-8 items-center rounded-md border border-border bg-muted/40 p-0.5"
-          >
-            {VAT_MODES.map((mode) => (
-              <button
-                key={mode.value}
-                type="button"
-                aria-pressed={form.vatMode === mode.value}
-                onClick={() => updateField("vatMode", mode.value)}
-                className={cn(
-                  "h-full rounded px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                  form.vatMode === mode.value
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="VAT mode"
+            options={VAT_MODES}
+            value={form.vatMode}
+            onChange={(value) => updateField("vatMode", value)}
+          />
         </div>
 
         <div className="w-44 space-y-1">

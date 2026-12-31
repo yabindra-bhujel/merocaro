@@ -4,6 +4,7 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
+import { SegmentedControl } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import {
@@ -126,28 +127,12 @@ export function EmiView() {
               placeholder="10"
               className="h-8 w-24 bg-background font-mono text-xs tabular-nums"
             />
-            <div
-              role="group"
-              aria-label="Tenure unit"
-              className="inline-flex h-8 items-center rounded-md border border-border bg-muted/40 p-0.5"
-            >
-              {TENURE_UNITS.map((unit) => (
-                <button
-                  key={unit.value}
-                  type="button"
-                  aria-pressed={form.tenureUnit === unit.value}
-                  onClick={() => setTenureUnit(unit.value)}
-                  className={cn(
-                    "h-full rounded px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                    form.tenureUnit === unit.value
-                      ? "bg-background text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {unit.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              label="Tenure unit"
+              options={TENURE_UNITS}
+              value={form.tenureUnit}
+              onChange={setTenureUnit}
+            />
           </div>
         </div>
       </div>
@@ -226,28 +211,13 @@ export function EmiView() {
         <h2 className="text-xs font-bold tracking-wide text-foreground/90 uppercase">
           Schedule
         </h2>
-        <div
-          role="group"
-          aria-label="Schedule view"
-          className="inline-flex rounded-md border border-border bg-muted/40 p-0.5"
-        >
-          {SCHEDULE_VIEWS.map((view) => (
-            <button
-              key={view.value}
-              type="button"
-              aria-pressed={scheduleView === view.value}
-              onClick={() => setScheduleView(view.value)}
-              className={cn(
-                "rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors",
-                scheduleView === view.value
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {view.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Schedule view"
+          options={SCHEDULE_VIEWS}
+          value={scheduleView}
+          onChange={setScheduleView}
+          size="sm"
+        />
       </div>
 
       {/* Scrollable amortization table with sticky header and fixed totals footer */}

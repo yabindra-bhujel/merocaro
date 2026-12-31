@@ -147,6 +147,11 @@ export function formatAmountInput(
     : formattedInt;
 }
 
+/** Formats a decimal ratio (e.g. `0.015`) as a percentage string (`"1.5%"`). */
+export function formatPercent(rate: number): string {
+  return `${Math.round(rate * 10000) / 100}%`;
+}
+
 /** Returns true when a non-empty user input cannot be parsed as a non-negative amount. */
 export function isInvalidAmountInput(raw: string): boolean {
   return raw.trim().length > 0 && parseAmountInput(raw) === null;

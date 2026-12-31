@@ -1,4 +1,4 @@
-import { Calendar, Hash, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Calendar, Hash, Monitor, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 
 import { Switch } from "~/components/ui/switch";
@@ -22,13 +22,11 @@ import {
   type ThemePreference,
 } from "~/lib/preferences";
 import { cn } from "~/lib/utils";
+import {
+  SegmentedControl,
+  type SegmentedOption,
+} from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
-
-interface SegmentedOption<T extends string> {
-  value: T;
-  label: string;
-  icon?: LucideIcon;
-}
 
 const CALENDAR_OPTIONS: readonly SegmentedOption<CalendarSystemPreference>[] = [
   { value: "bs", label: "BS" },
@@ -45,50 +43,6 @@ const THEME_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
   { value: "dark", label: "Dark", icon: Moon },
   { value: "system", label: "System", icon: Monitor },
 ];
-
-interface SegmentedControlProps<T extends string> {
-  label: string;
-  options: readonly SegmentedOption<T>[];
-  value: T;
-  onChange: (value: T) => void;
-}
-
-function SegmentedControl<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: SegmentedControlProps<T>) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="inline-flex h-8 items-center rounded-lg border border-border bg-muted/50 p-0.5"
-    >
-      {options.map((option) => {
-        const Icon = option.icon;
-        const isActive = value === option.value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={isActive}
-            onClick={() => onChange(option.value)}
-            className={cn(
-              "inline-flex h-full items-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors",
-              isActive
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {Icon ? <Icon className="size-3.5" aria-hidden="true" /> : null}
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 export function SettingsView() {
   const [calendarSystem, setCalendarSystem] =
