@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, FileText, Pencil, Printer, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Copy, FileText, Pencil, Printer, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -50,13 +50,17 @@ export function InvoiceDetailView() {
     saveState,
     isLoading,
     error,
+    isDocumentDirty,
+    saveDocument,
     updateDocumentDraft,
     transitionStatus,
     convertDocument,
+    duplicateDocument,
     removeDocument,
   } = useInvoicing();
 
   const doc = documents.find((item) => item.id === docId) ?? null;
+  const docIsDirty = docId ? isDocumentDirty(docId) : false;
 
   const [pendingDelete, setPendingDelete] = useState<BusinessDocument | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -75,6 +79,19 @@ export function InvoiceDetailView() {
 
   useInvoicePrintBridge(Boolean(doc));
 
+  useEffect(() => {
+    if (!docIsDirty || typeof window === "undefined") {
+      return;
+    }
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [docIsDirty]);
+
   const handleChange = useCallback(
     (patch: Partial<BusinessDocUpdateInput>) => {
       if (!docId) {
@@ -90,7 +107,7 @@ export function InvoiceDetailView() {
       if (!doc) {
         return;
       }
-      const created = await convertDocument(doc, targetType);
+      const created = await convertDocument(doc, targetType, { saveDocId: doc.id });
       if (created) {
         navigate(`/invoices/${created.id}`);
       }
@@ -98,19 +115,42 @@ export function InvoiceDetailView() {
     [convertDocument, doc, navigate],
   );
 
+  const handleDuplicate = useCallback(async () => {
+    if (!doc) {
+      return;
+    }
+    const created = await duplicateDocument(doc, { saveDocId: doc.id });
+    if (created) {
+      navigate(`/invoices/${created.id}`);
+    }
+  }, [duplicateDocument, doc, navigate]);
+
   const handleTransition = useCallback(
     (nextStatus: BusinessDocStatus) => {
       if (!doc) {
         return;
       }
-      transitionStatus(doc.id, nextStatus);
+      void transitionStatus(doc.id, nextStatus);
     },
     [doc, transitionStatus],
   );
 
-  const handlePrint = useCallback(() => {
+  const handleSave = useCallback(async () => {
+    if (!docId) {
+      return;
+    }
+    await saveDocument(docId);
+  }, [docId, saveDocument]);
+
+  const handlePrint = useCallback(async () => {
+    if (docId && isDocumentDirty(docId)) {
+      const ok = await saveDocument(docId);
+      if (!ok) {
+        return;
+      }
+    }
     printInvoicePreview();
-  }, []);
+  }, [docId, isDocumentDirty, saveDocument]);
 
   async function confirmDelete() {
     if (!pendingDelete) {
@@ -218,23 +258,23 @@ export function InvoiceDetailView() {
             </div>
 
             <div className="flex w-full flex-wrap items-center justify-end gap-2 py-1.5 sm:w-auto sm:py-0">
-              {saveState !== "idle" ? (
-                <span
-                  className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground"
-                  aria-live="polite"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-1.5 rounded-full transition-colors",
-                      saveState === "saving"
-                        ? "animate-pulse bg-muted-foreground"
-                        : "bg-foreground/70",
-                    )}
-                  />
-                  {saveState === "saving" ? "Saving…" : "Saved"}
+              {docIsDirty ? (
+                <span className="text-[11px] text-amber-700 dark:text-amber-400">Unsaved</span>
+              ) : saveState === "saved" ? (
+                <span className="text-[11px] text-muted-foreground" aria-live="polite">
+                  Saved
                 </span>
               ) : null}
+
+              <Button
+                type="button"
+                size="sm"
+                className="h-7 text-xs"
+                disabled={!docIsDirty || saveState === "saving"}
+                onClick={() => void handleSave()}
+              >
+                {saveState === "saving" ? "Saving…" : "Save"}
+              </Button>
 
               {getValidTransitions(doc).map((nextStatus) => (
                 <Button
@@ -263,9 +303,25 @@ export function InvoiceDetailView() {
                 </Button>
               ))}
 
-              <Button type="button" size="sm" className="h-7 gap-1.5" onClick={handlePrint}>
+              <Button
+                type="button"
+                size="sm"
+                className="h-7 gap-1.5"
+                onClick={() => void handlePrint()}
+              >
                 <Printer className="size-3.5" aria-hidden="true" />
                 <span>Print / PDF</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1 text-xs"
+                onClick={() => void handleDuplicate()}
+              >
+                <Copy className="size-3" aria-hidden="true" />
+                <span>Duplicate</span>
               </Button>
 
               <Button

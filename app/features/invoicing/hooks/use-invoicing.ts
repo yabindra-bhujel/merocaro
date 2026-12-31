@@ -13,7 +13,10 @@ import {
 import { subscribeToPreferences } from "~/lib/preferences";
 
 import type { InvoiceRepository } from "../data/invoice-repository";
+import type { InvoiceSenderProfileRepository } from "../data/invoice-sender-profile-repository";
+import { emptyInvoiceSenderProfile } from "../data/invoice-sender-profile-schema";
 import { createSqliteInvoiceRepository } from "../data/sqlite-invoice-repository";
+import { createSqliteInvoiceSenderProfileRepository } from "../data/sqlite-invoice-sender-profile-repository";
 import { canTransitionStatus } from "../domain/document-policy";
 import {
   createEmptyLineItem,
@@ -23,12 +26,9 @@ import {
   type BusinessDocument,
   type InvoiceFilter,
 } from "../types";
+import { suggestDefaultDueDate } from "../utils/invoice-doc-dates";
 import { suggestNextDocNumber } from "../utils/invoice-math";
-import { readRememberedSender, saveRememberedSender } from "../utils/sender-memory";
-
 export type InvoiceSaveState = "idle" | "saving" | "saved";
-
-const SAVE_DEBOUNCE_MS = 350;
 
 function toUpdateInput(doc: BusinessDocument): BusinessDocUpdateInput {
   return {
@@ -49,10 +49,17 @@ function toUpdateInput(doc: BusinessDocument): BusinessDocUpdateInput {
   };
 }
 
-export function useInvoicing(repositoryOverride?: InvoiceRepository) {
+export function useInvoicing(
+  repositoryOverride?: InvoiceRepository,
+  senderProfileRepositoryOverride?: InvoiceSenderProfileRepository,
+) {
   const repository = useMemo(
     () => repositoryOverride ?? createSqliteInvoiceRepository(),
     [repositoryOverride],
+  );
+  const senderProfileRepository = useMemo(
+    () => senderProfileRepositoryOverride ?? createSqliteInvoiceSenderProfileRepository(),
+    [senderProfileRepositoryOverride],
   );
 
   const [documents, setDocuments] = useState<BusinessDocument[]>([]);
@@ -69,8 +76,9 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
   const [error, setError] = useState<string | null>(null);
 
   const documentsRef = useRef<BusinessDocument[]>([]);
-  const pendingUpdatesRef = useRef<Map<string, BusinessDocUpdateInput>>(new Map());
-  const saveTimerRef = useRef<number | null>(null);
+  const dirtyDocIdsRef = useRef<Set<string>>(new Set());
+  const docVersionRef = useRef<Map<string, number>>(new Map());
+  const [dirtyDocIds, setDirtyDocIds] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     documentsRef.current = documents;
@@ -112,67 +120,93 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
     };
   }, [repository]);
 
-  const flushPendingUpdates = useCallback(async () => {
-    if (saveTimerRef.current !== null) {
-      window.clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = null;
-    }
+  const bumpDocVersion = useCallback((id: string): number => {
+    const next = (docVersionRef.current.get(id) ?? 0) + 1;
+    docVersionRef.current.set(id, next);
+    return next;
+  }, []);
 
-    const entries = Array.from(pendingUpdatesRef.current.entries());
-    if (entries.length === 0) {
-      return;
+  const setDocDirty = useCallback((id: string, dirty: boolean) => {
+    const next = new Set(dirtyDocIdsRef.current);
+    if (dirty) {
+      next.add(id);
+    } else {
+      next.delete(id);
     }
-    pendingUpdatesRef.current.clear();
+    dirtyDocIdsRef.current = next;
+    setDirtyDocIds(next);
+  }, []);
 
-    try {
-      for (const [id, payload] of entries) {
-        const saved = await repository.update(id, payload);
-        setDocuments((prev) => prev.map((doc) => (doc.id === id ? saved : doc)));
-      }
-      setSaveState("saved");
-      setError(null);
-    } catch (err) {
-      console.error(err);
+  const markDocumentDirty = useCallback(
+    (id: string) => {
+      setDocDirty(id, true);
       setSaveState("idle");
-      setError("Could not save changes locally.");
-    }
-  }, [repository]);
-
-  useEffect(() => {
-    const pendingUpdates = pendingUpdatesRef.current;
-    return () => {
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
-      }
-      if (pendingUpdates.size > 0) {
-        void flushPendingUpdates();
-      }
-    };
-  }, [flushPendingUpdates]);
-
-  const scheduleSave = useCallback(
-    (id: string, payload: BusinessDocUpdateInput) => {
-      pendingUpdatesRef.current.set(id, payload);
-      setSaveState("saving");
-
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-      }
-
-      saveTimerRef.current = window.setTimeout(() => {
-        saveTimerRef.current = null;
-        void flushPendingUpdates();
-      }, SAVE_DEBOUNCE_MS);
     },
-    [flushPendingUpdates],
+    [setDocDirty],
+  );
+
+  const isDocumentDirty = useCallback((id: string) => dirtyDocIds.has(id), [dirtyDocIds]);
+
+  const saveDocument = useCallback(
+    async (id: string): Promise<boolean> => {
+      const current = documentsRef.current.find((doc) => doc.id === id);
+      if (!current) {
+        return false;
+      }
+
+      const savedVersion = docVersionRef.current.get(id) ?? 0;
+      setSaveState("saving");
+      try {
+        const saved = await repository.update(id, toUpdateInput(current));
+        const isLatest = (docVersionRef.current.get(id) ?? 0) === savedVersion;
+        if (isLatest) {
+          documentsRef.current = documentsRef.current.map((doc) => (doc.id === id ? saved : doc));
+          setDocuments((prev) => prev.map((doc) => (doc.id === id ? saved : doc)));
+          setDocDirty(id, false);
+          setSaveState("saved");
+        }
+        setError(null);
+        return true;
+      } catch (err) {
+        console.error(err);
+        if ((docVersionRef.current.get(id) ?? 0) === savedVersion) {
+          setSaveState("idle");
+        }
+        setError("Could not save document.");
+        return false;
+      }
+    },
+    [repository, setDocDirty],
+  );
+
+  const saveDocumentIfDirty = useCallback(
+    async (id: string | undefined): Promise<boolean> => {
+      if (!id || !dirtyDocIdsRef.current.has(id)) {
+        return true;
+      }
+      return saveDocument(id);
+    },
+    [saveDocument],
   );
 
   const createDocument = useCallback(
-    async (type: BusinessDocType = "invoice"): Promise<BusinessDocument | null> => {
+    async (
+      type: BusinessDocType = "invoice",
+      options?: { saveDocId?: string },
+    ): Promise<BusinessDocument | null> => {
+      const saved = await saveDocumentIfDirty(options?.saveDocId);
+      if (!saved) {
+        return null;
+      }
+
       try {
         const issueDate = getLocalTodayIso();
-        const sender = readRememberedSender();
+        let sender = emptyInvoiceSenderProfile();
+        try {
+          sender = await senderProfileRepository.get();
+        } catch (profileErr) {
+          console.warn("Could not load sender profile; using empty defaults.", profileErr);
+        }
         const docNumber = suggestNextDocNumber(type, documentsRef.current, issueDate);
 
         const created = await repository.create({
@@ -180,7 +214,7 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
           docNumber,
           status: "draft",
           issueDate,
-          dueDate: "",
+          dueDate: suggestDefaultDueDate(type, issueDate),
           from: sender.from,
           items: [createEmptyLineItem()],
           taxMode: type === "invoice" ? "add" : "none",
@@ -189,6 +223,7 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
           qrDataUrl: sender.qrDataUrl,
         });
 
+        documentsRef.current = [created, ...documentsRef.current];
         setDocuments((prev) => [created, ...prev]);
         setError(null);
         return created;
@@ -198,7 +233,7 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
         return null;
       }
     },
-    [repository],
+    [repository, saveDocumentIfDirty, senderProfileRepository],
   );
 
   const updateDocumentDraft = useCallback(
@@ -214,30 +249,28 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
         updatedAt: new Date().toISOString(),
       };
 
+      bumpDocVersion(id);
+      documentsRef.current = documentsRef.current.map((doc) => (doc.id === id ? nextDoc : doc));
       setDocuments((prev) => prev.map((doc) => (doc.id === id ? nextDoc : doc)));
-
-      if (
-        patch.from !== undefined ||
-        patch.paymentInfo !== undefined ||
-        patch.qrDataUrl !== undefined
-      ) {
-        saveRememberedSender({
-          from: nextDoc.from,
-          paymentInfo: nextDoc.paymentInfo,
-          qrDataUrl: nextDoc.qrDataUrl,
-        });
-      }
-
-      scheduleSave(id, toUpdateInput(nextDoc));
+      markDocumentDirty(id);
     },
-    [scheduleSave],
+    [bumpDocVersion, markDocumentDirty],
   );
 
-  const convertDocument = useCallback(
+  const createFromSource = useCallback(
     async (
       source: BusinessDocument,
-      targetType: BusinessDocType = "invoice",
+      targetType: BusinessDocType,
+      errorMessage: string,
+      options?: { saveDocId?: string },
     ): Promise<BusinessDocument | null> => {
+      const persisted = await saveDocumentIfDirty(options?.saveDocId);
+      if (!persisted) {
+        return null;
+      }
+
+      const latestSource = documentsRef.current.find((doc) => doc.id === source.id) ?? source;
+
       try {
         const issueDate = getLocalTodayIso();
         const docNumber = suggestNextDocNumber(targetType, documentsRef.current, issueDate);
@@ -246,50 +279,102 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
           docNumber,
           status: "draft",
           issueDate,
-          dueDate: "",
-          from: { ...source.from },
-          to: { ...source.to },
-          items: source.items.map((item) => ({
+          dueDate: suggestDefaultDueDate(targetType, issueDate),
+          from: { ...latestSource.from },
+          to: { ...latestSource.to },
+          items: latestSource.items.map((item) => ({
             ...item,
             id: createEmptyLineItem().id,
           })),
-          discountAmount: source.discountAmount,
-          taxMode: source.taxMode,
-          vatRate: source.vatRate,
-          paymentInfo: source.paymentInfo,
-          notes: source.notes,
-          qrDataUrl: source.qrDataUrl,
+          discountAmount: latestSource.discountAmount,
+          taxMode: latestSource.taxMode,
+          vatRate: latestSource.vatRate,
+          paymentInfo: latestSource.paymentInfo,
+          notes: latestSource.notes,
+          qrDataUrl: latestSource.qrDataUrl,
         });
 
+        documentsRef.current = [created, ...documentsRef.current];
         setDocuments((prev) => [created, ...prev]);
         setError(null);
         return created;
       } catch (err) {
         console.error(err);
-        setError(`Could not convert document to ${targetType}.`);
+        setError(errorMessage);
         return null;
       }
     },
-    [repository],
+    [repository, saveDocumentIfDirty],
+  );
+
+  const convertDocument = useCallback(
+    (
+      source: BusinessDocument,
+      targetType: BusinessDocType = "invoice",
+      options?: { saveDocId?: string },
+    ): Promise<BusinessDocument | null> =>
+      createFromSource(source, targetType, `Could not convert document to ${targetType}.`, options),
+    [createFromSource],
+  );
+
+  const duplicateDocument = useCallback(
+    (
+      source: BusinessDocument,
+      options?: { saveDocId?: string },
+    ): Promise<BusinessDocument | null> =>
+      createFromSource(source, source.type, "Could not duplicate document.", options),
+    [createFromSource],
   );
 
   const transitionStatus = useCallback(
-    (id: string, nextStatus: BusinessDocStatus): boolean => {
+    async (id: string, nextStatus: BusinessDocStatus): Promise<boolean> => {
       const current = documentsRef.current.find((doc) => doc.id === id);
       if (!current || !canTransitionStatus(current, nextStatus)) {
         return false;
       }
-      updateDocumentDraft(id, { status: nextStatus });
-      return true;
+
+      const nextDoc: BusinessDocument = {
+        ...current,
+        status: nextStatus,
+        updatedAt: new Date().toISOString(),
+      };
+
+      const savedVersion = bumpDocVersion(id);
+      documentsRef.current = documentsRef.current.map((doc) => (doc.id === id ? nextDoc : doc));
+      setDocuments((prev) => prev.map((doc) => (doc.id === id ? nextDoc : doc)));
+
+      setSaveState("saving");
+      try {
+        const saved = await repository.update(id, toUpdateInput(nextDoc));
+        if ((docVersionRef.current.get(id) ?? 0) === savedVersion) {
+          documentsRef.current = documentsRef.current.map((doc) => (doc.id === id ? saved : doc));
+          setDocuments((prev) => prev.map((doc) => (doc.id === id ? saved : doc)));
+          setDocDirty(id, false);
+          setSaveState("saved");
+        }
+        setError(null);
+        return true;
+      } catch (err) {
+        console.error(err);
+        if ((docVersionRef.current.get(id) ?? 0) === savedVersion) {
+          documentsRef.current = documentsRef.current.map((doc) => (doc.id === id ? current : doc));
+          setDocuments((prev) => prev.map((doc) => (doc.id === id ? current : doc)));
+          setSaveState("idle");
+        }
+        setError("Could not update document status.");
+        return false;
+      }
     },
-    [updateDocumentDraft],
+    [bumpDocVersion, repository, setDocDirty],
   );
 
   const removeDocument = useCallback(
     async (id: string): Promise<boolean> => {
-      pendingUpdatesRef.current.delete(id);
+      setDocDirty(id, false);
+      docVersionRef.current.delete(id);
       try {
         await repository.remove(id);
+        documentsRef.current = documentsRef.current.filter((doc) => doc.id !== id);
         setDocuments((prev) => prev.filter((doc) => doc.id !== id));
         setError(null);
         return true;
@@ -299,7 +384,7 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
         return false;
       }
     },
-    [repository],
+    [repository, setDocDirty],
   );
 
   const filteredDocuments = useMemo(() => {
@@ -336,10 +421,13 @@ export function useInvoicing(repositoryOverride?: InvoiceRepository) {
     isLoading,
     saveState,
     error,
+    isDocumentDirty,
+    saveDocument,
     createDocument,
     updateDocumentDraft,
     transitionStatus,
     convertDocument,
+    duplicateDocument,
     removeDocument,
   };
 }

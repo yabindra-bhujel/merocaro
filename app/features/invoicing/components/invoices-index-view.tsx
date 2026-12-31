@@ -1,5 +1,5 @@
-import { ArrowRight, FileText, Plus, Search, Trash2, X } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { ArrowRight, Copy, FileText, Plus, Search, Trash2, X } from "lucide-react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { Button } from "~/components/ui/button";
@@ -46,6 +46,7 @@ export function InvoicesIndexView() {
     error,
     createDocument,
     convertDocument,
+    duplicateDocument,
     removeDocument,
   } = useInvoicing();
 
@@ -53,28 +54,6 @@ export function InvoicesIndexView() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const todayIso = getLocalTodayIso();
-
-  const invoiceSummary = useMemo(() => {
-    let outstandingTotal = 0;
-    let overdueCount = 0;
-    let openInvoiceCount = 0;
-    for (const doc of documents) {
-      if (doc.type !== "invoice") {
-        continue;
-      }
-      const displayStatus = deriveDisplayStatus(doc, todayIso);
-      if (displayStatus === "paid" || displayStatus === "draft") {
-        continue;
-      }
-      const totals = calculateDocumentTotals(doc);
-      openInvoiceCount += 1;
-      outstandingTotal += totals.grandTotal;
-      if (displayStatus === "overdue") {
-        overdueCount += 1;
-      }
-    }
-    return { outstandingTotal, overdueCount, openInvoiceCount };
-  }, [documents, todayIso]);
 
   const handleCreate = useCallback(
     async (type: BusinessDocType) => {
@@ -94,6 +73,16 @@ export function InvoicesIndexView() {
       }
     },
     [convertDocument, navigate],
+  );
+
+  const handleDuplicate = useCallback(
+    async (doc: BusinessDocument) => {
+      const created = await duplicateDocument(doc);
+      if (created) {
+        navigate(`/invoices/${created.id}`);
+      }
+    },
+    [duplicateDocument, navigate],
   );
 
   async function confirmDelete() {
@@ -217,28 +206,6 @@ export function InvoicesIndexView() {
         </div>
       </div>
 
-      {invoiceSummary.openInvoiceCount > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/25 px-4 py-2 text-xs">
-          <span className="text-muted-foreground">
-            <span className="font-medium text-foreground">{invoiceSummary.openInvoiceCount}</span>{" "}
-            open invoice{invoiceSummary.openInvoiceCount === 1 ? "" : "s"}
-            {invoiceSummary.overdueCount > 0 ? (
-              <>
-                {" "}
-                ·{" "}
-                <span className="font-medium text-rose-600 dark:text-rose-400">
-                  {invoiceSummary.overdueCount} overdue
-                </span>
-              </>
-            ) : null}
-          </span>
-          <span className="font-mono font-semibold text-foreground tabular-nums">
-            Due{" "}
-            {formatCurrency(invoiceSummary.outstandingTotal, numberFormat, { fixedDecimals: true })}
-          </span>
-        </div>
-      ) : null}
-
       {error ? (
         <div
           role="alert"
@@ -355,6 +322,17 @@ export function InvoicesIndexView() {
                             type="button"
                             variant="ghost"
                             size="icon-xs"
+                            aria-label={`Duplicate ${getDocDisplayTitle(doc)}`}
+                            title="Duplicate"
+                            onClick={() => void handleDuplicate(doc)}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Copy className="size-3.5" aria-hidden="true" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
                             aria-label={`Delete ${getDocDisplayTitle(doc)}`}
                             onClick={() => setPendingDelete(doc)}
                             className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
@@ -461,6 +439,17 @@ export function InvoicesIndexView() {
                                   <ArrowRight className="size-3" aria-hidden="true" />
                                 </Button>
                               ) : null}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={`Duplicate ${getDocDisplayTitle(doc)}`}
+                                title="Duplicate"
+                                onClick={() => void handleDuplicate(doc)}
+                                className="text-muted-foreground hover:text-foreground"
+                              >
+                                <Copy className="size-3.5" aria-hidden="true" />
+                              </Button>
                               <Button
                                 type="button"
                                 variant="ghost"
