@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  filterVisibleNavItems,
   findNavItemByPath,
   SYSTEM_NAV_ITEMS,
   WORKSPACE_NAV_ITEMS,
@@ -52,5 +53,32 @@ describe("navigation config", () => {
     expect(findNavItemByPath("/settings")?.id).toBe("settings");
     expect(findNavItemByPath("/unknown")).toBeUndefined();
     expect(findNavItemByPath("/")).toBeUndefined();
+  });
+
+  it("filters hidden parents, children, and empties out parents with no visible children", () => {
+    const hideOneChild = filterVisibleNavItems(
+      WORKSPACE_NAV_ITEMS,
+      new Set(["vat-tds"]),
+    );
+    const finance = hideOneChild.find((item) => item.id === "finance");
+    expect(finance?.children?.map((child) => child.id)).toEqual([
+      "budget",
+      "salary-tax",
+      "loan-emi",
+    ]);
+
+    const hideAllFinanceChildren = filterVisibleNavItems(
+      WORKSPACE_NAV_ITEMS,
+      new Set(["budget", "salary-tax", "vat-tds", "loan-emi"]),
+    );
+    expect(
+      hideAllFinanceChildren.find((item) => item.id === "finance"),
+    ).toBeUndefined();
+
+    const hideParent = filterVisibleNavItems(
+      WORKSPACE_NAV_ITEMS,
+      new Set(["date-tools", "notes"]),
+    );
+    expect(hideParent.map((item) => item.id)).toEqual(["finance"]);
   });
 });
