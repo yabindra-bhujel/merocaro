@@ -6,7 +6,7 @@
   "type": "module",
   "packageManager": "pnpm@10.28.2",
   "scripts": {
-    "build": "react-router build && node scripts/generate-sitemap.mjs",
+    "build": "react-router build && node scripts/generate-sitemap.mjs && node scripts/write-service-worker.mjs",
     "test:e2e": "playwright test e2e/smoke.spec.ts",
     "test:e2e:install": "playwright install --with-deps chromium",
     "deadcode": "knip",

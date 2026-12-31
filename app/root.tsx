@@ -9,6 +9,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { PwaProvider } from "~/features/pwa/components/pwa-provider";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import {
   applyTheme,
@@ -64,7 +65,12 @@ export default function App() {
     };
   }, []);
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <PwaProvider />
+    </>
+  );
 }
 
 export function HydrateFallback() {
