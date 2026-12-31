@@ -1,3 +1,22 @@
-import { type RouteConfig, index } from "@react-router/dev/routes";
+import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
-export default [index("routes/home.tsx")] satisfies RouteConfig;
+export default [
+  layout("routes/layout.tsx", [
+    index("routes/home.tsx"),
+    route("calendar", "routes/calendar.tsx"),
+    route("date-tools", "routes/date-tools.tsx"),
+    route("date-tools/converter", "routes/date-tools-converter.tsx"),
+    route("date-tools/calculator", "routes/date-tools-calculator.tsx"),
+    route("budget", "routes/budget.tsx"),
+    route("budget/recurring", "routes/budget-recurring.tsx"),
+    route("budget/hisab", "routes/budget-hisab.tsx"),
+    route("finance/salary-tax", "routes/finance-salary-tax.tsx"),
+    route("finance/vat-tds", "routes/finance-vat-tds.tsx"),
+    route("finance/emi", "routes/finance-emi.tsx"),
+    route("finance/emi/interest", "routes/finance-interest.tsx"),
+    route("notes", "routes/notes.tsx"),
+    route("notes/:noteId", "routes/note-detail.tsx"),
+    route("settings", "routes/settings.tsx"),
+    route("about", "routes/about.tsx"),
+  ]),
+] satisfies RouteConfig;

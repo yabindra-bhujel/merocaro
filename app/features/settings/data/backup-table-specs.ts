@@ -1,0 +1,53 @@
+import {
+  BUDGET_ENTRY_COLUMNS_SQL,
+  BUDGET_LIMIT_COLUMNS_SQL,
+  CREATE_BUDGET_TABLES_SQL,
+} from "~/features/finance/budget/data/budget-schema";
+import {
+  CREATE_HISAB_TABLE_SQL,
+  HISAB_COLUMNS_SQL,
+} from "~/features/finance/budget/hisab/data/hisab-schema";
+import {
+  CREATE_RECURRING_TABLES_SQL,
+  RECURRING_COLUMNS_SQL,
+  RECURRING_LOG_COLUMNS_SQL,
+} from "~/features/finance/budget/recurring/data/recurring-schema";
+import { CREATE_NOTES_TABLE_SQL, NOTE_COLUMNS_SQL } from "~/features/notes/data/note-schema";
+import { splitSqlColumns, type BackupTableSpec } from "~/lib/db/backup";
+
+/**
+ * Single source of truth for local backup tables, derived directly from each
+ * feature's `*-schema.ts` DDL and column lists so backups never drift.
+ */
+export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
+  {
+    name: "notes",
+    columns: splitSqlColumns(NOTE_COLUMNS_SQL),
+    createSql: CREATE_NOTES_TABLE_SQL,
+  },
+  {
+    name: "budget_entries",
+    columns: splitSqlColumns(BUDGET_ENTRY_COLUMNS_SQL),
+    createSql: CREATE_BUDGET_TABLES_SQL,
+  },
+  {
+    name: "budget_limits",
+    columns: splitSqlColumns(BUDGET_LIMIT_COLUMNS_SQL),
+    createSql: CREATE_BUDGET_TABLES_SQL,
+  },
+  {
+    name: "budget_recurring_items",
+    columns: splitSqlColumns(RECURRING_COLUMNS_SQL),
+    createSql: CREATE_RECURRING_TABLES_SQL,
+  },
+  {
+    name: "budget_recurring_logs",
+    columns: splitSqlColumns(RECURRING_LOG_COLUMNS_SQL),
+    createSql: CREATE_RECURRING_TABLES_SQL,
+  },
+  {
+    name: "hisab_entries",
+    columns: splitSqlColumns(HISAB_COLUMNS_SQL),
+    createSql: CREATE_HISAB_TABLE_SQL,
+  },
+];

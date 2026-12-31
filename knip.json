@@ -1,4 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.mjs"]
+  "entry": ["scripts/*.mjs"],
+  "ignore": ["app/components/ui/**"],
+  "ignoreExportsUsedInFile": true
 }

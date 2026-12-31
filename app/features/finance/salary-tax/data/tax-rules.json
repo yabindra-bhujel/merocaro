@@ -1,0 +1,31 @@
+{
+  "slabs": [
+    { "upTo": 1000000, "rate": 0.01, "isSocialSecurityTax": true },
+    { "upTo": 1500000, "rate": 0.1 },
+    { "upTo": 2500000, "rate": 0.2 },
+    { "upTo": 4000000, "rate": 0.27 },
+    { "upTo": null, "rate": 0.29 }
+  ],
+  "deductions": {
+    "retirementCap": 500000,
+    "retirementIncomeFraction": 0.3333333333333333,
+    "lifeInsuranceCap": 40000,
+    "healthInsuranceCap": 20000,
+    "buildingInsuranceCap": 10000,
+    "donationCap": 100000,
+    "donationIncomeFraction": 0.05,
+    "remoteAreaDeductions": {
+      "none": 0,
+      "A": 50000,
+      "B": 40000,
+      "C": 30000,
+      "D": 20000,
+      "E": 10000
+    },
+    "disabilityFirstSlabMultiplier": 1.5,
+    "pensionFirstSlabFraction": 0.25,
+    "medicalCreditRate": 0.15,
+    "medicalCreditCap": 1500,
+    "femaleRebateRate": 0.1
+  }
+}

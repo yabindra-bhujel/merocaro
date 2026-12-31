@@ -1,87 +1,96 @@
-# Welcome to React Router!
+# merocaro
 
-A modern, production-ready template for building full-stack React applications using React Router.
-
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+A clean, local-first web workspace for Nepal date tools, finance calculators, budgets, and Markdown notes — live at [merocaro.com](https://merocaro.com).
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- **Date Tools**
+  - **Calendar** — Gregorian (AD) and Nepali Bikram Sambat (BS) calendar with Month, Year, and Nepali Fiscal Year views, Nepal public holidays (BS 2083/2084), live NPT clock, and keyboard shortcuts
+  - **Converter** — Accurate BS ↔ AD date conversion
+  - **Age & Duration** — Exact age and date duration/offset calculator across AD and BS
+- **Finance**
+  - **Budget** — Local-first monthly expense tracker with Recurring items and Hisab ledger
+  - **Salary & Tax** — Nepal monthly take-home salary, SSF/PF deductions, and income tax slab estimator
+  - **VAT & TDS** — Nepal 13% VAT (add/extract) and TDS withholding calculator
+  - **Loan & Interest** — Loan EMI repayment schedule and simple/compound interest (Byaj) calculator
+- **Notes** — Two-screen Markdown notes & checklists with SQLite OPFS storage, `react-markdown` + `remark-gfm` preview, interactive checklists, and `.md` export
+- **Settings** — Theme (Light / Dark / System), AD/BS calendar preference, number format (`1,00,000` / `100,000`), sidebar visibility toggles, persistent storage request (`navigator.storage.persist()`), and JSON backup export/import
+
+## Tech Stack
+
+- [React Router](https://reactrouter.com/) (framework mode, `ssr: false` with static prerendering for all static routes)
+- [React 19](https://react.dev/) & TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com/) & [shadcn/ui](https://ui.shadcn.com/)
+- [`@sqlite.org/sqlite-wasm`](https://github.com/sqlite/sqlite-wasm) + OPFS Web Worker (`app/lib/db/`)
+- [`nepali-date-converter`](https://github.com/subeshb1/Nepali-Date) for AD ↔ BS conversion
+- [`react-markdown`](https://github.com/remarkjs/react-markdown) & [`remark-gfm`](https://github.com/remarkjs/remark-gfm)
+- [Vitest](https://vitest.dev/), React Testing Library, ESLint, Prettier, Knip
 
 ## Getting Started
 
-### Installation
+```bash
+pnpm install
+pnpm dev
+```
 
-Install the dependencies:
+Open `http://localhost:5173`.
+
+## Scripts
 
 ```bash
-npm install
+pnpm dev           # Start the Vite dev server
+pnpm build         # Build static prerendered output + sitemap.xml into build/client
+pnpm typecheck     # Run React Router typegen and TypeScript checks
+pnpm lint          # Run ESLint
+pnpm format:check  # Check formatting with Prettier
+pnpm deadcode      # Check unused files, exports, and dependencies with Knip
+pnpm test          # Run Vitest unit and component tests
 ```
 
-### Development
-
-Start the development server with HMR:
+## Full Verification
 
 ```bash
-npm run dev
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm deadcode && pnpm test && pnpm build
 ```
 
-Your application will be available at `http://localhost:5173`.
+## Calendar Shortcuts
 
-## Building for Production
+| Key | Action |
+| --- | --- |
+| `M` | Switch to Month view |
+| `Y` | Switch to Year view |
+| `T` | Jump to Today |
+| `←` / `→` | Previous / Next month or year |
 
-Create a production build:
+## Local Storage, OPFS & Headers
 
-```bash
-npm run build
+Notes, budgets, recurring items, and hisab entries are stored locally in the browser via SQLite WASM + OPFS (`/slate.sqlite3`). To keep OPFS enabled, both `vite.config.ts` and `public/_headers` send:
+
+```text
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
 ```
 
-## Deployment
+Users can also request browser persistent storage and export/import full JSON backups from **Settings → Data & Backup**.
 
-### Docker Deployment
+## Project Structure
 
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
+```text
+app/
+  components/ui/             # shadcn/ui primitives
+  features/
+    workspace-shell/         # Collapsible left sidebar and navigation
+    date-tools/              # Calendar, BS/AD converter, age & duration
+    finance/                 # Budget, salary & tax, VAT & TDS, loan & interest
+    notes/                   # Markdown notes index, editor, GFM preview, SQLite repo
+    settings/                # Preferences, data backup/restore, version display
+  lib/                       # Shared helpers (db/, seo.ts, preferences.ts, nepali-date.ts)
+  shared/components/         # Shared domain-neutral UI components
+  routes/                    # Thin React Router route entries
+scripts/
+  generate-sitemap.mjs       # Build-time sitemap.xml generator
 ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
+## License
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+Licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)**. See [`LICENSE`](./LICENSE) for details.

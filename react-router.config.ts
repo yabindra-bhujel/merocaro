@@ -1,7 +1,23 @@
 import type { Config } from "@react-router/dev/config";
 
 export default {
-  // Config options...
-  // Server-side render by default, to enable SPA mode set this to `false`
-  ssr: true,
+  // Statically prerender all static routes for full SEO/OGP support while
+  // keeping SPA fallback (__spa-fallback.html) for dynamic routes like /notes/:noteId.
+  ssr: false,
+  prerender: [
+    "/",
+    "/calendar",
+    "/date-tools/converter",
+    "/date-tools/calculator",
+    "/budget",
+    "/budget/recurring",
+    "/budget/hisab",
+    "/finance/salary-tax",
+    "/finance/vat-tds",
+    "/finance/emi",
+    "/finance/emi/interest",
+    "/notes",
+    "/settings",
+    "/about",
+  ],
 } satisfies Config;
