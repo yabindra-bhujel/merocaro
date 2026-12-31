@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, NotebookPen, Plus } from "lucide-react";
 
@@ -7,7 +7,7 @@ import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { useNotes } from "../hooks/use-notes";
 import type { Note, NoteEditorMode, NoteUpdateInput } from "../types";
-import { exportNoteAsMarkdown } from "../utils/note-helpers";
+import { exportNoteAsMarkdown, getNoteDisplayTitle } from "../utils/note-helpers";
 import { NoteDeleteDialog } from "./note-delete-dialog";
 import { NoteEditor } from "./note-editor";
 
@@ -37,6 +37,17 @@ export function NoteDetailView() {
   } = useNotes();
 
   const note = notes.find((item) => item.id === noteId) ?? null;
+
+  useEffect(() => {
+    if (!note) {
+      return;
+    }
+    const previousTitle = document.title;
+    document.title = `${getNoteDisplayTitle(note)} · Notes · Slate`;
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [note]);
 
   const [manualMode, setManualMode] = useState<{
     noteId: string | undefined;
