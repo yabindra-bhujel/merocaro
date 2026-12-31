@@ -21,9 +21,12 @@ import {
   saveTheme,
   type ThemePreference,
 } from "~/lib/preferences";
+import { APP_VERSION } from "~/lib/app-version";
 import { cn } from "~/lib/utils";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
+
+import { DataBackupSection } from "./data-backup-section";
 
 const CALENDAR_OPTIONS: readonly SegmentedOption<CalendarSystemPreference>[] = [
   { value: "bs", label: "BS" },
@@ -257,6 +260,12 @@ export function SettingsView() {
               })}
             </div>
           </section>
+
+          <DataBackupSection />
+
+          <footer className="border-t border-border pt-4 font-mono text-[11px] text-muted-foreground tabular-nums">
+            merocaro v{APP_VERSION}
+          </footer>
         </div>
       </div>
     </WorkspaceFrame>

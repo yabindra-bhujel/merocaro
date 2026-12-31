@@ -28,6 +28,9 @@ function isRouteActive(activePath: string, itemPath: string): boolean {
   return activePath === itemPath || activePath.startsWith(`${itemPath}/`);
 }
 
+const ACTIVE_ITEM_CLASS =
+  "text-sidebar-foreground/80 [&>svg]:text-muted-foreground data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground data-active:[&>svg]:text-sidebar-accent-foreground data-active:hover:bg-sidebar-accent data-active:hover:text-sidebar-accent-foreground";
+
 interface SidebarCollapsibleItemProps {
   item: AppNavItem;
   activePath: string;
@@ -51,8 +54,8 @@ function SidebarCollapsibleItem({ item, activePath }: SidebarCollapsibleItemProp
   }
 
   const activeParentClass = isChildRouteActive
-    ? "font-medium text-sidebar-foreground group-data-[collapsible=icon]:bg-sidebar-primary group-data-[collapsible=icon]:text-sidebar-primary-foreground"
-    : undefined;
+    ? "font-medium text-sidebar-foreground group-data-[collapsible=icon]:bg-sidebar-accent group-data-[collapsible=icon]:text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg]:text-sidebar-accent-foreground"
+    : "text-sidebar-foreground/85 [&>svg]:text-muted-foreground";
 
   return (
     <SidebarMenuItem>
@@ -89,7 +92,7 @@ function SidebarCollapsibleItem({ item, activePath }: SidebarCollapsibleItemProp
       )}
 
       {isOpen ? (
-        <SidebarMenuSub id={submenuId}>
+        <SidebarMenuSub id={submenuId} className="mb-1.5">
           {item.children?.map((child) => {
             const ChildIcon = child.icon;
             const isChildActive = isRouteActive(activePath, child.to);
@@ -99,7 +102,7 @@ function SidebarCollapsibleItem({ item, activePath }: SidebarCollapsibleItemProp
                 <SidebarMenuSubButton
                   asChild
                   isActive={isChildActive}
-                  className="data-active:bg-sidebar-primary data-active:font-medium data-active:text-sidebar-primary-foreground data-active:hover:bg-sidebar-primary data-active:hover:text-sidebar-primary-foreground"
+                  className={ACTIVE_ITEM_CLASS}
                 >
                   <Link
                     to={child.to}
@@ -140,7 +143,7 @@ export function SidebarNavGroup({ label, items, activePath }: SidebarNavGroupPro
                   asChild
                   isActive={isActive}
                   tooltip={item.label}
-                  className="data-active:bg-sidebar-primary data-active:font-medium data-active:text-sidebar-primary-foreground data-active:hover:bg-sidebar-primary data-active:hover:text-sidebar-primary-foreground"
+                  className={ACTIVE_ITEM_CLASS}
                 >
                   <Link
                     to={item.to}

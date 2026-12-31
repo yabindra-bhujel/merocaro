@@ -20,6 +20,8 @@ export interface AppliedLogRow extends Record<string, unknown> {
 export const RECURRING_COLUMNS_SQL =
   "id, title, category, amount, day_of_month, active, note, created_at, updated_at";
 
+export const RECURRING_LOG_COLUMNS_SQL = "recurring_id, period_key, applied_at";
+
 export const CREATE_RECURRING_TABLES_SQL = `
   CREATE TABLE IF NOT EXISTS budget_recurring_items (
     id TEXT PRIMARY KEY,

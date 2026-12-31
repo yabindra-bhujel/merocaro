@@ -22,6 +22,8 @@ const DEFAULT_CATEGORY = "Other";
 export const BUDGET_ENTRY_COLUMNS_SQL =
   "id, date, title, category, amount, note, created_at, updated_at";
 
+export const BUDGET_LIMIT_COLUMNS_SQL = "period_key, amount";
+
 export const CREATE_BUDGET_TABLES_SQL = `
   CREATE TABLE IF NOT EXISTS budget_entries (
     id TEXT PRIMARY KEY,
