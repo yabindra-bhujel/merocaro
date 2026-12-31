@@ -1,6 +1,8 @@
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, Command, X } from "lucide-react";
 import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
+
+import { Button } from "~/components/ui/button";
 
 import { SidebarProvider } from "~/components/ui/sidebar";
 import { getDatabaseStorageMode, subscribeToDatabaseStorageMode } from "~/lib/db/sqlite-client";
@@ -9,6 +11,7 @@ import { AppSidebar } from "./app-sidebar";
 
 interface AppShellProps {
   children: ReactNode;
+  onOpenCommandPalette?: () => void;
 }
 
 const SIDEBAR_STYLE = {
@@ -20,7 +23,7 @@ function getServerStorageMode() {
   return "unknown" as const;
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, onOpenCommandPalette }: AppShellProps) {
   const storageMode = useSyncExternalStore(
     subscribeToDatabaseStorageMode,
     getDatabaseStorageMode,
@@ -46,6 +49,24 @@ export function AppShell({ children }: AppShellProps) {
         tabIndex={-1}
         className="scroll-region flex min-w-0 flex-1 flex-col overflow-hidden bg-background"
       >
+        {onOpenCommandPalette ? (
+          <div className="flex shrink-0 items-center justify-end border-b border-border bg-muted/15 px-3 py-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1.5 text-xs text-muted-foreground"
+              onClick={onOpenCommandPalette}
+            >
+              <Command className="size-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Command palette</span>
+              <kbd className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                ⌘K
+              </kbd>
+            </Button>
+          </div>
+        ) : null}
+
         {showTempStorageWarning ? (
           <div
             role="alert"
