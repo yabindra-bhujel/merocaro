@@ -50,21 +50,38 @@ export function normalizeNonNegativeAmount(raw: number): number {
   return roundRupees(raw);
 }
 
+const NEPAL_FIXED_FORMATTER = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const INTL_FIXED_FORMATTER = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export function formatAmount(
   amount: number,
   format: CurrencyNumberFormat,
+  options?: { fixedDecimals?: boolean },
 ): string {
-  const formatter =
-    format === "nepal" ? NEPAL_NUMBER_FORMATTER : INTL_NUMBER_FORMATTER;
+  const formatter = options?.fixedDecimals
+    ? format === "nepal"
+      ? NEPAL_FIXED_FORMATTER
+      : INTL_FIXED_FORMATTER
+    : format === "nepal"
+      ? NEPAL_NUMBER_FORMATTER
+      : INTL_NUMBER_FORMATTER;
   return formatter.format(Number.isFinite(amount) ? amount : 0);
 }
 
 export function formatCurrency(
   amount: number,
   format: CurrencyNumberFormat,
+  options?: { fixedDecimals?: boolean },
 ): string {
   const abs = Math.abs(Number.isFinite(amount) ? amount : 0);
-  const formatted = formatAmount(abs, format);
+  const formatted = formatAmount(abs, format, options);
   return amount < 0 ? `-Rs. ${formatted}` : `Rs. ${formatted}`;
 }
 

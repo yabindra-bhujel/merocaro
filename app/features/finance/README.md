@@ -9,15 +9,14 @@ app/features/finance/
   budget/          # Monthly expense sheet, Recurring, and Hisab (SQLite WASM + OPFS, AD ↔ BS periods)
   salary-tax/      # Gross-to-net salary, Nepal tax slabs (data/tax-rules.json), SSF/EPF/CIT, rebates
   vat-tds/         # VAT (13%) add/extract and TDS withholding (data/tds-rates.json)
+  emi/             # Reducing-balance Loan / EMI calculator and amortization schedule
   components/      # Shared Finance shell components (e.g., FinancePlaceholderView)
   utils/           # Shared NPR currency formatting/parsing (currency.ts)
   index.ts         # Public exports
 ```
 
-Planned tool subfolders (wired as placeholder routes under the collapsible
-`Finance` menu in `workspace-shell/config/navigation.ts`):
-
-- `emi/` — Loan / EMI monthly payment, total interest, and amortization schedule
+All planned Finance tools are now implemented under the collapsible `Finance`
+menu in `workspace-shell/config/navigation.ts`.
 
 ## Conventions
 
