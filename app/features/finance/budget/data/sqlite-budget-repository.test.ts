@@ -84,4 +84,37 @@ describe("createSqliteBudgetRepository", () => {
     await repo.setBudgetLimit("bs-2083-09", null);
     expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM budget_limits");
   });
+
+  it("normalizes empty categories and invalid/negative amounts", async () => {
+    const fake = createFakeDb();
+    const repo = createSqliteBudgetRepository(fake.db);
+
+    const created = await repo.createEntry({
+      date: "2026-12-30",
+      title: "Misc",
+      category: "   ",
+      amount: -250,
+      note: "",
+    });
+    expect(created.category).toBe("Other");
+    expect(created.amount).toBe(0);
+
+    const rounded = await repo.createEntry({
+      date: "2026-12-30",
+      title: "Tea",
+      category: "Food",
+      amount: 12.345,
+      note: "",
+    });
+    expect(rounded.amount).toBe(12.35);
+
+    const nanAmount = await repo.createEntry({
+      date: "2026-12-30",
+      title: "Bad",
+      category: "Food",
+      amount: Number.NaN,
+      note: "",
+    });
+    expect(nanAmount.amount).toBe(0);
+  });
 });

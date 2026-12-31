@@ -1,4 +1,7 @@
-import type { SqlDatabase } from "~/lib/db/database";
+import {
+  createSchemaInitializer,
+  type SqlDatabase,
+} from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
 
 import type { Note, NoteCreateInput, NoteUpdateInput } from "../types";
@@ -40,18 +43,9 @@ function mapNoteRow(row: NoteRow): Note {
 export function createSqliteNoteRepository(
   database: SqlDatabase = getLocalDatabase(),
 ): NoteRepository {
-  let schemaReady: Promise<void> | null = null;
-
-  function ensureSchema(): Promise<void> {
-    if (!schemaReady) {
-      schemaReady = database.exec(CREATE_TABLE_SQL).catch((error) => {
-        schemaReady = null;
-        throw error;
-      });
-    }
-
-    return schemaReady;
-  }
+  const ensureSchema = createSchemaInitializer(() =>
+    database.exec(CREATE_TABLE_SQL),
+  );
 
   async function getById(id: string): Promise<Note> {
     const rows = await database.query<NoteRow>(

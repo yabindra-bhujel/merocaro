@@ -1,4 +1,7 @@
-import type { SqlDatabase } from "~/lib/db/database";
+import {
+  createSchemaInitializer,
+  type SqlDatabase,
+} from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
 
 import type { BudgetEntry, BudgetEntryInput } from "../types";
@@ -20,6 +23,8 @@ interface BudgetLimitRow extends Record<string, unknown> {
   amount: number;
 }
 
+const DEFAULT_CATEGORY = "Other";
+
 const ENTRY_COLUMNS_SQL =
   "id, date, title, category, amount, note, created_at, updated_at";
 
@@ -29,6 +34,7 @@ const CREATE_TABLES_SQL = `
     date TEXT NOT NULL,
     title TEXT NOT NULL,
     category TEXT NOT NULL DEFAULT 'Other',
+    -- Legacy column retained for compatibility with existing local OPFS databases.
     type TEXT NOT NULL DEFAULT 'expense',
     amount REAL NOT NULL DEFAULT 0,
     note TEXT NOT NULL DEFAULT '',
@@ -42,13 +48,25 @@ const CREATE_TABLES_SQL = `
   );
 `;
 
+function normalizeCategory(raw: string | null | undefined): string {
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : DEFAULT_CATEGORY;
+}
+
+function normalizeEntryAmount(raw: number): number {
+  if (!Number.isFinite(raw) || raw < 0) {
+    return 0;
+  }
+  return Math.round(raw * 100) / 100;
+}
+
 function mapEntryRow(row: BudgetEntryRow): BudgetEntry {
   return {
     id: row.id,
     date: row.date,
     title: row.title,
-    category: row.category || "Other",
-    amount: Number(row.amount) || 0,
+    category: normalizeCategory(row.category),
+    amount: normalizeEntryAmount(Number(row.amount)),
     note: row.note ?? "",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -58,18 +76,9 @@ function mapEntryRow(row: BudgetEntryRow): BudgetEntry {
 export function createSqliteBudgetRepository(
   database: SqlDatabase = getLocalDatabase(),
 ): BudgetRepository {
-  let schemaReady: Promise<void> | null = null;
-
-  function ensureSchema(): Promise<void> {
-    if (!schemaReady) {
-      schemaReady = database.exec(CREATE_TABLES_SQL).catch((error) => {
-        schemaReady = null;
-        throw error;
-      });
-    }
-
-    return schemaReady;
-  }
+  const ensureSchema = createSchemaInitializer(() =>
+    database.exec(CREATE_TABLES_SQL),
+  );
 
   async function getEntryById(id: string): Promise<BudgetEntry> {
     const rows = await database.query<BudgetEntryRow>(
@@ -87,6 +96,7 @@ export function createSqliteBudgetRepository(
   return {
     async listEntries(): Promise<BudgetEntry[]> {
       await ensureSchema();
+      // Exclude legacy 'income' rows from older builds while preserving the column on disk.
       const rows = await database.query<BudgetEntryRow>(
         `SELECT ${ENTRY_COLUMNS_SQL}
          FROM budget_entries
@@ -103,8 +113,8 @@ export function createSqliteBudgetRepository(
         id: crypto.randomUUID(),
         date: input.date,
         title: input.title,
-        category: input.category || "Other",
-        amount: input.amount,
+        category: normalizeCategory(input.category),
+        amount: normalizeEntryAmount(input.amount),
         note: input.note,
         createdAt: now,
         updatedAt: now,
@@ -140,8 +150,8 @@ export function createSqliteBudgetRepository(
         [
           input.date,
           input.title,
-          input.category || "Other",
-          input.amount,
+          normalizeCategory(input.category),
+          normalizeEntryAmount(input.amount),
           input.note,
           new Date().toISOString(),
           id,
@@ -163,7 +173,7 @@ export function createSqliteBudgetRepository(
       );
       const limits: Record<string, number> = {};
       for (const row of rows) {
-        limits[row.period_key] = Number(row.amount) || 0;
+        limits[row.period_key] = normalizeEntryAmount(Number(row.amount));
       }
       return limits;
     },
@@ -185,7 +195,7 @@ export function createSqliteBudgetRepository(
         `INSERT INTO budget_limits (period_key, amount)
          VALUES (?, ?)
          ON CONFLICT(period_key) DO UPDATE SET amount = excluded.amount`,
-        [periodKey, amount],
+        [periodKey, normalizeEntryAmount(amount)],
       );
     },
   };

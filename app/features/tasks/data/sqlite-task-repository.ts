@@ -1,4 +1,7 @@
-import type { SqlDatabase } from "~/lib/db/database";
+import {
+  createSchemaInitializer,
+  type SqlDatabase,
+} from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
 
 import type {
@@ -85,49 +88,38 @@ function mapRow(row: TaskRow): Task {
 export function createSqliteTaskRepository(
   database: SqlDatabase = getLocalDatabase(),
 ): TaskRepository {
-  let schemaReady: Promise<void> | null = null;
+  const ensureSchema = createSchemaInitializer(async () => {
+    await database.exec(CREATE_TABLE_SQL);
 
-  function ensureSchema(): Promise<void> {
-    if (!schemaReady) {
-      schemaReady = (async () => {
-        await database.exec(CREATE_TABLE_SQL);
+    const columns = await database.query<TableInfoRow>(
+      `PRAGMA table_info(tasks)`,
+    );
+    const names = new Set(columns.map((column) => column.name));
 
-        const columns = await database.query<TableInfoRow>(
-          `PRAGMA table_info(tasks)`,
-        );
-        const names = new Set(columns.map((column) => column.name));
-
-        if (!names.has("description")) {
-          await database.exec(
-            `ALTER TABLE tasks ADD COLUMN description TEXT NOT NULL DEFAULT ''`,
-          );
-        }
-        if (!names.has("status")) {
-          await database.exec(
-            `ALTER TABLE tasks ADD COLUMN status TEXT NOT NULL DEFAULT 'todo'`,
-          );
-          await database.exec(
-            `UPDATE tasks SET status = 'done' WHERE completed = 1`,
-          );
-        }
-        if (!names.has("priority")) {
-          await database.exec(
-            `ALTER TABLE tasks ADD COLUMN priority TEXT NOT NULL DEFAULT 'medium'`,
-          );
-        }
-        if (!names.has("issue_number")) {
-          await database.exec(
-            `ALTER TABLE tasks ADD COLUMN issue_number INTEGER NOT NULL DEFAULT 1`,
-          );
-        }
-      })().catch((error) => {
-        schemaReady = null;
-        throw error;
-      });
+    if (!names.has("description")) {
+      await database.exec(
+        `ALTER TABLE tasks ADD COLUMN description TEXT NOT NULL DEFAULT ''`,
+      );
     }
-
-    return schemaReady;
-  }
+    if (!names.has("status")) {
+      await database.exec(
+        `ALTER TABLE tasks ADD COLUMN status TEXT NOT NULL DEFAULT 'todo'`,
+      );
+      await database.exec(
+        `UPDATE tasks SET status = 'done' WHERE completed = 1`,
+      );
+    }
+    if (!names.has("priority")) {
+      await database.exec(
+        `ALTER TABLE tasks ADD COLUMN priority TEXT NOT NULL DEFAULT 'medium'`,
+      );
+    }
+    if (!names.has("issue_number")) {
+      await database.exec(
+        `ALTER TABLE tasks ADD COLUMN issue_number INTEGER NOT NULL DEFAULT 1`,
+      );
+    }
+  });
 
   async function getById(id: string): Promise<Task> {
     const rows = await database.query<TaskRow>(
