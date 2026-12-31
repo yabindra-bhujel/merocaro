@@ -245,7 +245,7 @@ export function SettingsView() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 sm:col-span-2"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3"
                   >
                     <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                       <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
