@@ -8,26 +8,26 @@ describe("buildPageMeta", () => {
       title: "Nepali Calendar",
       description: "BS and AD calendar with Nepal holidays.",
       path: "/calendar",
-      siteUrl: "https://slate.example.com/",
+      siteUrl: "https://merocaro.com/",
     });
 
-    expect(meta).toContainEqual({ title: "Nepali Calendar · Slate" });
+    expect(meta).toContainEqual({ title: "Nepali Calendar · merocaro" });
     expect(meta).toContainEqual({
       name: "description",
       content: "BS and AD calendar with Nepal holidays.",
     });
     expect(meta).toContainEqual({
       property: "og:url",
-      content: "https://slate.example.com/calendar",
+      content: "https://merocaro.com/calendar",
     });
     expect(meta).toContainEqual({
       tagName: "link",
       rel: "canonical",
-      href: "https://slate.example.com/calendar",
+      href: "https://merocaro.com/calendar",
     });
     expect(meta).toContainEqual({
       property: "og:image",
-      content: "https://slate.example.com/og-image.png",
+      content: "https://merocaro.com/og-image.png",
     });
     expect(meta).toContainEqual({
       name: "twitter:card",
@@ -38,18 +38,35 @@ describe("buildPageMeta", () => {
     ).toBeUndefined();
   });
 
-  it("omits canonical and og:url when siteUrl is not configured", () => {
+  it("defaults to https://merocaro.com when siteUrl is not overridden", () => {
     const meta = buildPageMeta({
-      title: "Slate",
+      title: "merocaro",
       path: "/",
-      siteUrl: "",
     });
 
-    expect(meta).toContainEqual({ title: "Slate" });
+    expect(meta).toContainEqual({ title: "merocaro" });
     expect(meta).toContainEqual({
       name: "description",
       content: DEFAULT_DESCRIPTION,
     });
+    expect(meta).toContainEqual({
+      property: "og:image",
+      content: "https://merocaro.com/og-image.png",
+    });
+    expect(meta).toContainEqual({
+      tagName: "link",
+      rel: "canonical",
+      href: "https://merocaro.com/",
+    });
+  });
+
+  it("omits canonical and og:url when siteUrl is explicitly empty", () => {
+    const meta = buildPageMeta({
+      title: "merocaro",
+      path: "/",
+      siteUrl: "",
+    });
+
     expect(meta).toContainEqual({
       property: "og:image",
       content: "/og-image.png",
@@ -62,13 +79,13 @@ describe("buildPageMeta", () => {
     ).toBeUndefined();
   });
 
-  it("marks private local-first routes as noindex without canonical", () => {
+  it("marks routes as noindex without canonical when explicitly requested", () => {
     const meta = buildPageMeta({
-      title: "Notes",
-      description: "Private local Markdown notes.",
-      path: "/notes",
+      title: "Private",
+      description: "Private view.",
+      path: "/private",
       noindex: true,
-      siteUrl: "https://slate.example.com",
+      siteUrl: "https://merocaro.com",
     });
 
     expect(meta).toContainEqual({ name: "robots", content: "noindex, nofollow" });
@@ -82,7 +99,7 @@ describe("buildPageMeta", () => {
       title: "EMI Calculator Nepal",
       description: "Free loan EMI calculator.",
       path: "/finance/emi",
-      siteUrl: "https://slate.example.com",
+      siteUrl: "https://merocaro.com",
       applicationCategory: "FinanceApplication",
       faq: [
         {
@@ -100,7 +117,7 @@ describe("buildPageMeta", () => {
     expect(ldJsonEntries[0]["script:ld+json"]).toMatchObject({
       "@type": "WebApplication",
       applicationCategory: "FinanceApplication",
-      url: "https://slate.example.com/finance/emi",
+      url: "https://merocaro.com/finance/emi",
     });
     expect(ldJsonEntries[1]["script:ld+json"]).toMatchObject({
       "@type": "FAQPage",

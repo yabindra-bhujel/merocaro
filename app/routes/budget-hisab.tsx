@@ -5,7 +5,7 @@ export function meta() {
   return buildPageMeta({
     title: "Hisab Ledger · Budget",
     description:
-      "Track personal loans, shared expenses, and settlements locally in your browser with Slate.",
+      "Track personal loans, shared expenses, and settlements locally in your browser with merocaro.",
     path: "/budget/hisab",
     applicationCategory: "FinanceApplication",
   });

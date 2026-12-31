@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Uncomment and replace with your production URL when deployed:
-# Sitemap: https://your-domain.example/sitemap.xml
+Sitemap: https://merocaro.com/sitemap.xml

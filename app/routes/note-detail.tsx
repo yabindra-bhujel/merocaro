@@ -5,7 +5,7 @@ export function meta() {
   return buildPageMeta({
     title: "Note",
     description:
-      "Local-first Markdown note editor with interactive checklists and GFM preview in Slate.",
+      "Local-first Markdown note editor with interactive checklists and GFM preview in merocaro.",
     path: "/notes",
   });
 }

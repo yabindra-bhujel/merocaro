@@ -37,15 +37,16 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" variant="sidebar">
       <SidebarHeader className="h-12 flex-row items-center justify-between border-b border-sidebar-border px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-        <div className="flex items-center gap-2.5 overflow-hidden group-data-[collapsible=icon]:hidden">
-          <span
-            className="flex size-6 shrink-0 items-center justify-center rounded-md bg-foreground text-xs font-semibold text-background"
-            aria-hidden="true"
-          >
-            S
-          </span>
+        <div className="flex items-center gap-2 overflow-hidden group-data-[collapsible=icon]:hidden">
+          <img
+            src="/icon-192.png"
+            alt=""
+            width={22}
+            height={22}
+            className="size-[22px] shrink-0 rounded-md"
+          />
           <span className="truncate text-sm font-semibold tracking-tight text-sidebar-foreground">
-            Slate
+            merocaro
           </span>
         </div>
 

@@ -5,7 +5,7 @@ export function meta() {
   return buildPageMeta({
     title: "Settings",
     description:
-      "Customize theme, BS/AD calendar system, number formatting, and sidebar visibility in Slate.",
+      "Customize theme, BS/AD calendar system, number formatting, and sidebar visibility in merocaro.",
     path: "/settings",
   });
 }

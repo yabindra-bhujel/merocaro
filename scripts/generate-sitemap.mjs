@@ -16,7 +16,9 @@ const PUBLIC_PATHS = [
   "/settings",
 ];
 
-const rawSiteUrl = (process.env.VITE_SITE_URL ?? "").trim().replace(/\/+$/, "");
+const rawSiteUrl = (process.env.VITE_SITE_URL || "https://merocaro.com")
+  .trim()
+  .replace(/\/+$/, "");
 
 if (!rawSiteUrl) {
   console.log(

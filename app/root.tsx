@@ -36,8 +36,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           media="(prefers-color-scheme: dark)"
           content="#171717"
         />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
@@ -77,7 +78,7 @@ export default function App() {
 export function HydrateFallback() {
   return (
     <div className="flex h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
-      Loading Slate…
+      Loading merocaro…
     </div>
   );
 }

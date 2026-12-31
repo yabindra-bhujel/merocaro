@@ -5,7 +5,7 @@ export function meta() {
   return buildPageMeta({
     title: "Recurring Expenses · Budget",
     description:
-      "Manage recurring monthly bills, rent, and subscriptions locally in Slate with BS/AD date support.",
+      "Manage recurring monthly bills, rent, and subscriptions locally in merocaro with BS/AD date support.",
     path: "/budget/recurring",
     applicationCategory: "FinanceApplication",
   });

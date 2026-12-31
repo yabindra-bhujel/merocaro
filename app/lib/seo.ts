@@ -1,6 +1,7 @@
 import type { MetaDescriptor } from "react-router";
 
-export const SITE_NAME = "Slate";
+export const SITE_NAME = "merocaro";
+export const DEFAULT_SITE_URL = "https://merocaro.com";
 export const OG_IMAGE_PATH = "/og-image.png";
 export const OG_IMAGE_WIDTH = "1200";
 export const OG_IMAGE_HEIGHT = "630";
@@ -28,7 +29,7 @@ function normalizeSiteUrl(rawUrl: string | undefined): string {
 }
 
 function resolveConfiguredSiteUrl(): string {
-  return normalizeSiteUrl(import.meta.env.VITE_SITE_URL);
+  return normalizeSiteUrl(import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL);
 }
 
 function buildAbsoluteUrl(siteUrl: string, path: string): string {
@@ -61,7 +62,7 @@ export function buildPageMeta({
     { property: "og:image:height", content: OG_IMAGE_HEIGHT },
     {
       property: "og:image:alt",
-      content: "Slate — Date tools, finance & notes, local-first for Nepal.",
+      content: "merocaro — Date tools, finance & notes, local-first for Nepal.",
     },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: fullTitle },

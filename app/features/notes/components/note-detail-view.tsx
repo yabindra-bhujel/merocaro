@@ -43,7 +43,7 @@ export function NoteDetailView() {
       return;
     }
     const previousTitle = document.title;
-    document.title = `${getNoteDisplayTitle(note)} · Notes · Slate`;
+    document.title = `${getNoteDisplayTitle(note)} · Notes · merocaro`;
     return () => {
       document.title = previousTitle;
     };
