@@ -1,295 +1,254 @@
-import { memo, type ReactNode } from "react";
+import { createContext, memo, useContext, useMemo } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 
-import { isSafeLinkHref } from "../utils/note-helpers";
+import { cn } from "~/lib/utils";
+
+import {
+  getChecklistLineToIndexMap,
+  isSafeLinkHref,
+} from "../utils/note-helpers";
 
 interface NoteMarkdownPreviewProps {
   content: string;
+  onToggleChecklist?: (checklistIndex: number) => void;
 }
 
-const INLINE_PATTERN = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g;
+const TaskItemIndexContext = createContext<number | undefined>(undefined);
 
-function renderInline(text: string, keyPrefix: string): ReactNode[] {
-  const nodes: ReactNode[] = [];
-  let lastIndex = 0;
-  let partIndex = 0;
+function TaskCheckbox({
+  checked,
+  onToggleChecklist,
+}: {
+  checked: boolean;
+  onToggleChecklist?: (checklistIndex: number) => void;
+}) {
+  const checklistIndex = useContext(TaskItemIndexContext);
+  const interactive = Boolean(
+    onToggleChecklist && checklistIndex !== undefined,
+  );
 
-  for (const match of text.matchAll(INLINE_PATTERN)) {
-    const matchIndex = match.index ?? 0;
-    if (matchIndex > lastIndex) {
-      nodes.push(text.slice(lastIndex, matchIndex));
-    }
-
-    const token = match[0];
-    const key = `${keyPrefix}-${partIndex++}`;
-
-    if (token.startsWith("`") && token.endsWith("`")) {
-      nodes.push(
-        <code
-          key={key}
-          className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground"
-        >
-          {token.slice(1, -1)}
-        </code>,
-      );
-    } else if (token.startsWith("**") && token.endsWith("**")) {
-      nodes.push(
-        <strong key={key} className="font-semibold text-foreground">
-          {token.slice(2, -2)}
-        </strong>,
-      );
-    } else if (token.startsWith("*") && token.endsWith("*")) {
-      nodes.push(
-        <em key={key} className="italic">
-          {token.slice(1, -1)}
-        </em>,
-      );
-    } else if (token.startsWith("[")) {
-      const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
-      if (linkMatch && isSafeLinkHref(linkMatch[2])) {
-        nodes.push(
-          <a
-            key={key}
-            href={linkMatch[2].trim()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline decoration-border underline-offset-2 transition-colors hover:text-foreground hover:decoration-foreground"
-          >
-            {linkMatch[1]}
-          </a>,
-        );
-      } else if (linkMatch) {
-        nodes.push(linkMatch[1]);
-      } else {
-        nodes.push(token);
+  return (
+    <input
+      type="checkbox"
+      checked={checked}
+      disabled={false}
+      readOnly={!interactive}
+      onChange={
+        interactive && onToggleChecklist && checklistIndex !== undefined
+          ? () => onToggleChecklist(checklistIndex)
+          : undefined
       }
-    } else {
-      nodes.push(token);
-    }
+      className={cn(
+        "mr-2.5 size-4 rounded border-border align-[-0.15em] accent-foreground",
+        interactive && "cursor-pointer",
+      )}
+    />
+  );
+}
 
-    lastIndex = matchIndex + token.length;
-  }
-
-  if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex));
-  }
-
-  return nodes;
+function safeUrlTransform(url: string): string {
+  return isSafeLinkHref(url) ? url.trim() : "";
 }
 
 export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
   content,
+  onToggleChecklist,
 }: NoteMarkdownPreviewProps) {
-  const lines = content.replace(/\r\n/g, "\n").split("\n");
-  const blocks: ReactNode[] = [];
+  const checklistLineMap = useMemo(
+    () => getChecklistLineToIndexMap(content),
+    [content],
+  );
 
-  let i = 0;
-  let blockKey = 0;
-
-  while (i < lines.length) {
-    const line = lines[i];
-    const trimmed = line.trim();
-
-    if (!trimmed) {
-      i++;
-      continue;
-    }
-
-    const key = `b-${blockKey++}`;
-
-    // Fenced code block
-    if (trimmed.startsWith("```")) {
-      const codeLines: string[] = [];
-      i++;
-      while (i < lines.length && !lines[i].trim().startsWith("```")) {
-        codeLines.push(lines[i]);
-        i++;
-      }
-      if (i < lines.length) {
-        i++;
-      }
-      blocks.push(
-        <pre
-          key={key}
-          className="overflow-x-auto rounded-lg border border-border bg-muted/45 p-3 font-mono text-xs leading-relaxed text-foreground"
-        >
-          <code>{codeLines.join("\n")}</code>
-        </pre>,
-      );
-      continue;
-    }
-
-    // Horizontal rule
-    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
-      blocks.push(<hr key={key} className="my-4 border-border" />);
-      i++;
-      continue;
-    }
-
-    // Headings
-    const headingMatch = /^(#{1,3})\s+(.*)$/.exec(trimmed);
-    if (headingMatch) {
-      const level = headingMatch[1].length;
-      const body = renderInline(headingMatch[2], key);
-      if (level === 1) {
-        blocks.push(
-          <h1
-            key={key}
-            className="mt-5 mb-2 text-2xl font-semibold tracking-tight text-foreground first:mt-0"
+  const components = useMemo<Components>(
+    () => ({
+      h1: ({ children }) => (
+        <h1 className="mt-6 mb-2 text-2xl font-semibold tracking-tight text-foreground first:mt-0">
+          {children}
+        </h1>
+      ),
+      h2: ({ children }) => (
+        <h2 className="mt-5 mb-2 text-lg font-semibold tracking-tight text-foreground first:mt-0">
+          {children}
+        </h2>
+      ),
+      h3: ({ children }) => (
+        <h3 className="mt-4 mb-1.5 text-base font-semibold text-foreground first:mt-0">
+          {children}
+        </h3>
+      ),
+      h4: ({ children }) => (
+        <h4 className="mt-3.5 mb-1 text-sm font-semibold text-foreground first:mt-0">
+          {children}
+        </h4>
+      ),
+      h5: ({ children }) => (
+        <h5 className="mt-3 mb-1 text-xs font-semibold tracking-wide text-foreground uppercase first:mt-0">
+          {children}
+        </h5>
+      ),
+      h6: ({ children }) => (
+        <h6 className="mt-3 mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase first:mt-0">
+          {children}
+        </h6>
+      ),
+      p: ({ children }) => (
+        <p className="text-[15px] leading-relaxed text-foreground">
+          {children}
+        </p>
+      ),
+      a: ({ href, children }) => {
+        if (!href || !isSafeLinkHref(href)) {
+          return <span>{children}</span>;
+        }
+        return (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-border underline-offset-3 transition-colors hover:text-foreground hover:decoration-foreground"
           >
-            {body}
-          </h1>,
+            {children}
+          </a>
         );
-      } else if (level === 2) {
-        blocks.push(
-          <h2
-            key={key}
-            className="mt-4 mb-1.5 text-lg font-semibold tracking-tight text-foreground first:mt-0"
+      },
+      strong: ({ children }) => (
+        <strong className="font-semibold text-foreground">{children}</strong>
+      ),
+      em: ({ children }) => <em className="italic">{children}</em>,
+      del: ({ children }) => (
+        <del className="text-muted-foreground line-through decoration-muted-foreground/60">
+          {children}
+        </del>
+      ),
+      blockquote: ({ children }) => (
+        <blockquote className="border-l-2 border-foreground/25 pl-4 text-sm leading-relaxed text-muted-foreground italic [&>p]:text-sm [&>p]:text-muted-foreground">
+          {children}
+        </blockquote>
+      ),
+      hr: () => <hr className="my-5 border-border" />,
+      ul: ({ className, children }) => {
+        const isTaskList = className?.includes("contains-task-list");
+        return (
+          <ul
+            className={cn(
+              "flex flex-col gap-1.5 text-[15px] leading-relaxed text-foreground [&_ol]:mt-1.5 [&_ul]:mt-1.5",
+              isTaskList ? "list-none pl-0" : "list-disc pl-5",
+            )}
           >
-            {body}
-          </h2>,
+            {children}
+          </ul>
         );
-      } else {
-        blocks.push(
-          <h3
-            key={key}
-            className="mt-3 mb-1 text-base font-semibold text-foreground first:mt-0"
+      },
+      ol: ({ children }) => (
+        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-foreground [&_ol]:mt-1.5 [&_ul]:mt-1.5">
+          {children}
+        </ol>
+      ),
+      li: ({ className, children, node }) => {
+        const isTaskItem = className?.includes("task-list-item");
+        const line = node?.position?.start.line;
+        const checklistIndex =
+          isTaskItem && line !== undefined
+            ? checklistLineMap.get(line)
+            : undefined;
+
+        const item = (
+          <li
+            className={cn(
+              isTaskItem &&
+                "rounded-md px-1.5 py-0.5 -mx-1.5 has-[>input:checked]:text-muted-foreground has-[>input:checked]:line-through has-[>input:checked]:decoration-muted-foreground/60",
+              isTaskItem &&
+                onToggleChecklist &&
+                "transition-colors hover:bg-muted/50",
+            )}
           >
-            {body}
-          </h3>,
+            {children}
+          </li>
         );
-      }
-      i++;
-      continue;
-    }
 
-    // Blockquote
-    if (trimmed.startsWith("> ")) {
-      const quoteLines: string[] = [];
-      while (i < lines.length && lines[i].trim().startsWith("> ")) {
-        quoteLines.push(lines[i].trim().slice(2));
-        i++;
-      }
-      blocks.push(
-        <blockquote
-          key={key}
-          className="border-l-2 border-border pl-3 text-sm text-muted-foreground italic"
-        >
-          {renderInline(quoteLines.join(" "), key)}
-        </blockquote>,
-      );
-      continue;
-    }
+        if (isTaskItem) {
+          return (
+            <TaskItemIndexContext.Provider value={checklistIndex}>
+              {item}
+            </TaskItemIndexContext.Provider>
+          );
+        }
 
-    // Checklist
-    if (/^[-*]\s+\[[ xX]\]\s+/.test(trimmed)) {
-      const items: { checked: boolean; text: string }[] = [];
-      while (i < lines.length) {
-        const match = /^[-*]\s+\[([ xX])\]\s+(.*)$/.exec(lines[i].trim());
-        if (!match) break;
-        items.push({ checked: match[1].toLowerCase() === "x", text: match[2] });
-        i++;
-      }
-      blocks.push(
-        <ul key={key} className="flex flex-col gap-1.5 text-sm">
-          {items.map((item, idx) => (
-            <li key={`${key}-${idx}`} className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                checked={item.checked}
-                readOnly
-                className="mt-1 size-3.5 rounded accent-foreground"
-              />
-              <span
-                className={
-                  item.checked
-                    ? "text-muted-foreground line-through"
-                    : "text-foreground"
-                }
-              >
-                {renderInline(item.text, `${key}-${idx}`)}
-              </span>
-            </li>
-          ))}
-        </ul>,
-      );
-      continue;
-    }
+        return item;
+      },
+      input: ({ type, checked }) => {
+        if (type !== "checkbox") {
+          return null;
+        }
 
-    // Unordered list
-    if (/^[-*+]\s+/.test(trimmed)) {
-      const items: string[] = [];
-      while (i < lines.length && /^[-*+]\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^[-*+]\s+/, ""));
-        i++;
-      }
-      blocks.push(
-        <ul
-          key={key}
-          className="flex list-disc flex-col gap-1 pl-5 text-sm text-foreground"
-        >
-          {items.map((item, idx) => (
-            <li key={`${key}-${idx}`}>
-              {renderInline(item, `${key}-${idx}`)}
-            </li>
-          ))}
-        </ul>,
-      );
-      continue;
-    }
+        return (
+          <TaskCheckbox
+            checked={Boolean(checked)}
+            onToggleChecklist={onToggleChecklist}
+          />
+        );
+      },
+      pre: ({ children }) => (
+        <pre className="overflow-x-auto rounded-lg border border-border bg-muted/45 p-3.5 font-mono text-xs leading-relaxed text-foreground [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-xs">
+          {children}
+        </pre>
+      ),
+      code: ({ children }) => (
+        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">
+          {children}
+        </code>
+      ),
+      table: ({ children }) => (
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border-collapse text-left text-sm">
+            {children}
+          </table>
+        </div>
+      ),
+      thead: ({ children }) => (
+        <thead className="border-b border-border bg-muted/45 text-xs font-semibold text-foreground">
+          {children}
+        </thead>
+      ),
+      tbody: ({ children }) => (
+        <tbody className="divide-y divide-border/70">{children}</tbody>
+      ),
+      th: ({ children }) => <th className="px-3 py-2">{children}</th>,
+      td: ({ children }) => (
+        <td className="px-3 py-2 text-foreground">{children}</td>
+      ),
+      img: ({ src, alt }) => {
+        if (!src || !isSafeLinkHref(src)) {
+          return null;
+        }
+        return (
+          <img
+            src={src}
+            alt={alt ?? ""}
+            className="max-w-full rounded-lg border border-border"
+          />
+        );
+      },
+    }),
+    [checklistLineMap, onToggleChecklist],
+  );
 
-    // Ordered list
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const items: string[] = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
-        i++;
-      }
-      blocks.push(
-        <ol
-          key={key}
-          className="flex list-decimal flex-col gap-1 pl-5 text-sm text-foreground"
-        >
-          {items.map((item, idx) => (
-            <li key={`${key}-${idx}`}>
-              {renderInline(item, `${key}-${idx}`)}
-            </li>
-          ))}
-        </ol>,
-      );
-      continue;
-    }
-
-    // Paragraph (gather consecutive plain lines; always consume at least the current line)
-    const paraLines: string[] = [trimmed];
-    i++;
-    while (i < lines.length) {
-      const next = lines[i].trim();
-      if (
-        !next ||
-        next.startsWith("```") ||
-        /^(#{1,3})\s+/.test(next) ||
-        next.startsWith("> ") ||
-        /^[-*+]\s+/.test(next) ||
-        /^\d+\.\s+/.test(next) ||
-        /^(-{3,}|\*{3,}|_{3,})$/.test(next)
-      ) {
-        break;
-      }
-      paraLines.push(next);
-      i++;
-    }
-    blocks.push(
-      <p key={key} className="text-sm leading-relaxed text-foreground">
-        {renderInline(paraLines.join(" "), key)}
-      </p>,
-    );
-  }
-
-  if (blocks.length === 0) {
+  if (!content.trim()) {
     return (
-      <p className="text-sm text-muted-foreground">Nothing to preview yet.</p>
+      <p className="text-sm text-muted-foreground">Nothing written yet.</p>
     );
   }
 
-  return <div className="flex flex-col gap-3">{blocks}</div>;
+  return (
+    <div className="flex flex-col gap-3.5">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        urlTransform={safeUrlTransform}
+        components={components}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
+  );
 });

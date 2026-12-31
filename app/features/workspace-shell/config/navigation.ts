@@ -4,9 +4,9 @@ import {
   Calculator,
   Calendar,
   CalendarClock,
-  FileText,
   HandCoins,
   Landmark,
+  NotebookPen,
   Receipt,
   Settings,
   Wallet,
@@ -84,7 +84,7 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
     id: "notes",
     label: "Notes",
     to: "/notes",
-    icon: FileText,
+    icon: NotebookPen,
   },
 ];
 

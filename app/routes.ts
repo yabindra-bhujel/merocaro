@@ -15,6 +15,7 @@ export default [
     route("finance/emi", "routes/finance-emi.tsx"),
     route("finance/emi/interest", "routes/finance-interest.tsx"),
     route("notes", "routes/notes.tsx"),
+    route("notes/:noteId", "routes/note-detail.tsx"),
     route("settings", "routes/settings.tsx"),
   ]),
 ] satisfies RouteConfig;

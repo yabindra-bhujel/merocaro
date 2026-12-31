@@ -15,8 +15,8 @@ import {
 
 import type { NoteRepository } from "../data/note-repository";
 import { createSqliteNoteRepository } from "../data/sqlite-note-repository";
-import type { Note, NoteEditorMode, NoteUpdateInput } from "../types";
-import { filterNotes, sortNotes } from "../utils/note-helpers";
+import type { Note, NoteEditorMode, NoteFilter, NoteUpdateInput } from "../types";
+import { filterNotes, sortNotes, toggleChecklistItem } from "../utils/note-helpers";
 
 const AUTOSAVE_DELAY_MS = 300;
 
@@ -44,6 +44,7 @@ export function useNotes(repository?: NoteRepository) {
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   const [mode, setMode] = useState<NoteEditorMode>("split");
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<NoteFilter>("all");
   const deferredQuery = useDeferredValue(query);
   const [calendarSystem, setCalendarSystem] =
     useState<CalendarSystemPreference>(() => readSavedCalendarSystem());
@@ -275,6 +276,23 @@ export function useNotes(repository?: NoteRepository) {
     [persistNote],
   );
 
+  const toggleChecklist = useCallback(
+    (id: string, checklistIndex: number) => {
+      const target = notesRef.current.find((note) => note.id === id);
+      if (!target) {
+        return;
+      }
+
+      const nextContent = toggleChecklistItem(target.content, checklistIndex);
+      if (nextContent === target.content) {
+        return;
+      }
+
+      updateNoteDraft(id, { content: nextContent });
+    },
+    [updateNoteDraft],
+  );
+
   const removeNote = useCallback(
     async (id: string): Promise<boolean> => {
       const pending = pendingSaveRef.current;
@@ -303,8 +321,8 @@ export function useNotes(repository?: NoteRepository) {
   );
 
   const filteredNotes = useMemo(
-    () => filterNotes(notes, deferredQuery),
-    [notes, deferredQuery],
+    () => filterNotes(notes, deferredQuery, filter),
+    [notes, deferredQuery, filter],
   );
 
   const activeNote = useMemo(
@@ -321,6 +339,8 @@ export function useNotes(repository?: NoteRepository) {
     setMode,
     query,
     setQuery,
+    filter,
+    setFilter,
     calendarSystem,
     saveState,
     isLoading,
@@ -329,6 +349,7 @@ export function useNotes(repository?: NoteRepository) {
     createNote,
     updateNoteDraft,
     togglePin,
+    toggleChecklist,
     removeNote,
   };
 }

@@ -1,8 +1,10 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NotesView } from "./notes-view";
+import { NoteDetailView } from "./note-detail-view";
+import { NotesIndexView } from "./notes-index-view";
 
 const mockState = vi.hoisted(() => ({
   notes: new Map<
@@ -56,31 +58,46 @@ vi.mock("../data/sqlite-note-repository", () => ({
   }),
 }));
 
-describe("NotesView", () => {
+function renderNotesRoutes(initialEntry = "/notes") {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <Routes>
+        <Route path="/notes" element={<NotesIndexView />} />
+        <Route path="/notes/:noteId" element={<NoteDetailView />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe("Notes 2-screen flow", () => {
   beforeEach(() => {
     window.localStorage.clear();
     mockState.notes.clear();
     mockState.seq = 1;
   });
 
-  it("creates, auto-saves, previews safe Markdown, pins, searches, and confirms delete", async () => {
+  it("creates from index, edits and auto-saves on detail page, toggles interactive checklist, switches modes, pins, and deletes back to index", async () => {
     const user = userEvent.setup();
-    render(<NotesView />);
+    renderNotesRoutes("/notes");
 
-    expect(await screen.findByText("No note selected")).toBeVisible();
+    expect(await screen.findByText("No notes yet")).toBeVisible();
 
-    // Create first note via sidebar + button
-    const sidebar = screen.getByRole("complementary", { name: "Notes list" });
-    await user.click(within(sidebar).getByRole("button", { name: "New note" }));
+    // Create note from index -> navigates to detail page in Write mode
+    await user.click(screen.getAllByRole("button", { name: "New note" })[0]);
+
     const titleInput = await screen.findByRole("textbox", {
       name: "Note title",
     });
-    const contentInput = screen.getByRole("textbox", { name: "Note content" });
+    expect(screen.getByRole("button", { name: "Write" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
+    const contentInput = screen.getByRole("textbox", { name: "Note content" });
     await user.type(titleInput, "Release Plan");
     await user.type(
       contentInput,
-      "## Goals\n- **Ship** cleanly\n[[bad](javascript:alert(1))",
+      "## Goals\n- [[ ] Ship cleanly\n- **Bold** item\n[[bad](javascript:alert(1))",
     );
 
     // Wait for debounced auto-save
@@ -91,29 +108,43 @@ describe("NotesView", () => {
       { timeout: 1500 },
     );
 
-    // Realtime split preview is active by default
-    expect(screen.getByRole("button", { name: "Split" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    const preview = screen.getByLabelText("Markdown preview");
-    expect(within(preview).getByRole("heading", { level: 2, name: "Goals" })).toBeVisible();
-    expect(within(preview).getByText("Ship").tagName).toBe("STRONG");
-    expect(within(preview).queryByRole("link", { name: "bad" })).not.toBeInTheDocument();
-    expect(within(preview).getByText(/bad/)).toBeVisible();
-
-    // Switch to full Preview mode
+    // Switch to Preview mode and verify safe Markdown + interactive checklist
     await user.click(screen.getByRole("button", { name: "Preview" }));
+    const preview = screen.getByLabelText("Markdown preview");
     expect(
-      screen.queryByRole("textbox", { name: "Note content" }),
+      within(preview).getByRole("heading", { level: 2, name: "Goals" }),
+    ).toBeVisible();
+    expect(within(preview).getByText("Bold").tagName).toBe("STRONG");
+    expect(
+      within(preview).queryByRole("link", { name: "bad" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Goals" })).toBeVisible();
+
+    const checkbox = within(preview).getByRole("checkbox");
+    expect(checkbox).not.toBeChecked();
+    expect(screen.getByText("0/1 done")).toBeVisible();
+
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+    expect(screen.getByText("1/1 done")).toBeVisible();
+
+    // Switch to Split mode and confirm both panes render
+    await user.click(screen.getByRole("button", { name: "Split" }));
+    expect(screen.getByRole("textbox", { name: "Note content" })).toBeVisible();
+    expect(screen.getByLabelText("Markdown preview")).toBeVisible();
 
     // Pin note
     await user.click(screen.getByRole("button", { name: "Pin note" }));
     expect(screen.getByRole("button", { name: "Unpin note" })).toBeVisible();
 
-    // Search filters list
+    // Go back to index and confirm pinned section + clean preview + checklist badge
+    await user.click(screen.getByRole("link", { name: "Notes" }));
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Pinned" }),
+    ).toBeVisible();
+    expect(screen.getByText("Release Plan")).toBeVisible();
+    expect(screen.getByText("1/1")).toBeVisible();
+
+    // Filter notes by search
     await user.type(
       screen.getByRole("searchbox", { name: "Search notes" }),
       "nomatch",
@@ -121,7 +152,13 @@ describe("NotesView", () => {
     expect(screen.getByText("No matching notes")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Clear search" }));
 
-    // Delete with confirmation dialog (cancel keeps note, confirm deletes it)
+    // Open note again, delete via More actions menu
+    await user.click(screen.getByRole("link", { name: /Release Plan/ }));
+    expect(await screen.findByRole("textbox", { name: "Note title" })).toHaveValue(
+      "Release Plan",
+    );
+
+    await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(screen.getByRole("button", { name: "Delete note" }));
     const cancelDialog = await screen.findByRole("dialog");
     await user.click(within(cancelDialog).getByRole("button", { name: "Cancel" }));
@@ -129,39 +166,59 @@ describe("NotesView", () => {
       "Release Plan",
     );
 
+    await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(screen.getByRole("button", { name: "Delete note" }));
     const confirmDialog = await screen.findByRole("dialog");
     await user.click(within(confirmDialog).getByRole("button", { name: "Delete" }));
-    expect(await screen.findByText("No note selected")).toBeVisible();
+
+    expect(await screen.findByText("No notes yet")).toBeVisible();
   });
 
-  it("displays BS YYYY-MM-DD dates when calendar system is BS", async () => {
+  it("displays BS updatedAt dates, strips inline markdown in previews, and supports filtering and switcher", async () => {
     window.localStorage.setItem("slate.calendar.system", "bs");
     mockState.notes.set("n-1", {
       id: "n-1",
-      title: "BS Note",
-      content: "Hello",
-      pinned: false,
-      createdAt: "2026-12-30T06:00:00Z",
+      title: "Design Principles",
+      content: "**Monochrome first** — color only on meaning",
+      pinned: true,
+      createdAt: "2026-12-20T06:00:00Z",
       updatedAt: "2026-12-30T06:00:00Z",
+    });
+    mockState.notes.set("n-2", {
+      id: "n-2",
+      title: "Checklist Note",
+      content: "- [x] Confirm\n- [ ] Book bus",
+      pinned: false,
+      createdAt: "2026-12-25T06:00:00Z",
+      updatedAt: "2026-12-29T06:00:00Z",
     });
 
     const user = userEvent.setup();
-    render(<NotesView />);
+    renderNotesRoutes("/notes");
 
-    expect(await screen.findByText("Created 2083-09-15")).toBeVisible();
-    expect(screen.getByText("2083-09-15")).toBeVisible();
+    expect(await screen.findByText("2083-09-15")).toBeVisible();
+    expect(screen.getByText("Monochrome first — color only on meaning")).toBeVisible();
+    expect(screen.queryByText(/\*\*Monochrome/)).not.toBeInTheDocument();
+    expect(screen.getByText("1/2")).toBeVisible();
 
-    // Secondary sidebar resize via keyboard and double-click reset
-    const resizer = screen.getByRole("separator", {
-      name: "Resize notes sidebar",
-    });
-    expect(resizer).toHaveAttribute("aria-valuenow", "288");
-    resizer.focus();
-    await user.keyboard("{ArrowRight}");
-    expect(resizer).toHaveAttribute("aria-valuenow", "304");
-    expect(window.localStorage.getItem("slate.notes.sidebarWidth")).toBe("304");
-    await user.dblClick(resizer);
-    expect(resizer).toHaveAttribute("aria-valuenow", "288");
+    // Filter to Checklists
+    await user.click(screen.getByRole("button", { name: "Checklists" }));
+    expect(screen.getByText("Checklist Note")).toBeVisible();
+    expect(screen.queryByText("Design Principles")).not.toBeInTheDocument();
+
+    // Open Checklist Note -> opens in Preview mode by default with interactive checkboxes
+    await user.click(screen.getByRole("link", { name: /Checklist Note/ }));
+    expect(await screen.findByText("Updated 2083-09-14")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Preview" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    // Jump to another note via the header switcher
+    await user.click(screen.getByRole("button", { name: "Switch note" }));
+    await user.click(screen.getByRole("button", { name: /Design Principles/ }));
+    expect(await screen.findByRole("textbox", { name: "Note title" })).toHaveValue(
+      "Design Principles",
+    );
   });
 });

@@ -5,7 +5,9 @@ import {
   type CalendarSystemPreference,
 } from "~/lib/nepali-date";
 
-import type { Note } from "../types";
+import type { ChecklistStats, Note, NoteFilter, NoteKind } from "../types";
+
+const CHECKLIST_LINE_RE = /^(\s*[-*]\s+\[)([ xX])(\]\s+.*)$/;
 
 export function sortNotes(notes: readonly Note[]): Note[] {
   return [...notes].sort((a, b) => {
@@ -17,34 +19,153 @@ export function sortNotes(notes: readonly Note[]): Note[] {
   });
 }
 
-export function filterNotes(notes: readonly Note[], query: string): Note[] {
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) {
-    return [...notes];
+export function getChecklistStats(content: string): ChecklistStats {
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  let inCodeBlock = false;
+  let total = 0;
+  let checked = 0;
+
+  for (const line of lines) {
+    if (line.trim().startsWith("```")) {
+      inCodeBlock = !inCodeBlock;
+      continue;
+    }
+    if (inCodeBlock) {
+      continue;
+    }
+
+    const match = CHECKLIST_LINE_RE.exec(line);
+    if (match) {
+      total++;
+      if (match[2].toLowerCase() === "x") {
+        checked++;
+      }
+    }
   }
 
-  return notes.filter(
-    (note) =>
+  return { total, checked };
+}
+
+export function getChecklistLineToIndexMap(content: string): Map<number, number> {
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const map = new Map<number, number>();
+  let inCodeBlock = false;
+  let checklistIndex = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim().startsWith("```")) {
+      inCodeBlock = !inCodeBlock;
+      continue;
+    }
+    if (inCodeBlock) {
+      continue;
+    }
+
+    if (CHECKLIST_LINE_RE.test(lines[i])) {
+      map.set(i + 1, checklistIndex++);
+    }
+  }
+
+  return map;
+}
+
+export function toggleChecklistItem(
+  content: string,
+  targetIndex: number,
+): string {
+  const usesCrlf = content.includes("\r\n");
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  let inCodeBlock = false;
+  let checklistIndex = 0;
+
+  const updatedLines = lines.map((line) => {
+    if (line.trim().startsWith("```")) {
+      inCodeBlock = !inCodeBlock;
+      return line;
+    }
+    if (inCodeBlock) {
+      return line;
+    }
+
+    const match = CHECKLIST_LINE_RE.exec(line);
+    if (!match) {
+      return line;
+    }
+
+    const currentIndex = checklistIndex++;
+    if (currentIndex !== targetIndex) {
+      return line;
+    }
+
+    const nextState = match[2].toLowerCase() === "x" ? " " : "x";
+    return `${match[1]}${nextState}${match[3]}`;
+  });
+
+  return updatedLines.join(usesCrlf ? "\r\n" : "\n");
+}
+
+export function getNoteKind(content: string): NoteKind {
+  if (getChecklistStats(content).total > 0) {
+    return "checklist";
+  }
+  if (/^\s*```/m.test(content)) {
+    return "code";
+  }
+  return "note";
+}
+
+export function filterNotes(
+  notes: readonly Note[],
+  query: string,
+  filter: NoteFilter = "all",
+): Note[] {
+  const normalized = query.trim().toLowerCase();
+
+  return notes.filter((note) => {
+    if (filter === "pinned" && !note.pinned) {
+      return false;
+    }
+    if (filter === "checklists" && getChecklistStats(note.content).total === 0) {
+      return false;
+    }
+    if (!normalized) {
+      return true;
+    }
+
+    return (
       note.title.toLowerCase().includes(normalized) ||
-      note.content.toLowerCase().includes(normalized),
-  );
+      note.content.toLowerCase().includes(normalized)
+    );
+  });
 }
 
 export function getNoteDisplayTitle(note: Pick<Note, "title">): string {
   return note.title.trim() || "Untitled";
 }
 
+export function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/_([^_]+)_/g, "$1")
+    .replace(/~~([^~]+)~~/g, "$1")
+    .trim();
+}
+
 export function getNotePreview(content: string): string {
   const firstLine = content
     .split("\n")
     .map((line) => line.trim())
-    .find((line) => line.length > 0);
+    .find((line) => line.length > 0 && !line.startsWith("```"));
 
   if (!firstLine) {
     return "No additional text";
   }
 
-  const cleaned = firstLine
+  const blockStripped = firstLine
     .replace(/^#{1,6}\s+/, "")
     .replace(/^>\s+/, "")
     .replace(/^[-*]\s+\[[ xX]\]\s+/, "")
@@ -52,7 +173,16 @@ export function getNotePreview(content: string): string {
     .replace(/^\d+\.\s+/, "")
     .trim();
 
-  return cleaned || "No additional text";
+  return stripInlineMarkdown(blockStripped) || "No additional text";
+}
+
+export function getNoteWordCount(content: string): number {
+  const trimmed = content.trim();
+  if (!trimmed) {
+    return 0;
+  }
+
+  return trimmed.split(/\s+/).length;
 }
 
 export function formatNoteDate(
@@ -114,4 +244,17 @@ export function isSafeLinkHref(rawUrl: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function exportNoteAsMarkdown(note: Note): void {
+  const markdown = buildNoteMarkdown(note);
+  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = slugifyNoteFilename(note);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
