@@ -24,7 +24,7 @@ app/features/date-tools/
   index.ts                   # Public exports: CalendarView, DateToolsView
 ```
 
-Shared AD ↔ BS primitives (`toBsDate`, `toAdIso`, `getBsDaysInMonth`, `BS_MONTH_NAMES`, `BS_SHORT_MONTH_NAMES`) live in `app/lib/nepali-date.ts` so other features (`tasks`, `budget`, `notes`) can reuse them directly.
+Shared AD ↔ BS primitives (`toBsDate`, `toAdIso`, `getBsDaysInMonth`, `BS_MONTH_NAMES`, `BS_SHORT_MONTH_NAMES`) live in `app/lib/nepali-date.ts` so other features (`budget`, `notes`) can reuse them directly.
 
 ## Contributing Holidays
 

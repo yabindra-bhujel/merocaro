@@ -4,7 +4,6 @@ import {
   Calculator,
   Calendar,
   CalendarClock,
-  CheckSquare,
   FileText,
   HandCoins,
   Landmark,
@@ -48,12 +47,6 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
         icon: Calculator,
       },
     ],
-  },
-  {
-    id: "tasks",
-    label: "Tasks",
-    to: "/tasks",
-    icon: CheckSquare,
   },
   {
     id: "finance",

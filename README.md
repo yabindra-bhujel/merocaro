@@ -54,7 +54,6 @@ app/
   features/
     workspace-shell/         # Collapsible left sidebar and route navigation
     calendar/                # AD/BS calendar views, BS holidays, shortcuts, tests
-    tasks/                   # Placeholder
     notes/                   # Placeholder
     settings/                # Placeholder
   lib/db/                    # Decoupled SQLite WASM + OPFS worker client

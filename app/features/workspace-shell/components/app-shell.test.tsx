@@ -32,7 +32,7 @@ describe("AppShell", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("link", { name: "Tasks" })).not.toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Notes" })).not.toHaveAttribute(
       "aria-current",
     );
     expect(screen.queryByText(/OPFS/i)).not.toBeInTheDocument();
@@ -43,8 +43,8 @@ describe("AppShell", () => {
     const user = userEvent.setup();
     renderShell("/calendar");
 
-    await user.click(screen.getByRole("link", { name: "Tasks" }));
-    expect(screen.getByRole("link", { name: "Tasks" })).toHaveAttribute(
+    await user.click(screen.getByRole("link", { name: "Notes" }));
+    expect(screen.getByRole("link", { name: "Notes" })).toHaveAttribute(
       "aria-current",
       "page",
     );

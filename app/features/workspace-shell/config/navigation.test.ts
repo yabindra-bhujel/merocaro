@@ -16,7 +16,6 @@ describe("navigation config", () => {
     expect(new Set(allIds).size).toBe(allIds.length);
     expect(WORKSPACE_NAV_ITEMS.map((item) => item.id)).toEqual([
       "date-tools",
-      "tasks",
       "finance",
       "notes",
     ]);
@@ -25,7 +24,7 @@ describe("navigation config", () => {
       "date-converter",
       "date-calculator",
     ]);
-    expect(WORKSPACE_NAV_ITEMS[2]?.children?.map((item) => item.id)).toEqual([
+    expect(WORKSPACE_NAV_ITEMS[1]?.children?.map((item) => item.id)).toEqual([
       "budget",
       "salary-tax",
       "vat-tds",

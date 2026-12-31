@@ -7,7 +7,6 @@ export default [
     route("date-tools", "routes/date-tools.tsx"),
     route("date-tools/converter", "routes/date-tools-converter.tsx"),
     route("date-tools/calculator", "routes/date-tools-calculator.tsx"),
-    route("tasks", "routes/tasks.tsx"),
     route("budget", "routes/budget.tsx"),
     route("budget/recurring", "routes/budget-recurring.tsx"),
     route("budget/hisab", "routes/budget-hisab.tsx"),
