@@ -187,24 +187,16 @@ export function useInterest() {
     return { totalDays: diff, dateError: null };
   }, [calendarSystem, form.periodMode, form.startDateRaw, form.endDateRaw]);
 
-  const totalYears = useMemo(() => {
-    if (form.periodMode === "dates") {
-      return dateRangeInfo.totalDays !== null
+  const totalYears =
+    form.periodMode === "dates"
+      ? dateRangeInfo.totalDays !== null
         ? dateRangeInfo.totalDays / 365
-        : 0;
-    }
-    return durationToYears(
-      parseField(form.yearsRaw),
-      parseField(form.monthsRaw),
-      parseField(form.daysRaw),
-    );
-  }, [
-    dateRangeInfo.totalDays,
-    form.daysRaw,
-    form.monthsRaw,
-    form.periodMode,
-    form.yearsRaw,
-  ]);
+        : 0
+      : durationToYears(
+          parseField(form.yearsRaw),
+          parseField(form.monthsRaw),
+          parseField(form.daysRaw),
+        );
 
   const result = useMemo(
     () =>

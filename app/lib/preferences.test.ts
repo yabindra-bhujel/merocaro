@@ -3,11 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyTheme,
   HIDDEN_NAV_STORAGE_KEY,
-  NUMBER_FORMAT_STORAGE_KEY,
   PREFERENCES_CHANGE_EVENT,
   readHiddenNavIds,
   readSavedTheme,
-  resetPreferences,
   saveHiddenNavIds,
   saveTheme,
   THEME_STORAGE_KEY,
@@ -64,23 +62,5 @@ describe("preferences", () => {
       JSON.stringify(["notes", 42, null]),
     );
     expect(readHiddenNavIds()).toEqual(["notes"]);
-  });
-
-  it("resets only preference keys while leaving unrelated storage untouched", () => {
-    window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
-    window.localStorage.setItem(NUMBER_FORMAT_STORAGE_KEY, "intl");
-    window.localStorage.setItem(HIDDEN_NAV_STORAGE_KEY, '["notes"]');
-    window.localStorage.setItem("slate.calendar.system", "bs");
-    window.localStorage.setItem("unrelated.key", "keep");
-    document.documentElement.classList.add("dark");
-
-    resetPreferences();
-
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
-    expect(window.localStorage.getItem(NUMBER_FORMAT_STORAGE_KEY)).toBeNull();
-    expect(window.localStorage.getItem(HIDDEN_NAV_STORAGE_KEY)).toBeNull();
-    expect(window.localStorage.getItem("slate.calendar.system")).toBeNull();
-    expect(window.localStorage.getItem("unrelated.key")).toBe("keep");
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 });

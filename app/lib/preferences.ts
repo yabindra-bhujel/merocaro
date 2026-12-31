@@ -134,22 +134,3 @@ export function saveHiddenNavIds(ids: readonly string[]): void {
   }
   notifyPreferencesChanged();
 }
-
-/**
- * Clears workspace preferences while leaving persisted SQLite data intact.
- */
-export function resetPreferences(): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  try {
-    for (const key of RESETTABLE_KEYS) {
-      window.localStorage.removeItem(key);
-    }
-  } catch {
-    // Ignore storage errors.
-  }
-  applyTheme("system");
-  notifyPreferencesChanged();
-}
