@@ -15,7 +15,12 @@ describe("navigation config", () => {
       ...(item.children?.map((child) => child.id) ?? []),
     ]);
     expect(new Set(allIds).size).toBe(allIds.length);
-    expect(WORKSPACE_NAV_ITEMS.map((item) => item.id)).toEqual(["date-tools", "finance", "notes"]);
+    expect(WORKSPACE_NAV_ITEMS.map((item) => item.id)).toEqual([
+      "date-tools",
+      "finance",
+      "invoices",
+      "notes",
+    ]);
     expect(WORKSPACE_NAV_ITEMS[0]?.children?.map((item) => item.id)).toEqual([
       "calendar",
       "date-converter",
@@ -42,6 +47,8 @@ describe("navigation config", () => {
     expect(findNavItemByPath("/finance/vat-tds")?.id).toBe("vat-tds");
     expect(findNavItemByPath("/finance/emi")?.id).toBe("loan-emi");
     expect(findNavItemByPath("/finance/emi/interest")?.id).toBe("loan-emi");
+    expect(findNavItemByPath("/finance/invoices")?.id).toBe("invoices");
+    expect(findNavItemByPath("/finance/invoices/abc")?.id).toBe("invoices");
     expect(findNavItemByPath("/settings")?.id).toBe("settings");
     expect(findNavItemByPath("/about")?.id).toBe("about");
     expect(findNavItemByPath("/unknown")).toBeUndefined();
@@ -63,7 +70,10 @@ describe("navigation config", () => {
     );
     expect(hideAllFinanceChildren.find((item) => item.id === "finance")).toBeUndefined();
 
-    const hideParent = filterVisibleNavItems(WORKSPACE_NAV_ITEMS, new Set(["date-tools", "notes"]));
+    const hideParent = filterVisibleNavItems(
+      WORKSPACE_NAV_ITEMS,
+      new Set(["date-tools", "invoices", "notes"]),
+    );
     expect(hideParent.map((item) => item.id)).toEqual(["finance"]);
   });
 });

@@ -150,3 +150,52 @@
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #171717 !important;
+    height: auto !important;
+    overflow: visible !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Cloned invoice node from `printInvoicePreview()` / `beforeprint` on detail view. */
+  body > *:not(#invoice-print-root) {
+    display: none !important;
+  }
+
+  #invoice-print-root {
+    display: block !important;
+  }
+
+  #invoice-print-root [data-merocaro-invoice-print="clone"],
+  #invoice-print-area {
+    position: relative !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Fallback when print root is not mounted (should be rare). */
+  .invoice-print-host {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .invoice-detail-print,
+  .invoice-detail-print > * {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+}
