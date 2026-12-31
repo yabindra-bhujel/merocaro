@@ -139,6 +139,7 @@ export function useHisab(repository?: HisabRepository) {
     calendarSystem,
     numberFormat,
     totals,
+    entries,
     visibleEntries,
     showSettled,
     setShowSettled,

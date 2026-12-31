@@ -1,5 +1,6 @@
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
+import { exportBudgetEntriesCsv } from "../../utils/budget-export";
 import { useBudget } from "../hooks/use-budget";
 import { BudgetSheetTable } from "./budget-sheet-table";
 import { BudgetSummaryBar } from "./budget-summary-bar";
@@ -10,6 +11,7 @@ export function BudgetView() {
   const {
     period,
     periodKey,
+    periodEntries,
     filteredEntries,
     summary,
     filteredSummary,
@@ -49,6 +51,7 @@ export function BudgetView() {
             onCurrentMonth={goToCurrentMonth}
             onFiltersChange={setFilters}
             onClearFilters={clearFilters}
+            onExportCsv={() => exportBudgetEntriesCsv(periodEntries, period, calendarSystem)}
           />
         }
       />

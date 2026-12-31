@@ -1,4 +1,4 @@
-import { Check, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Download, RotateCcw, Trash2 } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -25,6 +25,7 @@ import {
 } from "../../components/budget-table";
 import { formatShortEntryDate } from "../../utils/budget-date";
 import { formatAmountInput, formatCurrency } from "../../utils/budget-format";
+import { exportHisabEntriesCsv } from "../../../utils/budget-export";
 import { useHisab } from "../hooks/use-hisab";
 import type { HisabDirection } from "../types";
 
@@ -34,6 +35,7 @@ export function HisabView() {
     calendarSystem,
     numberFormat,
     totals,
+    entries,
     visibleEntries,
     showSettled,
     setShowSettled,
@@ -67,7 +69,22 @@ export function HisabView() {
 
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
-      <BudgetTabBar activeTab="hisab" error={error} />
+      <BudgetTabBar
+        activeTab="hisab"
+        error={error}
+        right={
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className="h-7 gap-1"
+            onClick={() => exportHisabEntriesCsv(entries)}
+          >
+            <Download className="size-3" aria-hidden="true" />
+            Export CSV
+          </Button>
+        }
+      />
 
       {/* Summary strip */}
       <div className="grid shrink-0 grid-cols-3 divide-x divide-border border-b border-border bg-muted/15">

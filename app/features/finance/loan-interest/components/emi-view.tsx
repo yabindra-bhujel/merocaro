@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react";
+import { Download, RotateCcw } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -15,6 +15,7 @@ import {
 } from "../../utils/currency";
 import { useEmi } from "../hooks/use-emi";
 import type { ScheduleView, TenureUnit } from "../types";
+import { exportEmiScheduleCsv } from "../../utils/budget-export";
 import { LoanTabBar } from "./loan-tab-bar";
 
 const TENURE_UNITS: readonly { value: TenureUnit; label: string }[] = [
@@ -200,15 +201,30 @@ export function EmiView() {
       </div>
 
       {/* Schedule header bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-border bg-background px-4 py-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-2">
         <h2 className="text-xs font-bold tracking-wide text-foreground/90 uppercase">Schedule</h2>
-        <SegmentedControl
-          label="Schedule view"
-          options={SCHEDULE_VIEWS}
-          value={scheduleView}
-          onChange={setScheduleView}
-          size="sm"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className="h-7 gap-1"
+            disabled={scheduleRows.length === 0}
+            onClick={() =>
+              exportEmiScheduleCsv(scheduleRows, scheduleView === "yearly" ? "yearly" : "monthly")
+            }
+          >
+            <Download className="size-3" aria-hidden="true" />
+            CSV
+          </Button>
+          <SegmentedControl
+            label="Schedule view"
+            options={SCHEDULE_VIEWS}
+            value={scheduleView}
+            onChange={setScheduleView}
+            size="sm"
+          />
+        </div>
       </div>
 
       {/* Scrollable amortization table with sticky header and fixed totals footer */}
