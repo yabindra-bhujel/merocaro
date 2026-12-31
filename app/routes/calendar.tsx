@@ -1,4 +1,4 @@
-import { CalendarView } from "~/features/calendar";
+import { CalendarView } from "~/features/date-tools";
 
 export function meta() {
   return [{ title: "Calendar · Slate" }];
