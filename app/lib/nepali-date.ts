@@ -34,12 +34,20 @@ export const BS_SHORT_MONTH_NAMES = [
   "Cha",
 ] as const;
 
+/**
+ * Shared AD ↔ BS date conversion primitives.
+ *
+ * All public functions in this module use 1-indexed months (1–12), whereas
+ * `nepali-date-converter` expects 0-indexed months internally. Keeping this
+ * wrapper as the single import point prevents off-by-one drift across features.
+ */
 export interface DateParts {
   year: number;
   month: number; // 1-12
   day: number; // 1-32
 }
 
+// Cap cache size so long sessions browsing many years do not grow unboundedly.
 const bsDateCache = new Map<string, DateParts>();
 
 export function readSavedCalendarSystem(): CalendarSystemPreference {
@@ -80,6 +88,7 @@ export function toBsDate(adIso: string): DateParts {
   }
 
   const { year, month, day } = parseIsoParts(adIso);
+  // Construct a local calendar Date to avoid UTC offset shifting the day.
   const bs = new NepaliDate(new Date(year, month - 1, day)).getBS();
   const parts: DateParts = {
     year: bs.year,
@@ -134,6 +143,8 @@ export function parseBsDateToAdIso(raw: string): string | null {
 
   try {
     const adIso = toAdIso(year, month, day);
+    // Round-trip check catches invalid BS dates (e.g., day 32 on a 30-day month)
+    // because `nepali-date-converter` silently overflows instead of throwing.
     const roundTrip = toBsDate(adIso);
     if (
       roundTrip.year !== year ||

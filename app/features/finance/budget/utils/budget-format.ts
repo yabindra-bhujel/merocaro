@@ -18,6 +18,7 @@ export const DEFAULT_BUDGET_CATEGORIES = [
   "Other",
 ] as const;
 
+// `en-IN` uses the South Asian lakh/crore grouping (e.g., 1,23,456.78) standard in Nepal.
 const NEPAL_NUMBER_FORMATTER = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
@@ -117,6 +118,7 @@ export function filterBudgetEntries(
 }
 
 function escapeCsvCell(raw: string): string {
+  // Prefix formula triggers with a single quote to mitigate CSV injection in Excel/Sheets.
   const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   if (/[",\n\r]/.test(neutralized)) {
     return `"${neutralized.replace(/"/g, '""')}"`;

@@ -44,6 +44,10 @@ export function getPeriodForDate(
   return { year, month };
 }
 
+/**
+ * Builds a storage key scoped by calendar system so AD and BS budgets for the
+ * same numeric month never collide in SQLite.
+ */
 export function formatPeriodKey(
   period: BudgetPeriod,
   system: BudgetCalendarSystem,
@@ -66,7 +70,8 @@ export function formatPeriodLabel(
 export function shiftPeriod(period: BudgetPeriod, delta: number): BudgetPeriod {
   const totalMonths = period.year * 12 + (period.month - 1) + delta;
   const year = Math.floor(totalMonths / 12);
-  const month = (totalMonths % 12) + 1;
+  // Double-modulo keeps the month in 1–12 even when stepping backward across year boundaries.
+  const month = (((totalMonths % 12) + 12) % 12) + 1;
   return { year, month };
 }
 

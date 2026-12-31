@@ -57,6 +57,8 @@ function SidebarCollapsibleItem({
 
   return (
     <SidebarMenuItem>
+      {/* In icon-rail mode the submenu is hidden, so the parent icon links directly
+          to its default route; in expanded mode it toggles the child dropdown. */}
       {state === "collapsed" ? (
         <SidebarMenuButton
           asChild
