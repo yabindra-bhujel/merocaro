@@ -18,8 +18,10 @@ export function CalendarGrid({
   selectedDate,
   onSelectDate,
 }: CalendarGridProps) {
+  const isWeekGrid = cells.length === 7;
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col max-md:flex-none max-md:flex-grow-0">
       <div className="grid shrink-0 grid-cols-7 border-b border-border bg-muted/20">
         {WEEKDAY_LABELS.map((weekday, index) => {
           const tone = getWeekdayTone(index, calendarSystem);
@@ -28,7 +30,7 @@ export function CalendarGrid({
             <div
               key={weekday}
               className={cn(
-                "border-r border-border px-3 py-2 text-xs font-medium last:border-r-0",
+                "border-r border-border px-1 py-1.5 text-center text-[11px] font-medium last:border-r-0 sm:px-3 sm:py-2 sm:text-left sm:text-xs",
                 tone === "holiday" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground",
               )}
             >
@@ -39,9 +41,13 @@ export function CalendarGrid({
       </div>
 
       <div
-        className={`grid min-h-0 flex-1 grid-cols-7 overflow-y-auto [&>*:nth-last-child(-n+7)]:border-b-0 ${
-          cells.length <= 35 ? "grid-rows-5" : "grid-rows-6"
-        }`}
+        className={cn(
+          "grid grid-cols-7 max-md:auto-rows-auto [&>*:nth-last-child(-n+7)]:border-b-0",
+          isWeekGrid
+            ? "grid-rows-1 md:min-h-0 md:flex-1"
+            : "md:min-h-0 md:flex-1 md:overflow-y-auto",
+          !isWeekGrid && (cells.length <= 35 ? "md:grid-rows-5" : "md:grid-rows-6"),
+        )}
       >
         {cells.map((cell) => (
           <CalendarDayCell

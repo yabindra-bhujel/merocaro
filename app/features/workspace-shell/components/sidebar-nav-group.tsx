@@ -38,7 +38,7 @@ interface SidebarCollapsibleItemProps {
 
 function SidebarCollapsibleItem({ item, activePath }: SidebarCollapsibleItemProps) {
   const Icon = item.icon;
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const isChildRouteActive = Boolean(
     item.children?.some((child) => isRouteActive(activePath, child.to)),
   );
@@ -57,11 +57,17 @@ function SidebarCollapsibleItem({ item, activePath }: SidebarCollapsibleItemProp
     ? "font-medium text-sidebar-foreground group-data-[collapsible=icon]:bg-sidebar-accent group-data-[collapsible=icon]:text-sidebar-accent-foreground group-data-[collapsible=icon]:[&>svg]:text-sidebar-accent-foreground"
     : "text-sidebar-foreground/85 [&>svg]:text-muted-foreground";
 
+  const closeMobile = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
+
   return (
     <SidebarMenuItem>
       {/* In icon-rail mode the submenu is hidden, so the parent icon links directly
           to its default route; in expanded mode it toggles the child dropdown. */}
-      {state === "collapsed" ? (
+      {state === "collapsed" && !isMobile ? (
         <SidebarMenuButton asChild tooltip={item.label} className={activeParentClass}>
           <Link to={item.to} aria-label={item.label}>
             <Icon aria-hidden="true" />
@@ -108,6 +114,7 @@ function SidebarCollapsibleItem({ item, activePath }: SidebarCollapsibleItemProp
                     to={child.to}
                     aria-label={child.label}
                     aria-current={isChildActive ? "page" : undefined}
+                    onClick={closeMobile}
                   >
                     <ChildIcon aria-hidden="true" />
                     <span>{child.label}</span>
@@ -123,6 +130,13 @@ function SidebarCollapsibleItem({ item, activePath }: SidebarCollapsibleItemProp
 }
 
 export function SidebarNavGroup({ label, items, activePath }: SidebarNavGroupProps) {
+  const { isMobile, setOpenMobile } = useSidebar();
+  const closeMobile = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
+
   return (
     <SidebarGroup>
       {label ? <SidebarGroupLabel>{label}</SidebarGroupLabel> : null}
@@ -149,6 +163,7 @@ export function SidebarNavGroup({ label, items, activePath }: SidebarNavGroupPro
                     to={item.to}
                     aria-label={item.label}
                     aria-current={isActive ? "page" : undefined}
+                    onClick={closeMobile}
                   >
                     <Icon aria-hidden="true" />
                     <span>{item.label}</span>

@@ -6,7 +6,11 @@ interface WorkspaceFrameProps {
 }
 
 export function WorkspaceFrame({ children, className }: WorkspaceFrameProps) {
-  return <div className={className ?? "flex h-full flex-col bg-background"}>{children}</div>;
+  return (
+    <div data-workspace-frame className={className ?? "flex h-full flex-col bg-background"}>
+      {children}
+    </div>
+  );
 }
 
 interface WorkspaceEmptyStateProps {

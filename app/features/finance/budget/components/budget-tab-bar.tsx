@@ -29,12 +29,15 @@ export function BudgetTabBar({ activeTab, right, error }: BudgetTabBarProps) {
   return (
     <>
       <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-background px-4">
-        <div className="flex h-12 min-w-0 items-center gap-6">
+        <div className="flex h-12 min-w-0 items-center gap-3.5 sm:gap-6">
           <h1 className="shrink-0 text-base font-semibold tracking-tight text-foreground">
             Budget
           </h1>
 
-          <nav aria-label="Budget sections" className="flex h-full items-stretch gap-5">
+          <nav
+            aria-label="Budget sections"
+            className="flex h-full items-stretch gap-3.5 overflow-x-auto sm:gap-5"
+          >
             {BUDGET_TABS.map((tab) => {
               const isActive = tab.id === activeTab;
               return (

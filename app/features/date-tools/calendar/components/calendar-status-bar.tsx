@@ -79,8 +79,8 @@ export function CalendarStatusBar({
   };
 
   return (
-    <div className="flex h-10 shrink-0 items-center justify-between gap-4 border-t border-border bg-muted/20 px-4 text-xs text-muted-foreground">
-      <div className="flex min-w-0 items-center gap-2.5 tabular-nums">
+    <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground sm:h-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-0 sm:px-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 tabular-nums sm:gap-2.5">
         <span className="truncate font-semibold text-foreground">{primaryLabel}</span>
 
         <span aria-hidden="true" className="text-muted-foreground/50">
@@ -90,19 +90,19 @@ export function CalendarStatusBar({
         <span className="truncate">{secondaryLabel}</span>
 
         {offset !== null && offset !== 0 ? (
-          <span className="hidden shrink-0 rounded-full bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border sm:inline-flex">
+          <span className="inline-flex shrink-0 rounded-full bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
             {formatOffsetLabel(offset)}
           </span>
         ) : null}
 
         {holiday ? (
-          <span className="hidden max-w-64 truncate rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-600 md:inline-flex dark:text-rose-400">
+          <span className="inline-flex max-w-full truncate rounded-md bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-600 sm:max-w-64 dark:text-rose-400">
             {holiday}
           </span>
         ) : null}
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 tabular-nums">
+      <div className="flex shrink-0 items-center justify-between gap-3 tabular-nums sm:justify-end">
         {fiscalYear ? (
           <span className="hidden text-[11px] font-medium text-muted-foreground sm:inline">
             {fiscalYear}

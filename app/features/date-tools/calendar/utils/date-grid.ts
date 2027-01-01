@@ -66,7 +66,24 @@ function getDaysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }
 
+export function shiftIsoDateByDays(isoDate: string, deltaDays: number): string {
+  const { year, month, day } = parseIsoDate(isoDate);
+  const utc = Date.UTC(year, month - 1, day) + deltaDays * MS_PER_DAY;
+  const next = new Date(utc);
+  return formatIsoDate(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate());
+}
+
+/** Sunday-start week containing `anchorDate`. */
+export function getWeekStartIso(anchorDate: string): string {
+  const weekday = toLocalDate(anchorDate).getDay();
+  return shiftIsoDateByDays(anchorDate, -weekday);
+}
+
 export function shiftAnchorDate(anchorDate: string, view: CalendarViewMode, delta: number): string {
+  if (view === "week") {
+    return shiftIsoDateByDays(anchorDate, delta * 7);
+  }
+
   const { year, month, day } = parseIsoDate(anchorDate);
 
   if (view === "month") {
@@ -80,12 +97,52 @@ export function shiftAnchorDate(anchorDate: string, view: CalendarViewMode, delt
   return formatIsoDate(nextYear, month, Math.min(day, maxDay));
 }
 
+export function formatWeekRangeHeading(anchorDate: string): string {
+  const start = getWeekStartIso(anchorDate);
+  const end = shiftIsoDateByDays(start, 6);
+  const startParts = parseIsoDate(start);
+  const endParts = parseIsoDate(end);
+  if (startParts.year === endParts.year) {
+    if (startParts.month === endParts.month) {
+      const monthLabel = SHORT_MONTH_FORMATTER.format(toLocalDate(start));
+      return `${monthLabel} ${startParts.day}–${endParts.day}, ${startParts.year}`;
+    }
+    const startLabel = COMPACT_DATE_FORMATTER.format(toLocalDate(start));
+    const endLabel = COMPACT_DATE_FORMATTER.format(toLocalDate(end));
+    return `${startLabel} – ${endLabel}`;
+  }
+  const startLabel = COMPACT_DATE_FORMATTER.format(toLocalDate(start));
+  const endLabel = COMPACT_DATE_FORMATTER.format(toLocalDate(end));
+  return `${startLabel} – ${endLabel}`;
+}
+
 export function formatViewHeading(anchorDate: string, view: CalendarViewMode): string {
+  if (view === "week") {
+    return formatWeekRangeHeading(anchorDate);
+  }
+
   if (view === "month") {
     return formatMonthLabel(getMonthFromDate(anchorDate));
   }
 
   return String(parseIsoDate(anchorDate).year);
+}
+
+export function buildWeekGrid(anchorDate: string, todayIso: string): CalendarDayCell[] {
+  const weekStart = getWeekStartIso(anchorDate);
+  const anchorMonth = getMonthFromDate(anchorDate);
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = shiftIsoDateByDays(weekStart, index);
+    const { day, month, year } = parseIsoDate(date);
+    return {
+      date,
+      day,
+      weekday: index,
+      inCurrentMonth: year === anchorMonth.year && month === anchorMonth.month,
+      isToday: date === todayIso,
+    };
+  });
 }
 
 export function formatMonthLabel({ year, month }: CalendarMonth): string {

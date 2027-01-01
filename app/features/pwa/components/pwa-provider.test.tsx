@@ -32,6 +32,7 @@ function dispatchInstallPrompt(outcome: "accepted" | "dismissed" = "accepted") {
 describe("PwaProvider", () => {
   beforeEach(() => {
     registerServiceWorkerMock.mockClear();
+    window.localStorage.clear();
   });
 
   it("renders nothing when no update or install prompt is available", () => {
@@ -64,11 +65,11 @@ describe("PwaProvider", () => {
 
     const { event, prompt } = dispatchInstallPrompt("accepted");
     expect(event.defaultPrevented).toBe(true);
-    expect(screen.getByText(/install merocaro for offline access/i)).toBeVisible();
+    expect(screen.getByText(/install merocaro for offline use/i)).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: /^install$/i }));
     expect(prompt).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/install merocaro for offline access/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/install merocaro for offline use/i)).not.toBeInTheDocument();
   });
 
   it("hides install banner when Not now is clicked", async () => {
@@ -76,9 +77,9 @@ describe("PwaProvider", () => {
     render(<PwaProvider />);
 
     dispatchInstallPrompt("dismissed");
-    expect(screen.getByText(/install merocaro for offline access/i)).toBeVisible();
+    expect(screen.getByText(/install merocaro for offline use/i)).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: /not now/i }));
-    expect(screen.queryByText(/install merocaro for offline access/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/install merocaro for offline use/i)).not.toBeInTheDocument();
   });
 });

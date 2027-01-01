@@ -78,7 +78,7 @@ export function BudgetToolbar({
         </Button>
       ) : null}
 
-      <div className="relative flex items-center">
+      <div className="relative flex min-w-36 flex-1 items-center sm:w-40 sm:flex-none">
         <Search
           className="pointer-events-none absolute left-2 size-3.5 text-muted-foreground"
           aria-hidden="true"
@@ -89,7 +89,7 @@ export function BudgetToolbar({
           onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
           placeholder="Search…"
           aria-label="Search entries"
-          className="h-7 w-40 pr-6 pl-7 text-xs md:text-xs"
+          className="h-7 w-full pr-6 pl-7 text-xs md:text-xs"
         />
         {filters.query ? (
           <button

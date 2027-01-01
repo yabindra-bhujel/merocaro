@@ -79,7 +79,7 @@ export function CalendarYearView({
     : 0;
 
   return (
-    <div className="scroll-region flex-1 min-h-0 p-6">
+    <div className="scroll-region min-h-0 flex-1 p-3 max-md:flex-none max-md:flex-grow-0 sm:p-6">
       <div className="mx-auto max-w-6xl">
         {calendarSystem === "bs" ? (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -134,7 +134,7 @@ export function CalendarYearView({
           </div>
         ) : null}
 
-        <div className="grid grid-cols-3 gap-x-8 gap-y-8 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-8 xl:grid-cols-4">
           {entries.map((entry) => {
             const cells = buildMonthGridForSystem(
               { year: entry.year, month: entry.month },
@@ -149,13 +149,13 @@ export function CalendarYearView({
                 : null;
 
             return (
-              <section key={entry.key} className="flex flex-col gap-2">
+              <section key={entry.key} className="flex flex-col gap-1.5 sm:gap-2">
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => onSelectMonth(entry.year, entry.month)}
-                      className="w-fit rounded-sm text-left text-sm font-semibold tracking-tight text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="w-fit rounded-sm text-left text-xs font-semibold tracking-tight text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm"
                     >
                       {formatMonthNameForSystem(entry.year, entry.month, calendarSystem)}
                       {isFiscalActive && entry.year !== year ? (
@@ -182,7 +182,7 @@ export function CalendarYearView({
                   ) : null}
                 </div>
 
-                <div className="grid grid-cols-7 gap-y-1 text-center">
+                <div className="grid grid-cols-7 gap-y-0.5 text-center sm:gap-y-1">
                   {WEEKDAY_LABELS.map((weekday, index) => {
                     const tone = getWeekdayTone(index, calendarSystem);
 
@@ -190,7 +190,7 @@ export function CalendarYearView({
                       <span
                         key={weekday}
                         className={cn(
-                          "pb-1 text-[10px] font-medium",
+                          "pb-0.5 text-[9px] font-medium sm:pb-1 sm:text-[10px]",
                           tone === "holiday"
                             ? "text-rose-600/80 dark:text-rose-400/80"
                             : "text-muted-foreground",
@@ -214,7 +214,7 @@ export function CalendarYearView({
                         aria-label={cell.holiday ? `${cell.date}, ${cell.holiday}` : cell.date}
                         aria-pressed={isSelected}
                         className={cn(
-                          "mx-auto flex size-7 items-center justify-center rounded-full text-xs tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+                          "mx-auto flex size-6 items-center justify-center rounded-full text-[10px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring sm:size-7 sm:text-xs",
                           cell.isToday
                             ? tone === "holiday"
                               ? "bg-rose-600 font-semibold text-white"

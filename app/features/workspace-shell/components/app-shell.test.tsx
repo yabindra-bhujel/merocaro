@@ -164,4 +164,48 @@ describe("AppShell", () => {
     await user.click(trigger);
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
+
+  it("renders a mobile top bar that opens the navigation drawer and closes on link click", async () => {
+    const originalInnerWidth = window.innerWidth;
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 375,
+    });
+
+    try {
+      render(
+        <TooltipProvider>
+          <MemoryRouter initialEntries={["/calendar"]}>
+            <AppShell onOpenCommandPalette={onOpen}>
+              <h1>Active View</h1>
+            </AppShell>
+          </MemoryRouter>
+        </TooltipProvider>,
+      );
+
+      const menuButton = screen.getByRole("button", { name: "Open menu" });
+      expect(screen.getByRole("main").contains(menuButton)).toBe(false);
+      expect(screen.queryByRole("link", { name: "Notes" })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Open command palette" }));
+      expect(onOpen).toHaveBeenCalledTimes(1);
+
+      await user.click(menuButton);
+      const notesLink = await screen.findByRole("link", { name: "Notes" });
+      expect(notesLink).toBeInTheDocument();
+
+      await user.click(notesLink);
+      expect(screen.queryByRole("link", { name: "Notes" })).not.toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        writable: true,
+        configurable: true,
+        value: originalInnerWidth,
+      });
+    }
+  });
 });

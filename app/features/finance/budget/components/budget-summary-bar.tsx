@@ -68,8 +68,8 @@ export function BudgetSummaryBar({
   }
 
   return (
-    <div className="grid shrink-0 grid-cols-3 border-b border-border bg-muted/30">
-      <div className="flex flex-col gap-0.5 border-r border-border px-4 py-3">
+    <div className="grid shrink-0 grid-cols-2 border-b border-border bg-muted/30 sm:grid-cols-3">
+      <div className="flex flex-col gap-0.5 border-r border-b border-border px-3 py-2.5 sm:border-b-0 sm:px-4 sm:py-3">
         <span className="text-[11px] font-medium text-muted-foreground">Monthly budget</span>
         {editingLimit ? (
           <form onSubmit={(e) => void commitLimit(e)} className="flex flex-col gap-1">
@@ -121,14 +121,14 @@ export function BudgetSummaryBar({
         )}
       </div>
 
-      <div className="flex flex-col gap-0.5 border-r border-border px-4 py-3">
+      <div className="flex flex-col gap-0.5 border-b border-border px-3 py-2.5 sm:border-r sm:border-b-0 sm:px-4 sm:py-3">
         <span className="text-[11px] font-medium text-muted-foreground">Spent</span>
         <span className="text-base font-semibold tracking-tight text-foreground tabular-nums">
           {formatCurrency(summary.spent, numberFormat)}
         </span>
       </div>
 
-      <div className="flex flex-col gap-1 px-4 py-3">
+      <div className="col-span-2 flex flex-col gap-1 px-3 py-2.5 sm:col-span-1 sm:px-4 sm:py-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-muted-foreground">Remaining</span>
           {summary.budgetLimit !== null ? (

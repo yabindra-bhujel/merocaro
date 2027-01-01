@@ -8,17 +8,25 @@ export const LEDGER_TD_CLASS = "border-r border-border px-3 py-2.5 last:border-r
 
 interface LedgerTableProps {
   children: ReactNode;
+  /** Classes applied to the inner `<table>`. */
   className?: string;
+  /** Classes applied to the scroll wrapper (e.g. `hidden md:block`). */
+  wrapperClassName?: string;
 }
 
 /**
  * Shared scroll container and table shell for ledger workspaces so borders,
  * header contrast, and font sizing stay consistent across features.
  */
-export function LedgerTable({ children, className }: LedgerTableProps) {
+export function LedgerTable({ children, className, wrapperClassName }: LedgerTableProps) {
   return (
-    <div className="scroll-region min-h-0 flex-1 overflow-auto bg-background">
-      <table className={cn("w-full border-collapse text-left text-sm", className)}>
+    <div
+      className={cn(
+        "scroll-region min-h-0 w-full min-w-0 max-w-full flex-1 overflow-auto bg-background max-md:flex-none max-md:flex-grow-0",
+        wrapperClassName,
+      )}
+    >
+      <table className={cn("w-full min-w-[40rem] border-collapse text-left text-sm", className)}>
         {children}
       </table>
     </div>
@@ -45,8 +53,10 @@ interface LedgerTableEmptyProps {
 export function LedgerTableEmpty({ colSpan, message }: LedgerTableEmptyProps) {
   return (
     <tr className="border-b border-border/70">
-      <td colSpan={colSpan} className="px-4 py-8 text-center text-sm text-muted-foreground">
-        {message}
+      <td colSpan={colSpan} className="p-0 text-sm text-muted-foreground">
+        <div className="sticky left-0 w-full max-w-[100dvw] px-4 py-8 text-center md:max-w-none">
+          {message}
+        </div>
       </td>
     </tr>
   );

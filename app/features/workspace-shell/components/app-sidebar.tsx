@@ -9,6 +9,7 @@ import {
   SidebarMenuButton,
   SidebarRail,
   SidebarTrigger,
+  useSidebar,
 } from "~/components/ui/sidebar";
 import { readHiddenNavIds, subscribeToPreferences } from "~/lib/preferences";
 
@@ -26,6 +27,7 @@ interface AppSidebarProps {
 
 export function AppSidebar({ onOpenCommandPalette }: AppSidebarProps) {
   const { pathname } = useLocation();
+  const { isMobile, setOpenMobile } = useSidebar();
   const [hiddenIds, setHiddenIds] = useState<string[]>(() => readHiddenNavIds());
 
   useEffect(() => {
@@ -39,11 +41,18 @@ export function AppSidebar({ onOpenCommandPalette }: AppSidebarProps) {
     [hiddenIds],
   );
 
+  function closeMobileDrawer() {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  }
+
   return (
     <Sidebar collapsible="icon" variant="sidebar">
       <SidebarHeader className="h-12 flex-row items-center justify-between border-b border-sidebar-border px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
         <Link
           to="/"
+          onClick={closeMobileDrawer}
           className="flex items-center gap-2 overflow-hidden group-data-[collapsible=icon]:hidden"
         >
           <img
@@ -68,7 +77,10 @@ export function AppSidebar({ onOpenCommandPalette }: AppSidebarProps) {
               type="button"
               tooltip="Search (⌘K)"
               aria-label="Open command palette"
-              onClick={onOpenCommandPalette}
+              onClick={() => {
+                closeMobileDrawer();
+                onOpenCommandPalette();
+              }}
               className="justify-between border border-sidebar-border bg-background/70 text-xs text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent"
             >
               <span className="flex min-w-0 items-center gap-2">

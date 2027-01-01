@@ -6,6 +6,7 @@ import { Input } from "~/components/ui/input";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { formatAmountInput, formatCurrency, type CurrencyNumberFormat } from "~/lib/currency";
 import { formatShortEntryDate, parseBsDateToAdIso } from "~/lib/nepali-date";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { cn } from "~/lib/utils";
 import { ButtonTooltip } from "~/shared/components/button-tooltip";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
@@ -74,6 +75,7 @@ export function RentKhataView({
   invoiceRepository?: InvoiceRepository;
   senderProfileRepository?: InvoiceSenderProfileRepository;
 } = {}) {
+  const isMobile = useIsMobile();
   const {
     todayIso,
     currentPeriod,
@@ -186,7 +188,7 @@ export function RentKhataView({
 
   return (
     <TooltipProvider delayDuration={150}>
-      <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
+      <WorkspaceFrame className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background max-md:h-auto max-md:overflow-visible">
         <header className="flex min-h-12 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4 py-2">
           <div className="min-w-0">
             <h1 className="text-base font-semibold tracking-tight text-foreground">Rent khata</h1>
@@ -263,7 +265,7 @@ export function RentKhataView({
         <div
           role="tablist"
           aria-label="Rent khata filters"
-          className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border px-4"
+          className="flex shrink-0 items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-border px-4"
         >
           {FILTER_TABS.map((tab) => {
             const isActive = filter === tab.id;
@@ -287,28 +289,18 @@ export function RentKhataView({
           })}
         </div>
 
-        <LedgerTable>
-          <LedgerTableHead>
-            <tr>
-              <th className={cn(LEDGER_TH_CLASS, "w-32 px-4")}>Start</th>
-              <th className={LEDGER_TH_CLASS}>Tenant</th>
-              <th className={LEDGER_TH_CLASS}>Note</th>
-              <th className={cn(LEDGER_TH_CLASS, "w-32 text-right")}>Rent</th>
-              <th className={cn(LEDGER_TH_CLASS, "w-32 text-right")}>Unpaid</th>
-              <th className={cn(LEDGER_TH_CLASS, "w-16 text-right")}> </th>
-            </tr>
-          </LedgerTableHead>
-          <tbody>
-            {visibleBalances.length === 0 ? (
-              <LedgerTableEmpty colSpan={6} message={emptyMessage(filter)} />
-            ) : (
-              visibleBalances.map((balance, index) => (
-                <TenantRow
+        {isMobile ? (
+          visibleBalances.length === 0 ? (
+            <p className="border-b border-border px-4 py-8 text-center text-sm text-muted-foreground">
+              {emptyMessage(filter)}
+            </p>
+          ) : (
+            <ul className="divide-y divide-border border-b border-border">
+              {visibleBalances.map((balance) => (
+                <MobileTenantRow
                   key={balance.tenancy.id}
                   balance={balance}
                   selected={selectedId === balance.tenancy.id}
-                  striped={index % 2 === 1}
-                  calendarSystem={calendarSystem}
                   numberFormat={numberFormat}
                   onSelect={() => setSelectedId(balance.tenancy.id)}
                   onRequestDelete={() =>
@@ -319,10 +311,47 @@ export function RentKhataView({
                     })
                   }
                 />
-              ))
-            )}
-          </tbody>
-        </LedgerTable>
+              ))}
+            </ul>
+          )
+        ) : (
+          <LedgerTable className="min-w-0">
+            <LedgerTableHead>
+              <tr>
+                <th className={cn(LEDGER_TH_CLASS, "hidden w-32 px-4 sm:table-cell")}>Start</th>
+                <th className={cn(LEDGER_TH_CLASS, "px-3 sm:px-3")}>Tenant</th>
+                <th className={cn(LEDGER_TH_CLASS, "hidden md:table-cell")}>Note</th>
+                <th className={cn(LEDGER_TH_CLASS, "w-24 text-right sm:w-32")}>Rent</th>
+                <th className={cn(LEDGER_TH_CLASS, "w-24 text-right sm:w-32")}>Unpaid</th>
+                <th className={cn(LEDGER_TH_CLASS, "w-12 text-right sm:w-16")}> </th>
+              </tr>
+            </LedgerTableHead>
+            <tbody>
+              {visibleBalances.length === 0 ? (
+                <LedgerTableEmpty colSpan={6} message={emptyMessage(filter)} />
+              ) : (
+                visibleBalances.map((balance, index) => (
+                  <TenantRow
+                    key={balance.tenancy.id}
+                    balance={balance}
+                    selected={selectedId === balance.tenancy.id}
+                    striped={index % 2 === 1}
+                    calendarSystem={calendarSystem}
+                    numberFormat={numberFormat}
+                    onSelect={() => setSelectedId(balance.tenancy.id)}
+                    onRequestDelete={() =>
+                      setPendingDelete({
+                        kind: "tenancy",
+                        id: balance.tenancy.id,
+                        label: balance.tenancy.partyName,
+                      })
+                    }
+                  />
+                ))
+              )}
+            </tbody>
+          </LedgerTable>
+        )}
 
         <LedgerTableFooter
           left={tenantLabel(visibleBalances.length)}
@@ -393,6 +422,73 @@ export function RentKhataView({
   );
 }
 
+function MobileTenantRow({
+  balance,
+  selected,
+  numberFormat,
+  onSelect,
+  onRequestDelete,
+}: {
+  balance: RentTenancyBalance;
+  selected: boolean;
+  numberFormat: CurrencyNumberFormat;
+  onSelect: () => void;
+  onRequestDelete: () => void;
+}) {
+  const { tenancy } = balance;
+  return (
+    <li
+      className={cn(
+        "flex items-stretch bg-background",
+        selected && "bg-muted/40",
+        tenancy.status === "ended" && "opacity-60",
+      )}
+    >
+      <button
+        type="button"
+        className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/35 focus-visible:outline-2 focus-visible:outline-ring"
+        onClick={onSelect}
+      >
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold text-foreground">{tenancy.partyName}</div>
+          <div className="mt-0.5 text-xs text-muted-foreground">
+            <span className="font-mono tabular-nums">
+              Rent {formatCurrency(tenancy.monthlyRent, numberFormat)}
+            </span>
+            {tenancy.note ? <span className="truncate"> · {tenancy.note}</span> : null}
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+            Unpaid
+          </div>
+          <div
+            className={cn(
+              "font-mono text-sm font-bold tabular-nums",
+              unpaidAmountClass(balance.unpaid),
+            )}
+          >
+            {formatCurrency(balance.unpaid, numberFormat)}
+          </div>
+        </div>
+      </button>
+      <div className="flex shrink-0 items-center border-l border-border px-1">
+        <ButtonTooltip label="Delete tenant">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Delete ${tenancy.partyName}`}
+            onClick={onRequestDelete}
+          >
+            <Trash2 className="size-3.5" aria-hidden="true" />
+          </Button>
+        </ButtonTooltip>
+      </div>
+    </li>
+  );
+}
+
 function TenantRow({
   balance,
   selected,
@@ -434,22 +530,34 @@ function TenantRow({
       <td
         className={cn(
           LEDGER_TD_CLASS,
-          "px-4 font-mono font-medium text-muted-foreground tabular-nums",
+          "hidden px-4 font-mono font-medium text-muted-foreground tabular-nums sm:table-cell",
         )}
       >
         {formatShortEntryDate(tenancy.startDate, calendarSystem)}
       </td>
-      <td className={cn(LEDGER_TD_CLASS, "font-semibold text-foreground")}>{tenancy.partyName}</td>
-      <td className={cn(LEDGER_TD_CLASS, "font-medium text-muted-foreground")}>
+      <td className={cn(LEDGER_TD_CLASS, "font-semibold text-foreground")}>
+        <div>{tenancy.partyName}</div>
+        {tenancy.note ? (
+          <div className="mt-0.5 truncate text-[11px] font-normal text-muted-foreground md:hidden">
+            {tenancy.note}
+          </div>
+        ) : null}
+      </td>
+      <td className={cn(LEDGER_TD_CLASS, "hidden font-medium text-muted-foreground md:table-cell")}>
         {tenancy.note || "—"}
       </td>
-      <td className={cn(LEDGER_TD_CLASS, "text-right font-mono tabular-nums")}>
+      <td
+        className={cn(
+          LEDGER_TD_CLASS,
+          "text-right font-mono text-xs whitespace-nowrap tabular-nums sm:text-sm",
+        )}
+      >
         {formatCurrency(tenancy.monthlyRent, numberFormat)}
       </td>
       <td
         className={cn(
           LEDGER_TD_CLASS,
-          "text-right font-mono font-bold tabular-nums",
+          "text-right font-mono text-xs font-bold whitespace-nowrap tabular-nums sm:text-sm",
           unpaidAmountClass(balance.unpaid),
         )}
       >

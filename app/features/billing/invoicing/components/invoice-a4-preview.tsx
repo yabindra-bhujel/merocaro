@@ -57,7 +57,7 @@ export function InvoiceA4Preview({ doc, calendarSystem, numberFormat }: InvoiceA
   const cellBorder = "border border-neutral-400";
   const headCell = cn(
     cellBorder,
-    "bg-neutral-100 px-2 py-2 text-[11px] font-semibold text-neutral-800",
+    "bg-neutral-100 px-1.5 py-1.5 text-[10px] font-semibold text-neutral-800 sm:px-2 sm:py-2 sm:text-[11px]",
   );
 
   return (
@@ -65,7 +65,7 @@ export function InvoiceA4Preview({ doc, calendarSystem, numberFormat }: InvoiceA
       id="invoice-print-area"
       data-merocaro-invoice-print="source"
       aria-label="Document A4 preview"
-      className="relative mx-auto flex min-h-[260mm] w-full max-w-[794px] flex-col rounded-sm border border-border bg-white p-8 text-[13px] text-neutral-900 shadow-xs print:min-h-[297mm] print:max-w-none print:rounded-none print:border-0 print:p-[12mm] print:shadow-none"
+      className="relative mx-auto flex min-h-0 w-full max-w-[794px] flex-col rounded-sm border border-border bg-white p-3 text-[13px] text-neutral-900 shadow-xs sm:min-h-[260mm] sm:p-8 print:min-h-[297mm] print:max-w-none print:rounded-none print:border-0 print:p-[12mm] print:shadow-none"
     >
       <header className="grid grid-cols-1 gap-8 pb-6 sm:grid-cols-2 print:grid-cols-2">
         <div className="min-w-0 space-y-3">
@@ -164,15 +164,15 @@ export function InvoiceA4Preview({ doc, calendarSystem, numberFormat }: InvoiceA
         </div>
       </section>
 
-      <section className="mb-5">
-        <table className="w-full border-collapse text-[12px]">
+      <section className="mb-5 overflow-x-auto print:overflow-visible">
+        <table className="w-full border-collapse text-[11px] sm:min-w-[460px] sm:text-[12px] print:min-w-0">
           <thead>
             <tr>
-              <th className={cn(headCell, "w-10 text-center")}>#</th>
+              <th className={cn(headCell, "w-7 text-center sm:w-10")}>#</th>
               <th className={cn(headCell, "text-left")}>Description</th>
-              <th className={cn(headCell, "w-20 text-right")}>Qty</th>
-              <th className={cn(headCell, "w-24 text-right")}>Rate</th>
-              <th className={cn(headCell, "w-28 text-right")}>Amount</th>
+              <th className={cn(headCell, "w-12 text-right sm:w-20")}>Qty</th>
+              <th className={cn(headCell, "w-18 text-right sm:w-24")}>Rate</th>
+              <th className={cn(headCell, "w-20 text-right sm:w-28")}>Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -185,18 +185,20 @@ export function InvoiceA4Preview({ doc, calendarSystem, numberFormat }: InvoiceA
             ) : (
               doc.items.map((item, index) => {
                 const lineAmount = item.quantity * item.unitPrice;
-                const bodyCell = cn(cellBorder, "px-2 py-2.5 align-top");
+                const bodyCell = cn(cellBorder, "px-1.5 py-2 align-top sm:px-2 sm:py-2.5");
                 return (
                   <tr key={item.id}>
                     <td
                       className={cn(
                         bodyCell,
-                        "text-center font-mono text-[11px] text-neutral-500 tabular-nums",
+                        "text-center font-mono text-[10px] text-neutral-500 tabular-nums sm:text-[11px]",
                       )}
                     >
                       {index + 1}
                     </td>
-                    <td className={cn(bodyCell, "whitespace-pre-wrap text-neutral-900")}>
+                    <td
+                      className={cn(bodyCell, "break-words whitespace-pre-wrap text-neutral-900")}
+                    >
                       {item.description || "—"}
                     </td>
                     <td
@@ -210,14 +212,17 @@ export function InvoiceA4Preview({ doc, calendarSystem, numberFormat }: InvoiceA
                       ) : null}
                     </td>
                     <td
-                      className={cn(bodyCell, "text-right font-mono text-neutral-700 tabular-nums")}
+                      className={cn(
+                        bodyCell,
+                        "text-right font-mono whitespace-nowrap text-neutral-700 tabular-nums",
+                      )}
                     >
                       {formatAmount(item.unitPrice, numberFormat, { fixedDecimals: true })}
                     </td>
                     <td
                       className={cn(
                         bodyCell,
-                        "text-right font-mono font-semibold text-neutral-950 tabular-nums",
+                        "text-right font-mono font-semibold whitespace-nowrap text-neutral-950 tabular-nums",
                       )}
                     >
                       {formatAmount(lineAmount, numberFormat, { fixedDecimals: true })}

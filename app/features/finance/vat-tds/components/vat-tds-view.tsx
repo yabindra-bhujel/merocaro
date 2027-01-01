@@ -87,7 +87,7 @@ export function VatTdsView() {
           />
         </div>
 
-        <div className="w-44 space-y-1">
+        <div className="min-w-40 flex-1 space-y-1 sm:w-44 sm:flex-none">
           <Label
             htmlFor="vat-tds-amount"
             className="block text-[11px] font-medium text-muted-foreground"
@@ -105,7 +105,7 @@ export function VatTdsView() {
           />
         </div>
 
-        <div className="min-w-56 flex-1 space-y-1">
+        <div className="w-full min-w-0 space-y-1 sm:min-w-56 sm:flex-1">
           <div className="flex items-center gap-1.5">
             <Label
               htmlFor="tds-category"

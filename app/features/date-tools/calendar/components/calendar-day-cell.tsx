@@ -48,7 +48,7 @@ export function CalendarDayCell({
       aria-label={cell.holiday ? `${cell.date}, ${cell.holiday}` : cell.date}
       onClick={() => onSelectDate(cell.date)}
       className={cn(
-        "group relative flex min-h-24 flex-col justify-between border-r border-b border-border p-2.5 text-left transition-colors last:border-r-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        "group relative flex min-h-16 flex-col justify-between border-r border-b border-border p-0.5 text-left transition-colors last:border-r-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:min-h-20 sm:min-h-24 sm:p-2.5",
         cell.inCurrentMonth
           ? isSelected && !cell.isToday
             ? "bg-muted/35 hover:bg-muted/50"
@@ -56,10 +56,10 @@ export function CalendarDayCell({
           : "bg-muted/20 hover:bg-muted/35",
       )}
     >
-      <div className="flex w-full items-center justify-between">
+      <div className="flex w-full flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between">
         <span
           className={cn(
-            "inline-flex size-8 items-center justify-center rounded-full text-base font-bold tabular-nums",
+            "inline-flex size-6 items-center justify-center rounded-full text-xs font-bold tabular-nums sm:size-8 sm:text-base",
             numberToneClass,
           )}
         >
@@ -69,7 +69,7 @@ export function CalendarDayCell({
         {cell.secondaryLabel ? (
           <span
             className={cn(
-              "text-xs font-medium tabular-nums",
+              "text-[10px] font-medium tabular-nums sm:text-xs",
               cell.inCurrentMonth ? "text-muted-foreground/75" : "text-muted-foreground/35",
             )}
           >
@@ -81,7 +81,7 @@ export function CalendarDayCell({
       {cell.holiday ? (
         <span
           className={cn(
-            "mt-1 line-clamp-2 w-full text-xs font-semibold leading-snug",
+            "mt-0.5 line-clamp-2 w-full text-[9px] font-semibold leading-tight sm:mt-1 sm:text-xs sm:leading-snug",
             cell.inCurrentMonth
               ? "text-rose-600/90 dark:text-rose-400/90"
               : "text-rose-500/50 dark:text-rose-400/45",

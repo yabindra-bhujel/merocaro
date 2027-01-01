@@ -5,6 +5,13 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
 import { SegmentedControl } from "~/shared/components/segmented-control";
+import {
+  LEDGER_TD_CLASS,
+  LEDGER_TH_CLASS,
+  LedgerTable,
+  LedgerTableEmpty,
+  LedgerTableHead,
+} from "~/shared/components/ledger-table";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import {
@@ -71,8 +78,8 @@ export function EmiView() {
       <LoanTabBar activeTab="emi" right={resetButton} />
 
       {/* Top inline input bar */}
-      <div className="flex shrink-0 flex-wrap items-end gap-4 border-b border-border bg-muted/15 px-4 py-3">
-        <div className="w-48 space-y-1">
+      <div className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border bg-muted/15 px-4 py-3 sm:gap-4">
+        <div className="min-w-40 flex-1 space-y-1 sm:w-48 sm:flex-none">
           <Label
             htmlFor="emi-principal"
             className="block text-[11px] font-medium text-muted-foreground"
@@ -227,75 +234,92 @@ export function EmiView() {
         </div>
       </div>
 
-      {/* Scrollable amortization table with sticky header and fixed totals footer */}
-      <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full table-fixed border-collapse text-sm">
-          <thead className="sticky top-0 z-10 bg-muted">
-            <tr className="border-b border-border text-xs font-bold tracking-wide text-foreground/90 uppercase">
-              <th className="w-20 border-r border-border px-4 py-2.5 text-left">{periodHeading}</th>
-              <th className="border-r border-border px-4 py-2.5 text-right">Principal</th>
-              <th className="border-r border-border px-4 py-2.5 text-right">Interest</th>
-              <th className="border-r border-border px-4 py-2.5 text-right">Total Payment</th>
-              <th className="px-4 py-2.5 text-right">Balance</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {scheduleRows.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-xs text-muted-foreground">
-                  Enter a positive loan amount and tenure.
-                </td>
-              </tr>
-            ) : (
-              scheduleRows.map((row, index) => (
-                <tr
-                  key={row.period}
+      <LedgerTable className="min-w-[36rem]">
+        <LedgerTableHead>
+          <tr>
+            <th className={cn(LEDGER_TH_CLASS, "w-20 text-left")}>{periodHeading}</th>
+            <th className={cn(LEDGER_TH_CLASS, "text-right")}>Principal</th>
+            <th className={cn(LEDGER_TH_CLASS, "text-right")}>Interest</th>
+            <th className={cn(LEDGER_TH_CLASS, "text-right")}>Total Payment</th>
+            <th className={cn(LEDGER_TH_CLASS, "text-right")}>Balance</th>
+          </tr>
+        </LedgerTableHead>
+        <tbody>
+          {scheduleRows.length === 0 ? (
+            <LedgerTableEmpty colSpan={5} message="Enter a positive loan amount and tenure." />
+          ) : (
+            scheduleRows.map((row, index) => (
+              <tr
+                key={row.period}
+                className={cn(
+                  "border-b border-border transition-colors hover:bg-muted/35",
+                  index % 2 === 1 && "bg-muted/15",
+                )}
+              >
+                <td
                   className={cn(
-                    "border-b border-border transition-colors hover:bg-muted/35",
-                    index % 2 === 1 && "bg-muted/15",
+                    LEDGER_TD_CLASS,
+                    "font-mono text-xs font-medium text-muted-foreground tabular-nums",
                   )}
                 >
-                  <td className="border-r border-border px-4 py-2 font-mono text-xs font-medium text-muted-foreground tabular-nums">
-                    {row.period}
-                  </td>
-                  <td className="border-r border-border px-4 py-2 text-right font-mono text-xs tabular-nums">
-                    {formatAmount(row.principalPaid, numberFormat, FIXED)}
-                  </td>
-                  <td className="border-r border-border px-4 py-2 text-right font-mono text-xs text-muted-foreground tabular-nums">
-                    {formatAmount(row.interestPaid, numberFormat, FIXED)}
-                  </td>
-                  <td className="border-r border-border px-4 py-2 text-right font-mono text-xs font-medium tabular-nums">
-                    {formatAmount(row.totalPayment, numberFormat, FIXED)}
-                  </td>
-                  <td className="px-4 py-2 text-right font-mono text-xs font-semibold tabular-nums">
-                    {formatAmount(row.endingBalance, numberFormat, FIXED)}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {scheduleRows.length > 0 ? (
-        <div className="grid shrink-0 grid-cols-[5rem_1fr_1fr_1fr_1fr] items-center border-t border-border bg-muted text-xs font-bold tabular-nums">
-          <div className="border-r border-border px-4 py-2.5 text-foreground/90 uppercase">
-            Total
-          </div>
-          <div className="border-r border-border px-4 py-2.5 text-right font-mono">
-            {formatAmount(result.principal, numberFormat, FIXED)}
-          </div>
-          <div className="border-r border-border px-4 py-2.5 text-right font-mono text-rose-600/90 dark:text-rose-400">
-            {formatAmount(result.totalInterest, numberFormat, FIXED)}
-          </div>
-          <div className="border-r border-border px-4 py-2.5 text-right font-mono">
-            {formatAmount(result.totalPayment, numberFormat, FIXED)}
-          </div>
-          <div className="px-4 py-2.5 text-right font-mono">
-            {formatAmount(0, numberFormat, FIXED)}
-          </div>
-        </div>
-      ) : null}
+                  {row.period}
+                </td>
+                <td className={cn(LEDGER_TD_CLASS, "text-right font-mono text-xs tabular-nums")}>
+                  {formatAmount(row.principalPaid, numberFormat, FIXED)}
+                </td>
+                <td
+                  className={cn(
+                    LEDGER_TD_CLASS,
+                    "text-right font-mono text-xs text-muted-foreground tabular-nums",
+                  )}
+                >
+                  {formatAmount(row.interestPaid, numberFormat, FIXED)}
+                </td>
+                <td
+                  className={cn(
+                    LEDGER_TD_CLASS,
+                    "text-right font-mono text-xs font-medium tabular-nums",
+                  )}
+                >
+                  {formatAmount(row.totalPayment, numberFormat, FIXED)}
+                </td>
+                <td
+                  className={cn(
+                    LEDGER_TD_CLASS,
+                    "text-right font-mono text-xs font-semibold tabular-nums",
+                  )}
+                >
+                  {formatAmount(row.endingBalance, numberFormat, FIXED)}
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+        {scheduleRows.length > 0 ? (
+          <tfoot className="sticky bottom-0 z-10 border-t border-border bg-muted text-xs font-bold uppercase tabular-nums">
+            <tr>
+              <td className={cn(LEDGER_TD_CLASS, "text-foreground/90")}>Total</td>
+              <td className={cn(LEDGER_TD_CLASS, "text-right font-mono normal-case")}>
+                {formatAmount(result.principal, numberFormat, FIXED)}
+              </td>
+              <td
+                className={cn(
+                  LEDGER_TD_CLASS,
+                  "text-right font-mono normal-case text-rose-600/90 dark:text-rose-400",
+                )}
+              >
+                {formatAmount(result.totalInterest, numberFormat, FIXED)}
+              </td>
+              <td className={cn(LEDGER_TD_CLASS, "text-right font-mono normal-case")}>
+                {formatAmount(result.totalPayment, numberFormat, FIXED)}
+              </td>
+              <td className={cn(LEDGER_TD_CLASS, "text-right font-mono normal-case")}>
+                {formatAmount(0, numberFormat, FIXED)}
+              </td>
+            </tr>
+          </tfoot>
+        ) : null}
+      </LedgerTable>
     </WorkspaceFrame>
   );
 }
