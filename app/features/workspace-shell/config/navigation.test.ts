@@ -18,24 +18,24 @@ describe("navigation config", () => {
     ]);
     expect(new Set(allIds).size).toBe(allIds.length);
     expect(WORKSPACE_NAV_ITEMS.map((item) => item.id)).toEqual([
-      "date-tools",
       "finance",
       "billing",
       "notes",
+      "date-tools",
     ]);
     expect(WORKSPACE_NAV_ITEMS[0]?.children?.map((item) => item.id)).toEqual([
-      "calendar",
-      "date-converter",
-      "date-calculator",
-    ]);
-    expect(WORKSPACE_NAV_ITEMS[1]?.children?.map((item) => item.id)).toEqual([
       "budget",
       "assets",
       "salary-tax",
       "vat-tds",
       "loan-emi",
     ]);
-    expect(WORKSPACE_NAV_ITEMS[2]?.children?.map((item) => item.id)).toEqual(["invoices", "rent"]);
+    expect(WORKSPACE_NAV_ITEMS[1]?.children?.map((item) => item.id)).toEqual(["invoices", "rent"]);
+    expect(WORKSPACE_NAV_ITEMS[3]?.children?.map((item) => item.id)).toEqual([
+      "calendar",
+      "date-converter",
+      "date-calculator",
+    ]);
     expect(SYSTEM_NAV_ITEMS.map((item) => item.id)).toEqual(["settings", "about"]);
     expect(HOME_NAV_ITEM).toMatchObject({ id: "home", to: "/" });
   });
@@ -94,9 +94,6 @@ describe("navigation config", () => {
   it("lists visible leaf apps with sidebar labels, omitting hidden items", () => {
     const all = listVisibleWorkspaceLeaves(new Set());
     expect(all.map((item) => item.label)).toEqual([
-      "Calendar",
-      "Converter",
-      "Age & Duration",
       "Budget",
       "Assets",
       "Salary & Tax",
@@ -105,6 +102,9 @@ describe("navigation config", () => {
       "Invoices",
       "Rent",
       "Notes",
+      "Calendar",
+      "Converter",
+      "Age & Duration",
     ]);
 
     const hidden = listVisibleWorkspaceLeaves(new Set(["vat-tds", "notes", "date-tools"]));

@@ -41,38 +41,6 @@ export const HOME_NAV_ITEM: AppNavItem = {
 
 export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
   {
-    id: "date-tools",
-    label: "Date Tools",
-    to: "/calendar",
-    icon: CalendarClock,
-    children: [
-      {
-        id: "calendar",
-        label: "Calendar",
-        to: "/calendar",
-        icon: Calendar,
-        description: "BS / AD calendar",
-        tone: "sky",
-      },
-      {
-        id: "date-converter",
-        label: "Converter",
-        to: "/date-tools/converter",
-        icon: ArrowLeftRight,
-        description: "Convert BS and AD dates",
-        tone: "violet",
-      },
-      {
-        id: "date-calculator",
-        label: "Age & Duration",
-        to: "/date-tools/calculator",
-        icon: Calculator,
-        description: "Age and duration between dates",
-        tone: "sky",
-      },
-    ],
-  },
-  {
     id: "finance",
     label: "Finance",
     to: "/budget",
@@ -151,6 +119,38 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
     icon: NotebookPen,
     description: "Markdown notes",
     tone: "amber",
+  },
+  {
+    id: "date-tools",
+    label: "Date Tools",
+    to: "/calendar",
+    icon: CalendarClock,
+    children: [
+      {
+        id: "calendar",
+        label: "Calendar",
+        to: "/calendar",
+        icon: Calendar,
+        description: "BS / AD calendar",
+        tone: "sky",
+      },
+      {
+        id: "date-converter",
+        label: "Converter",
+        to: "/date-tools/converter",
+        icon: ArrowLeftRight,
+        description: "Convert BS and AD dates",
+        tone: "violet",
+      },
+      {
+        id: "date-calculator",
+        label: "Age & Duration",
+        to: "/date-tools/calculator",
+        icon: Calculator,
+        description: "Age and duration between dates",
+        tone: "sky",
+      },
+    ],
   },
 ];
 
