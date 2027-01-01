@@ -26,7 +26,7 @@ describe("EmiView", () => {
 
     await user.click(screen.getByRole("button", { name: "Monthly" }));
     expect(screen.getByRole("columnheader", { name: "Month" })).toBeVisible();
-    expect(screen.getAllByRole("row")).toHaveLength(121); // header + 120 months
+    expect(screen.getAllByRole("row")).toHaveLength(122); // header + 120 months + total
 
     await user.click(screen.getByRole("button", { name: "Months" }));
     expect(screen.getByLabelText("Tenure")).toHaveValue("120");

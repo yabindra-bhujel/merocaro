@@ -22,12 +22,15 @@ interface LoanTabBarProps {
 export function LoanTabBar({ activeTab, right }: LoanTabBarProps) {
   return (
     <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-background px-4">
-      <div className="flex h-12 min-w-0 items-center gap-6">
+      <div className="flex h-12 min-w-0 items-center gap-4 sm:gap-6">
         <h1 className="shrink-0 text-sm font-semibold tracking-tight text-foreground">
           Loan & Interest
         </h1>
 
-        <nav aria-label="Loan and interest sections" className="flex h-full items-stretch gap-5">
+        <nav
+          aria-label="Loan and interest sections"
+          className="flex h-full items-stretch gap-4 sm:gap-5"
+        >
           {LOAN_TABS.map((tab) => {
             const isActive = tab.id === activeTab;
             return (
