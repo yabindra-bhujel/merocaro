@@ -252,6 +252,7 @@ export function consumeGoogleOAuthCallbackFromUrl(): ParsedOAuthCallback | null 
   cleanParams.delete("code");
   cleanParams.delete("state");
   cleanParams.delete("scope");
+  cleanParams.delete("iss");
   cleanParams.delete("error");
   cleanParams.delete("error_description");
   const nextQuery = cleanParams.toString();
