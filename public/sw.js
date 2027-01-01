@@ -13,6 +13,7 @@ const PRECACHE_URLS = [
   "/finance/vat-tds",
   "/finance/emi",
   "/finance/emi/interest",
+  "/invoices",
   "/rent",
   "/notes",
   "/settings",

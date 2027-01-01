@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const PUBLIC_PATHS = [
+  "/",
   "/calendar",
   "/date-tools/converter",
   "/date-tools/calculator",
@@ -13,6 +14,7 @@ const PUBLIC_PATHS = [
   "/finance/vat-tds",
   "/finance/emi",
   "/finance/emi/interest",
+  "/invoices",
   "/rent",
   "/notes",
   "/settings",
