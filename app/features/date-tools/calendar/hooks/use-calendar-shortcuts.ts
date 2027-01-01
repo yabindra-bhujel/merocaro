@@ -35,6 +35,9 @@ export function useCalendarShortcuts({
       if (key === "m") {
         event.preventDefault();
         onViewChange("month");
+      } else if (key === "w") {
+        event.preventDefault();
+        onViewChange("week");
       } else if (key === "y") {
         event.preventDefault();
         onViewChange("year");

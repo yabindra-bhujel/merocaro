@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CalendarSystem, CalendarViewMode } from "../types";
 import {
   buildMonthGridForSystem,
+  buildWeekGridForSystem,
   getCurrentMinutesForSystem,
   getDisplayMonth,
   getMonthStartAdIso,
@@ -58,6 +59,10 @@ export function useCalendarState() {
     () => buildMonthGridForSystem(month, calendarSystem, todayIso),
     [month, calendarSystem, todayIso],
   );
+  const weekCells = useMemo(
+    () => buildWeekGridForSystem(anchorDate, calendarSystem, todayIso),
+    [anchorDate, calendarSystem, todayIso],
+  );
 
   const goToPrevious = useCallback(() => {
     setAnchorDate((prev) => shiftAnchorDateForSystem(prev, view, calendarSystem, -1));
@@ -74,18 +79,18 @@ export function useCalendarState() {
   }, [calendarSystem]);
 
   const openMonth = useCallback(
-    (year: number, monthNumber: number) => {
+    (year: number, monthNumber: number, nextView: CalendarViewMode = "month") => {
       const start = getMonthStartAdIso(year, monthNumber, calendarSystem);
       setAnchorDate(start);
-      setView("month");
+      setView(nextView);
     },
     [calendarSystem],
   );
 
-  const selectDay = useCallback((date: string) => {
+  const selectDay = useCallback((date: string, nextView: CalendarViewMode = "month") => {
     setSelectedDate(date);
     setAnchorDate(date);
-    setView("month");
+    setView(nextView);
   }, []);
 
   return {
@@ -100,6 +105,7 @@ export function useCalendarState() {
     nowMinutes,
     month,
     cells,
+    weekCells,
     goToPrevious,
     goToNext,
     goToToday,
