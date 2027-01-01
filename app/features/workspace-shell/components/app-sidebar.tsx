@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import {
   Sidebar,
@@ -12,7 +12,12 @@ import {
 } from "~/components/ui/sidebar";
 import { readHiddenNavIds, subscribeToPreferences } from "~/lib/preferences";
 
-import { filterVisibleNavItems, SYSTEM_NAV_ITEMS, WORKSPACE_NAV_ITEMS } from "../config/navigation";
+import {
+  filterVisibleNavItems,
+  HOME_NAV_ITEM,
+  SYSTEM_NAV_ITEMS,
+  WORKSPACE_NAV_ITEMS,
+} from "../config/navigation";
 import { SidebarNavGroup } from "./sidebar-nav-group";
 
 interface AppSidebarProps {
@@ -30,14 +35,17 @@ export function AppSidebar({ onOpenCommandPalette }: AppSidebarProps) {
   }, []);
 
   const visibleWorkspaceItems = useMemo(
-    () => filterVisibleNavItems(WORKSPACE_NAV_ITEMS, new Set(hiddenIds)),
+    () => [HOME_NAV_ITEM, ...filterVisibleNavItems(WORKSPACE_NAV_ITEMS, new Set(hiddenIds))],
     [hiddenIds],
   );
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
       <SidebarHeader className="h-12 flex-row items-center justify-between border-b border-sidebar-border px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-        <div className="flex items-center gap-2 overflow-hidden group-data-[collapsible=icon]:hidden">
+        <Link
+          to="/"
+          className="flex items-center gap-2 overflow-hidden group-data-[collapsible=icon]:hidden"
+        >
           <img
             src="/icon-192.png"
             alt=""
@@ -48,7 +56,7 @@ export function AppSidebar({ onOpenCommandPalette }: AppSidebarProps) {
           <span className="truncate text-sm font-semibold tracking-tight text-sidebar-foreground">
             merocaro
           </span>
-        </div>
+        </Link>
 
         <SidebarTrigger aria-label="Toggle sidebar" />
       </SidebarHeader>

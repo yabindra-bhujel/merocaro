@@ -1,4 +1,4 @@
-import { CalendarView } from "~/features/date-tools";
+import { HomeView } from "~/features/home";
 import { buildPageMeta } from "~/lib/seo";
 
 export function meta() {
@@ -10,5 +10,5 @@ export function meta() {
 }
 
 export default function HomeRoute() {
-  return <CalendarView />;
+  return <HomeView />;
 }

@@ -29,7 +29,7 @@ function collectAssetUrls(dir, base = "") {
 const template = readFileSync(PUBLIC_SW, "utf8");
 const builtAssets = collectAssetUrls(CLIENT_DIR);
 const versionMatch = /const CACHE_VERSION = "([^"]+)"/.exec(template);
-const cacheVersion = versionMatch?.[1] ?? "merocaro-v0.3.0";
+const cacheVersion = versionMatch?.[1] ?? "merocaro-v0.4.0";
 
 const precacheUrls = [...new Set(builtAssets)].filter((url) => url !== "/sw.js");
 const precacheBlock = `const PRECACHE_URLS = ${JSON.stringify(precacheUrls, null, 2)};`;

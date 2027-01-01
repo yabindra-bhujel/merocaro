@@ -1,5 +1,5 @@
 /* eslint-env serviceworker */
-const CACHE_VERSION = "merocaro-v0.3.0";
+const CACHE_VERSION = "merocaro-v0.4.0";
 const PRECACHE_URLS = [
   "/",
   "/calendar",

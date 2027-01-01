@@ -11,6 +11,7 @@ describe("BACKUP_TABLE_SPECS", () => {
       "budget_recurring_items",
       "budget_recurring_logs",
       "hisab_entries",
+      "assets",
       "business_documents",
       "invoice_sender_profile",
     ]);

@@ -4,8 +4,10 @@ import {
   BadgePercent,
   Calculator,
   Calendar,
+  Coins,
   FileText,
   HandCoins,
+  Home,
   NotebookPen,
   Settings,
   Wallet,
@@ -34,6 +36,15 @@ export interface CommandPaletteNoteItem {
 export type CommandPaletteItem = CommandPaletteRouteItem | CommandPaletteNoteItem;
 
 export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
+  {
+    id: "home",
+    kind: "route",
+    label: "Home",
+    description: "Workspace overview",
+    to: "/",
+    keywords: "home start overview dashboard",
+    icon: Home,
+  },
   {
     id: "calendar",
     kind: "route",
@@ -69,6 +80,15 @@ export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
     to: "/budget",
     keywords: "budget expenses finance",
     icon: Wallet,
+  },
+  {
+    id: "assets",
+    kind: "route",
+    label: "Assets",
+    description: "Cash, bank, gold, land, and net worth",
+    to: "/finance/assets",
+    keywords: "assets net worth gold land bank cash investment",
+    icon: Coins,
   },
   {
     id: "salary-tax",

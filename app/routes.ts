@@ -10,6 +10,7 @@ export default [
     route("budget", "routes/budget.tsx"),
     route("budget/recurring", "routes/budget-recurring.tsx"),
     route("budget/hisab", "routes/budget-hisab.tsx"),
+    route("finance/assets", "routes/finance-assets.tsx"),
     route("finance/salary-tax", "routes/finance-salary-tax.tsx"),
     route("finance/vat-tds", "routes/finance-vat-tds.tsx"),
     route("finance/emi", "routes/finance-emi.tsx"),

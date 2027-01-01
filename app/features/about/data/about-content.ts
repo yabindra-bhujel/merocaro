@@ -34,7 +34,7 @@ export interface AboutSection {
 export const ABOUT_OVERVIEW = {
   lead: "merocaro is a free, local-first utility workspace built for Nepal.",
   description:
-    "It brings together a BS/AD Nepali calendar, date converter, age & duration calculator, personal budget & hisab tracker, salary & income tax estimator, VAT & TDS calculator, loan EMI & interest calculator, invoices & quotes (A4 PDF export), and Markdown notes — all in one place with no account required.",
+    "It brings together a BS/AD Nepali calendar, date converter, age & duration calculator, personal budget & hisab tracker, assets & net worth ledger, salary & income tax estimator, VAT & TDS calculator, loan EMI & interest calculator, invoices & quotes (A4 PDF export), and Markdown notes — all in one place with no account required.",
 } as const;
 
 export const ABOUT_SECTIONS: readonly AboutSection[] = [
@@ -48,7 +48,7 @@ export const ABOUT_SECTIONS: readonly AboutSection[] = [
         icon: Database,
         title: "Stored locally on your device",
         description: [
-          "Your invoices, quotations, notes, budgets, recurring items, hisab records, and preferences are saved inside your browser using SQLite (OPFS) and local storage.",
+          "Your invoices, quotations, notes, budgets, recurring items, hisab records, assets, and preferences are saved inside your browser using SQLite (OPFS) and local storage.",
         ],
       },
       {

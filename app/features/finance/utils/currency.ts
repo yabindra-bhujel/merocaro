@@ -85,6 +85,17 @@ export function formatCurrency(
   return amount < 0 ? `-Rs. ${formatted}` : `Rs. ${formatted}`;
 }
 
+export function formatSignedCurrency(
+  amount: number,
+  format: CurrencyNumberFormat,
+  options?: { fixedDecimals?: boolean },
+): string {
+  if (amount > 0) {
+    return `+ ${formatCurrency(amount, format, options)}`;
+  }
+  return formatCurrency(amount, format, options);
+}
+
 /**
  * Parses a plain non-negative amount input (supports commas and optional "Rs." / "NPR").
  */

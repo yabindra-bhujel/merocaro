@@ -4,8 +4,10 @@ import {
   Calculator,
   Calendar,
   CalendarClock,
+  Coins,
   FileText,
   HandCoins,
+  Home,
   Info,
   Landmark,
   NotebookPen,
@@ -15,13 +17,25 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+export type NavIconTone = "rose" | "sky" | "emerald" | "violet" | "amber";
+
 export interface AppNavItem {
   id: string;
   label: string;
   to: string;
   icon: LucideIcon;
+  description?: string;
+  tone?: NavIconTone;
   children?: readonly AppNavItem[];
 }
+
+export const HOME_NAV_ITEM: AppNavItem = {
+  id: "home",
+  label: "Home",
+  to: "/",
+  icon: Home,
+  description: "Workspace overview",
+};
 
 export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
   {
@@ -35,18 +49,24 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
         label: "Calendar",
         to: "/calendar",
         icon: Calendar,
+        description: "BS / AD calendar",
+        tone: "sky",
       },
       {
         id: "date-converter",
         label: "Converter",
         to: "/date-tools/converter",
         icon: ArrowLeftRight,
+        description: "Convert BS and AD dates",
+        tone: "violet",
       },
       {
         id: "date-calculator",
         label: "Age & Duration",
         to: "/date-tools/calculator",
         icon: Calculator,
+        description: "Age and duration between dates",
+        tone: "sky",
       },
     ],
   },
@@ -61,24 +81,40 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
         label: "Budget",
         to: "/budget",
         icon: Wallet,
+        description: "Monthly expenses and limits",
+        tone: "rose",
+      },
+      {
+        id: "assets",
+        label: "Assets",
+        to: "/finance/assets",
+        icon: Coins,
+        description: "Cash, gold, land, net worth",
+        tone: "amber",
       },
       {
         id: "salary-tax",
         label: "Salary & Tax",
         to: "/finance/salary-tax",
         icon: BadgePercent,
+        description: "Take-home estimator",
+        tone: "emerald",
       },
       {
         id: "vat-tds",
         label: "VAT & TDS",
         to: "/finance/vat-tds",
         icon: Receipt,
+        description: "Rates and TDS slabs",
+        tone: "violet",
       },
       {
         id: "loan-emi",
         label: "Loan & Interest",
         to: "/finance/emi",
         icon: HandCoins,
+        description: "Interest and schedule",
+        tone: "rose",
       },
     ],
   },
@@ -87,12 +123,16 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
     label: "Invoices & Quotes",
     to: "/invoices",
     icon: FileText,
+    description: "A4 invoices and quotations",
+    tone: "sky",
   },
   {
     id: "notes",
     label: "Notes",
     to: "/notes",
     icon: NotebookPen,
+    description: "Markdown notes",
+    tone: "amber",
   },
 ];
 
@@ -102,16 +142,22 @@ export const SYSTEM_NAV_ITEMS: readonly AppNavItem[] = [
     label: "Settings",
     to: "/settings",
     icon: Settings,
+    description: "Preferences and data backup",
   },
   {
     id: "about",
     label: "About",
     to: "/about",
     icon: Info,
+    description: "Privacy, license, and app info",
   },
 ];
 
-const ALL_NAV_ITEMS: readonly AppNavItem[] = [...WORKSPACE_NAV_ITEMS, ...SYSTEM_NAV_ITEMS];
+const ALL_NAV_ITEMS: readonly AppNavItem[] = [
+  HOME_NAV_ITEM,
+  ...WORKSPACE_NAV_ITEMS,
+  ...SYSTEM_NAV_ITEMS,
+];
 
 function matchesPath(pathname: string, target: string): boolean {
   return pathname === target || pathname.startsWith(`${target}/`);
@@ -142,6 +188,13 @@ export function filterVisibleNavItems(
   }
 
   return visible;
+}
+
+/** Leaf workspace apps after applying Settings visibility (parents are not listed). */
+export function listVisibleWorkspaceLeaves(hiddenIds: ReadonlySet<string>): AppNavItem[] {
+  return filterVisibleNavItems(WORKSPACE_NAV_ITEMS, hiddenIds).flatMap((item) =>
+    item.children && item.children.length > 0 ? [...item.children] : [item],
+  );
 }
 
 export function findNavItemByPath(pathname: string): AppNavItem | undefined {

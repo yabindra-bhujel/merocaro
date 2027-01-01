@@ -5,6 +5,7 @@ import {
   formatAmountInput,
   formatCurrency,
   formatPercent,
+  formatSignedCurrency,
   isInvalidAmountInput,
   normalizeNonNegativeAmount,
   NUMBER_FORMAT_STORAGE_KEY,
@@ -52,6 +53,12 @@ describe("currency utilities", () => {
     expect(formatCurrency(1500, "nepal")).toBe("Rs. 1,500");
     expect(formatCurrency(-1500, "nepal")).toBe("-Rs. 1,500");
     expect(formatCurrency(Number.POSITIVE_INFINITY, "intl")).toBe("Rs. 0");
+
+    expect(formatSignedCurrency(1500, "nepal")).toBe("+ Rs. 1,500");
+    expect(formatSignedCurrency(0, "nepal")).toBe("Rs. 0");
+    expect(formatSignedCurrency(-1500, "intl")).toBe("-Rs. 1,500");
+    expect(formatSignedCurrency(Number.NaN, "intl")).toBe("Rs. 0");
+    expect(formatSignedCurrency(12.5, "intl", { fixedDecimals: true })).toBe("+ Rs. 12.50");
   });
 
   it("parses NPR amount strings and flags only non-empty invalid inputs", () => {
