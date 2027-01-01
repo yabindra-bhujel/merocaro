@@ -292,7 +292,7 @@ export function InvoiceDetailView({
         </div>
       ) : (
         <>
-          <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 print:hidden">
+          <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-1.5 sm:px-4 sm:py-0 print:hidden">
             <div className="flex min-w-0 items-center gap-2">
               <Button
                 asChild
@@ -330,7 +330,7 @@ export function InvoiceDetailView({
               })()}
             </div>
 
-            <div className="flex w-full flex-wrap items-center justify-end gap-2 py-1.5 sm:w-auto sm:py-0">
+            <div className="flex w-full flex-wrap items-center justify-start gap-2 pb-1 sm:w-auto sm:justify-end sm:py-0">
               {!isNewDraft && docIsDirty ? (
                 <span className="text-[11px] text-amber-700 dark:text-amber-400">Unsaved</span>
               ) : saveState === "saved" ? (
@@ -419,16 +419,16 @@ export function InvoiceDetailView({
             </div>
           </header>
 
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-muted/20 px-4 py-2 lg:hidden print:hidden">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-muted/20 px-3 py-2 sm:px-4 lg:hidden print:hidden">
             <SegmentedControl
               label="Editor or preview"
               options={MOBILE_PANEL_OPTIONS}
               value={mobilePanel}
               onChange={setMobilePanel}
               size="sm"
-              className="w-full max-w-xs"
+              className="min-w-0 flex-1 max-w-[14rem]"
             />
-            <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
+            <span className="shrink-0 font-mono text-xs font-semibold whitespace-nowrap text-foreground tabular-nums">
               {formatCurrency(calculateDocumentTotals(doc).grandTotal, numberFormat, {
                 fixedDecimals: true,
               })}
@@ -453,7 +453,7 @@ export function InvoiceDetailView({
               </div>
               <div
                 className={cn(
-                  "invoice-print-host scroll-region min-h-0 min-w-0 bg-muted/30 p-4 sm:p-6 print:block! print:h-auto print:bg-white print:p-0",
+                  "invoice-print-host scroll-region min-h-0 min-w-0 bg-muted/30 p-2 sm:p-6 print:block! print:h-auto print:bg-white print:p-0",
                   mobilePanel !== "preview" && "hidden lg:block",
                 )}
               >
