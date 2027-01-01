@@ -15,7 +15,7 @@ A clean, local-first web workspace for Nepal date tools, finance calculators, bu
   - **VAT & TDS** — Nepal 13% VAT (add/extract) and TDS withholding calculator
   - **Loan & Interest** — Loan EMI repayment schedule and simple/compound interest (Byaj) calculator
 - **Billing**
-  - **Invoices & Quotes** — A4 invoices, quotations, and proforma bills with QR & print/PDF export
+  - **Invoices** — A4 invoices, quotations, and proforma bills with QR & print/PDF export
   - **Rent** — Monthly rent khata with utility bills, unpaid balances, and one-click invoice creation
 - **Notes** — Two-screen Markdown notes & checklists with SQLite OPFS storage, `react-markdown` + `remark-gfm` preview, interactive checklists, and `.md` export
 - **Settings** — Theme (Light / Dark / System), AD/BS calendar preference, number format (`1,00,000` / `100,000`), sidebar visibility toggles, persistent storage request (`navigator.storage.persist()`), and JSON backup export/import

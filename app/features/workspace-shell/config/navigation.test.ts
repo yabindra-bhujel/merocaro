@@ -102,7 +102,7 @@ describe("navigation config", () => {
       "Salary & Tax",
       "VAT & TDS",
       "Loan & Interest",
-      "Invoices & Quotes",
+      "Invoices",
       "Rent",
       "Notes",
     ]);

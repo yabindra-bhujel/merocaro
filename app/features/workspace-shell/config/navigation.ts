@@ -128,10 +128,10 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
     children: [
       {
         id: "invoices",
-        label: "Invoices & Quotes",
+        label: "Invoices",
         to: "/invoices",
         icon: FileText,
-        description: "A4 invoices and quotations",
+        description: "Invoices, quotations, and proforma",
         tone: "sky",
       },
       {

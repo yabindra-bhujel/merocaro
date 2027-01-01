@@ -137,10 +137,7 @@ describe("HomeView", () => {
     );
 
     expect(screen.getByRole("link", { name: /Calendar/ })).toHaveAttribute("href", "/calendar");
-    expect(screen.getByRole("link", { name: /Invoices & Quotes/ })).toHaveAttribute(
-      "href",
-      "/invoices",
-    );
+    expect(screen.getByRole("link", { name: /^Invoices/ })).toHaveAttribute("href", "/invoices");
     expect(screen.getByRole("link", { name: /^Hisab/ })).toHaveAttribute("href", "/budget/hisab");
     expect(screen.getByRole("link", { name: /Age & Duration/ })).toHaveAttribute(
       "href",
@@ -164,7 +161,7 @@ describe("HomeView", () => {
     expect(screen.queryByRole("link", { name: /VAT & TDS/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Notes/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Age & Duration/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Invoices & Quotes/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Invoices/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^Hisab/ })).toBeVisible();
   });
 

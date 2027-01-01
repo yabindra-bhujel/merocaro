@@ -121,7 +121,7 @@ export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
   {
     id: "invoices",
     kind: "route",
-    label: "Invoices & quotes",
+    label: "Invoices",
     description: "A4 invoices, quotations, and proforma bills",
     to: "/invoices",
     keywords: "invoice quotation estimate proforma bill pan vat qr 請求書 見積",

@@ -121,7 +121,7 @@ describe("AppShell", () => {
     const billingButton = screen.getByRole("button", { name: "Billing" });
     expect(billingButton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "Rent" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Invoices & Quotes" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Invoices" })).toBeInTheDocument();
 
     await user.click(billingButton);
     expect(billingButton).toHaveAttribute("aria-expanded", "false");
