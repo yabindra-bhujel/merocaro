@@ -57,21 +57,12 @@ interface SyncStatusMessage {
 
 export function GoogleDriveSyncSection() {
   const configured = isGoogleDriveConfigured();
-  const [initialCallback] = useState(() => consumeGoogleOAuthCallbackFromUrl());
 
-  const [connected, setConnected] = useState<boolean>(() =>
-    Boolean(initialCallback?.code || getCachedGoogleAccessToken()),
-  );
-  const [isSyncing, setIsSyncing] = useState<boolean>(() => Boolean(initialCallback?.code));
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(() =>
-    readSyncStorageItem(LAST_SYNC_STORAGE_KEY),
-  );
-  const [folderUrl, setFolderUrl] = useState<string | null>(() =>
-    readSyncStorageItem(FOLDER_URL_STORAGE_KEY),
-  );
-  const [status, setStatus] = useState<SyncStatusMessage | null>(() =>
-    initialCallback?.error ? { tone: "error", text: initialCallback.error } : null,
-  );
+  const [connected, setConnected] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [folderUrl, setFolderUrl] = useState<string | null>(null);
+  const [status, setStatus] = useState<SyncStatusMessage | null>(null);
   const handledInitialSyncRef = useRef(false);
 
   const applyOutcome = useCallback(
@@ -91,27 +82,53 @@ export function GoogleDriveSyncSection() {
     }
     handledInitialSyncRef.current = true;
 
-    const code = initialCallback?.code;
-    if (!code) {
-      return;
-    }
+    queueMicrotask(() => {
+      const storedLastSync = readSyncStorageItem(LAST_SYNC_STORAGE_KEY);
+      const storedFolderUrl = readSyncStorageItem(FOLDER_URL_STORAGE_KEY);
+      if (storedLastSync) {
+        setLastSyncedAt(storedLastSync);
+      }
+      if (storedFolderUrl) {
+        setFolderUrl(storedFolderUrl);
+      }
+      if (getCachedGoogleAccessToken()) {
+        setConnected(true);
+      }
 
-    void exchangeGoogleAuthCode(code, initialCallback?.codeVerifier)
-      .then((token) => runGoogleDriveSync(token))
-      .then((outcome) => {
-        applyOutcome(outcome);
-      })
-      .catch((err: unknown) => {
-        setConnected(Boolean(getCachedGoogleAccessToken()));
+      const callback = consumeGoogleOAuthCallbackFromUrl();
+      if (!callback) {
+        return;
+      }
+
+      if (callback.error || !callback.code) {
+        setConnected(false);
         setStatus({
           tone: "error",
-          text: err instanceof Error ? err.message : "Google Drive sync failed.",
+          text: callback.error ?? "Google sign-in did not return an authorization code.",
         });
-      })
-      .finally(() => {
-        setIsSyncing(false);
-      });
-  }, [applyOutcome, initialCallback]);
+        return;
+      }
+
+      setConnected(true);
+      setIsSyncing(true);
+      setStatus(null);
+      void exchangeGoogleAuthCode(callback.code, callback.codeVerifier)
+        .then((token) => runGoogleDriveSync(token))
+        .then((outcome) => {
+          applyOutcome(outcome);
+        })
+        .catch((err: unknown) => {
+          setConnected(Boolean(getCachedGoogleAccessToken()));
+          setStatus({
+            tone: "error",
+            text: err instanceof Error ? err.message : "Google Drive sync failed.",
+          });
+        })
+        .finally(() => {
+          setIsSyncing(false);
+        });
+    });
+  }, [applyOutcome]);
 
   async function handleConnect() {
     setStatus(null);
