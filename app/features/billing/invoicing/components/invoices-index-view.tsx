@@ -1,4 +1,4 @@
-import { ArrowRight, Copy, FileText, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowRight, FileText, Plus, Search, Trash2, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -53,7 +53,6 @@ export function InvoicesIndexView({
     isLoading,
     error,
     convertDocument,
-    duplicateDocument,
     removeDocument,
   } = useInvoicing(repository, senderProfileRepository);
 
@@ -75,16 +74,6 @@ export function InvoicesIndexView({
       }
     },
     [convertDocument, navigate],
-  );
-
-  const handleDuplicate = useCallback(
-    async (doc: BusinessDocument) => {
-      const created = await duplicateDocument(doc);
-      if (created) {
-        navigate(`/invoices/${created.id}`);
-      }
-    },
-    [duplicateDocument, navigate],
   );
 
   async function confirmDelete() {
@@ -302,17 +291,6 @@ export function InvoicesIndexView({
                             type="button"
                             variant="ghost"
                             size="icon-xs"
-                            aria-label={`Duplicate ${getDocDisplayTitle(doc)}`}
-                            title="Duplicate"
-                            onClick={() => void handleDuplicate(doc)}
-                            className="text-muted-foreground hover:text-foreground"
-                          >
-                            <Copy className="size-3.5" aria-hidden="true" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
                             aria-label={`Delete ${getDocDisplayTitle(doc)}`}
                             onClick={() => setPendingDelete(doc)}
                             className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
@@ -419,17 +397,6 @@ export function InvoicesIndexView({
                                   <ArrowRight className="size-3" aria-hidden="true" />
                                 </Button>
                               ) : null}
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label={`Duplicate ${getDocDisplayTitle(doc)}`}
-                                title="Duplicate"
-                                onClick={() => void handleDuplicate(doc)}
-                                className="text-muted-foreground hover:text-foreground"
-                              >
-                                <Copy className="size-3.5" aria-hidden="true" />
-                              </Button>
                               <Button
                                 type="button"
                                 variant="ghost"
