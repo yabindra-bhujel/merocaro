@@ -1,21 +1,26 @@
-import { Download, RefreshCw } from "lucide-react";
+import { Download, RefreshCw, Share } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "~/components/ui/button";
+import { usePwaInstall } from "~/features/pwa/hooks/use-pwa-install";
+import { useIsMobile } from "~/hooks/use-mobile";
+import {
+  dismissInstallBanner,
+  dismissIosGuide,
+  isInstallBannerDismissed,
+  isIosGuideDismissed,
+} from "~/lib/pwa/install-prompt";
 import {
   registerServiceWorker,
   type ServiceWorkerController,
 } from "~/lib/pwa/register-service-worker";
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
-
 export function PwaProvider() {
+  const isMobile = useIsMobile();
+  const { canNativeInstall, iosDevice, standalone, promptInstall } = usePwaInstall();
   const [updateController, setUpdateController] = useState<ServiceWorkerController | null>(null);
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installDismissed, setInstallDismissed] = useState(false);
+  const [installDismissed, setInstallDismissed] = useState(() => isInstallBannerDismissed());
+  const [iosGuideDismissed, setIosGuideDismissed] = useState(() => isIosGuideDismissed());
 
   useEffect(() => {
     registerServiceWorker((controller) => {
@@ -37,42 +42,31 @@ export function PwaProvider() {
     };
   }, []);
 
-  useEffect(() => {
-    function handleBeforeInstall(event: Event) {
-      event.preventDefault();
-      setInstallPrompt(event as BeforeInstallPromptEvent);
-    }
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
-    };
-  }, []);
-
   const applyUpdate = useCallback(() => {
     updateController?.applyUpdate();
   }, [updateController]);
 
   async function handleInstall() {
-    if (!installPrompt) {
-      return;
+    const outcome = await promptInstall();
+    if (outcome === "dismissed") {
+      dismissInstallBanner();
+      setInstallDismissed(true);
     }
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    setInstallPrompt(null);
-    if (choice.outcome === "dismissed") {
+    if (outcome === "accepted") {
       setInstallDismissed(true);
     }
   }
 
-  const showInstall = installPrompt && !installDismissed;
+  const showNativeInstall = canNativeInstall && !installDismissed;
+  const showIosGuide =
+    isMobile && iosDevice && !standalone && !iosGuideDismissed && !canNativeInstall;
 
-  if (!updateController && !showInstall) {
+  if (!updateController && !showNativeInstall && !showIosGuide) {
     return null;
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-3 pb-[env(safe-area-inset-bottom)]">
       {updateController ? (
         <div
           role="status"
@@ -86,21 +80,24 @@ export function PwaProvider() {
         </div>
       ) : null}
 
-      {showInstall ? (
+      {showNativeInstall ? (
         <div
           role="status"
-          className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-xl border border-border bg-popover px-3 py-2.5 text-xs shadow-lg ring-1 ring-foreground/10"
+          className="pointer-events-auto flex w-full max-w-md flex-col gap-2 rounded-xl border border-border bg-popover px-3 py-2.5 text-xs shadow-lg ring-1 ring-foreground/10 sm:flex-row sm:items-center sm:justify-between"
         >
           <span className="text-foreground">
-            Install merocaro for offline access from your home screen.
+            Install merocaro for offline use from your home screen.
           </span>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center justify-end gap-1">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               className="h-7"
-              onClick={() => setInstallDismissed(true)}
+              onClick={() => {
+                dismissInstallBanner();
+                setInstallDismissed(true);
+              }}
             >
               Not now
             </Button>
@@ -112,6 +109,35 @@ export function PwaProvider() {
             >
               <Download className="size-3.5" aria-hidden="true" />
               Install
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {showIosGuide ? (
+        <div
+          role="status"
+          className="pointer-events-auto flex w-full max-w-md flex-col gap-2 rounded-xl border border-border bg-popover px-3 py-2.5 text-xs shadow-lg ring-1 ring-foreground/10"
+        >
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+            <Share className="size-3.5 shrink-0" aria-hidden="true" />
+            Add merocaro to your home screen
+          </span>
+          <p className="text-muted-foreground">
+            Safari → Share → <span className="font-medium text-foreground">Add to Home Screen</span>
+          </p>
+          <div className="flex justify-end gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7"
+              onClick={() => {
+                dismissIosGuide();
+                setIosGuideDismissed(true);
+              }}
+            >
+              Got it
             </Button>
           </div>
         </div>
