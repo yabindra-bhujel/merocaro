@@ -12,6 +12,10 @@ export function InstallAppSection() {
   const [installing, setInstalling] = useState(false);
   const [installMessage, setInstallMessage] = useState<string | null>(null);
 
+  if (!isMobile) {
+    return null;
+  }
+
   if (standalone) {
     return (
       <section aria-label="Install app" className="space-y-3">
@@ -66,7 +70,6 @@ export function InstallAppSection() {
                 Local data stays on this device. After install, open the{" "}
                 <span className="font-medium text-foreground">home screen icon</span> — not a
                 browser bookmark — so the address bar stays hidden like an app.
-                {isMobile ? "" : " (try on your phone)."}
               </p>
             </div>
           </div>
