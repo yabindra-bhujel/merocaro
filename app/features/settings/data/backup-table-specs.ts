@@ -1,4 +1,18 @@
 import {
+  BUSINESS_DOC_COLUMNS_SQL,
+  CREATE_BUSINESS_DOCS_TABLE_SQL,
+} from "~/features/billing/invoicing/data/invoice-schema";
+import {
+  CREATE_INVOICE_SENDER_PROFILE_TABLE_SQL,
+  INVOICE_SENDER_PROFILE_COLUMNS_SQL,
+} from "~/features/billing/invoicing/data/invoice-sender-profile-schema";
+import {
+  CREATE_RENT_TABLES_SQL,
+  RENT_CHARGE_COLUMNS_SQL,
+  RENT_PAYMENT_COLUMNS_SQL,
+  RENT_TENANCY_COLUMNS_SQL,
+} from "~/features/billing/rent/data/rent-schema";
+import {
   ASSET_COLUMNS_SQL,
   CREATE_ASSETS_TABLE_SQL,
 } from "~/features/finance/assets/data/asset-schema";
@@ -16,14 +30,6 @@ import {
   RECURRING_COLUMNS_SQL,
   RECURRING_LOG_COLUMNS_SQL,
 } from "~/features/finance/budget/recurring/data/recurring-schema";
-import {
-  BUSINESS_DOC_COLUMNS_SQL,
-  CREATE_BUSINESS_DOCS_TABLE_SQL,
-} from "~/features/invoicing/data/invoice-schema";
-import {
-  CREATE_INVOICE_SENDER_PROFILE_TABLE_SQL,
-  INVOICE_SENDER_PROFILE_COLUMNS_SQL,
-} from "~/features/invoicing/data/invoice-sender-profile-schema";
 import { CREATE_NOTES_TABLE_SQL, NOTE_COLUMNS_SQL } from "~/features/notes/data/note-schema";
 import { splitSqlColumns, type BackupTableSpec } from "~/lib/db/backup";
 
@@ -66,6 +72,21 @@ export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
     name: "assets",
     columns: splitSqlColumns(ASSET_COLUMNS_SQL),
     createSql: CREATE_ASSETS_TABLE_SQL,
+  },
+  {
+    name: "rent_tenancies",
+    columns: splitSqlColumns(RENT_TENANCY_COLUMNS_SQL),
+    createSql: CREATE_RENT_TABLES_SQL,
+  },
+  {
+    name: "rent_payments",
+    columns: splitSqlColumns(RENT_PAYMENT_COLUMNS_SQL),
+    createSql: CREATE_RENT_TABLES_SQL,
+  },
+  {
+    name: "rent_charges",
+    columns: splitSqlColumns(RENT_CHARGE_COLUMNS_SQL),
+    createSql: CREATE_RENT_TABLES_SQL,
   },
   {
     name: "business_documents",

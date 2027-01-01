@@ -1,4 +1,4 @@
-import { roundRupees } from "../../utils/currency";
+import { roundRupees } from "~/lib/currency";
 import type { BudgetCalendarSystem, BudgetEntry, BudgetFilters } from "../types";
 import type { BudgetSummary } from "../types";
 import { formatShortEntryDate } from "./budget-date";
@@ -13,7 +13,7 @@ export {
   readSavedNumberFormat,
   roundRupees,
   saveNumberFormat,
-} from "../../utils/currency";
+} from "~/lib/currency";
 
 export const DEFAULT_BUDGET_CATEGORIES = [
   "Food",

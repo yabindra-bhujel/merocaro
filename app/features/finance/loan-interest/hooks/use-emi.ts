@@ -7,7 +7,7 @@ import {
   readSavedNumberFormat,
   roundRupees,
   type CurrencyNumberFormat,
-} from "../../utils/currency";
+} from "~/lib/currency";
 import type { ScheduleView, TenureUnit } from "../types";
 import { calculateEmi } from "../utils/calculate-emi";
 

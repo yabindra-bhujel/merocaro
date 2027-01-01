@@ -152,3 +152,16 @@ export function parseBsDateToAdIso(raw: string): string | null {
     return null;
   }
 }
+
+export function formatShortEntryDate(adIso: string, system: CalendarSystemPreference): string {
+  if (system === "bs") {
+    try {
+      const bs = toBsDate(adIso);
+      return formatIsoParts(bs.year, bs.month, bs.day);
+    } catch {
+      // Fallback to AD ISO outside supported BS range.
+    }
+  }
+
+  return adIso;
+}

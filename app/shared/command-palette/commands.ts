@@ -8,6 +8,7 @@ import {
   FileText,
   HandCoins,
   Home,
+  House,
   NotebookPen,
   Settings,
   Wallet,
@@ -91,6 +92,15 @@ export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
     icon: Coins,
   },
   {
+    id: "rent",
+    kind: "route",
+    label: "Rent khata",
+    description: "Monthly rent, utility bills, and unpaid balances",
+    to: "/rent",
+    keywords: "rent khata bhada unpaid billing 家賃",
+    icon: House,
+  },
+  {
     id: "salary-tax",
     kind: "route",
     label: "Salary & tax",
@@ -111,7 +121,7 @@ export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
   {
     id: "invoices",
     kind: "route",
-    label: "Invoices & quotes",
+    label: "Invoices",
     description: "A4 invoices, quotations, and proforma bills",
     to: "/invoices",
     keywords: "invoice quotation estimate proforma bill pan vat qr 請求書 見積",

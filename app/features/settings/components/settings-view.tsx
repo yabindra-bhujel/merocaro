@@ -3,11 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { Switch } from "~/components/ui/switch";
-import {
-  readSavedNumberFormat,
-  saveNumberFormat,
-  type CurrencyNumberFormat,
-} from "~/features/finance/utils/currency";
+import { readSavedNumberFormat, saveNumberFormat, type CurrencyNumberFormat } from "~/lib/currency";
 import { WORKSPACE_NAV_ITEMS } from "~/features/workspace-shell/config/navigation";
 import {
   readSavedCalendarSystem,

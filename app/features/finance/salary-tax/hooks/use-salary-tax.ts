@@ -7,7 +7,7 @@ import {
   readSavedNumberFormat,
   roundRupees,
   type CurrencyNumberFormat,
-} from "../../utils/currency";
+} from "~/lib/currency";
 import type { PayFrequency, RemoteAreaCategory } from "../types";
 import { calculateSalaryTax } from "../utils/calculate-salary-tax";
 

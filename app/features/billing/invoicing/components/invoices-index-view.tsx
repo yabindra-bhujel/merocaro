@@ -1,20 +1,22 @@
-import { ArrowRight, Copy, FileText, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowRight, FileText, Plus, Search, Trash2, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { formatCurrency } from "~/features/finance/utils/currency";
+import { formatCurrency } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
+import type { InvoiceRepository } from "../data/invoice-repository";
+import type { InvoiceSenderProfileRepository } from "../data/invoice-sender-profile-repository";
 import {
   deriveDisplayStatus,
   DOCUMENT_FIELD_POLICY,
   getStatusMeta,
 } from "../domain/document-policy";
-import { useInvoicing } from "../hooks/use-invoicing";
+import { NEW_INVOICE_DOC_ID, useInvoicing } from "../hooks/use-invoicing";
 import type { BusinessDocType, BusinessDocument, InvoiceFilter } from "../types";
 import {
   calculateDocumentTotals,
@@ -31,7 +33,13 @@ const FILTER_TABS: readonly { id: InvoiceFilter; label: string }[] = [
   { id: "proforma", label: "Proforma" },
 ];
 
-export function InvoicesIndexView() {
+export function InvoicesIndexView({
+  repository,
+  senderProfileRepository,
+}: {
+  repository?: InvoiceRepository;
+  senderProfileRepository?: InvoiceSenderProfileRepository;
+} = {}) {
   const navigate = useNavigate();
   const {
     documents,
@@ -44,26 +52,19 @@ export function InvoicesIndexView() {
     numberFormat,
     isLoading,
     error,
-    createDocument,
     convertDocument,
-    duplicateDocument,
     removeDocument,
-  } = useInvoicing();
+  } = useInvoicing(repository, senderProfileRepository);
 
   const [pendingDelete, setPendingDelete] = useState<BusinessDocument | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const todayIso = getLocalTodayIso();
 
-  const handleCreate = useCallback(
-    async (type: BusinessDocType) => {
-      const created = await createDocument(type);
-      if (created) {
-        navigate(`/invoices/${created.id}`);
-      }
-    },
-    [createDocument, navigate],
-  );
+  const handleCreate = useCallback(() => {
+    const initialType: BusinessDocType = filter === "all" ? "invoice" : filter;
+    navigate(`/invoices/${NEW_INVOICE_DOC_ID}?type=${initialType}`);
+  }, [filter, navigate]);
 
   const handleConvert = useCallback(
     async (doc: BusinessDocument) => {
@@ -73,16 +74,6 @@ export function InvoicesIndexView() {
       }
     },
     [convertDocument, navigate],
-  );
-
-  const handleDuplicate = useCallback(
-    async (doc: BusinessDocument) => {
-      const created = await duplicateDocument(doc);
-      if (created) {
-        navigate(`/invoices/${created.id}`);
-      }
-    },
-    [duplicateDocument, navigate],
   );
 
   async function confirmDelete() {
@@ -105,9 +96,7 @@ export function InvoicesIndexView() {
       {/* Top header */}
       <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4">
         <div className="flex items-baseline gap-2">
-          <h1 className="text-base font-semibold tracking-tight text-foreground">
-            Invoices &amp; Quotes
-          </h1>
+          <h1 className="text-base font-semibold tracking-tight text-foreground">Invoices</h1>
           {documents.length > 0 ? (
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
               {documents.length}
@@ -115,21 +104,10 @@ export function InvoicesIndexView() {
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void handleCreate("quotation")}
-          >
-            <Plus aria-hidden="true" />
-            <span>New quotation</span>
-          </Button>
-          <Button type="button" size="sm" onClick={() => void handleCreate("invoice")}>
-            <Plus aria-hidden="true" />
-            <span>New invoice</span>
-          </Button>
-        </div>
+        <Button type="button" size="sm" onClick={handleCreate}>
+          <Plus aria-hidden="true" />
+          <span>New document</span>
+        </Button>
       </header>
 
       {/* Underline tab bar + search toolbar (inspired by merocaro-receipt) */}
@@ -227,25 +205,16 @@ export function InvoicesIndexView() {
                 <div className="mb-3 flex size-10 items-center justify-center rounded-md border border-border bg-muted/40 text-muted-foreground">
                   <FileText className="size-4" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-medium text-foreground">No invoices or quotes yet</p>
+                <p className="text-sm font-medium text-foreground">No documents yet</p>
                 <p className="mt-1 max-w-sm text-xs text-muted-foreground">
                   Create clean A4 invoices, quotations, or proforma invoices with BS/AD dates, 13%
                   VAT, Amount in Words, and optional payment QR — saved locally with zero
                   watermarks.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void handleCreate("quotation")}
-                  >
+                  <Button type="button" size="sm" onClick={handleCreate}>
                     <Plus aria-hidden="true" />
-                    <span>New quotation</span>
-                  </Button>
-                  <Button type="button" size="sm" onClick={() => void handleCreate("invoice")}>
-                    <Plus aria-hidden="true" />
-                    <span>Create your first invoice</span>
+                    <span>Create your first document</span>
                   </Button>
                 </div>
               </div>
@@ -318,17 +287,6 @@ export function InvoicesIndexView() {
                               <ArrowRight className="size-3" aria-hidden="true" />
                             </Button>
                           ) : null}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            aria-label={`Duplicate ${getDocDisplayTitle(doc)}`}
-                            title="Duplicate"
-                            onClick={() => void handleDuplicate(doc)}
-                            className="text-muted-foreground hover:text-foreground"
-                          >
-                            <Copy className="size-3.5" aria-hidden="true" />
-                          </Button>
                           <Button
                             type="button"
                             variant="ghost"
@@ -439,17 +397,6 @@ export function InvoicesIndexView() {
                                   <ArrowRight className="size-3" aria-hidden="true" />
                                 </Button>
                               ) : null}
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label={`Duplicate ${getDocDisplayTitle(doc)}`}
-                                title="Duplicate"
-                                onClick={() => void handleDuplicate(doc)}
-                                className="text-muted-foreground hover:text-foreground"
-                              >
-                                <Copy className="size-3.5" aria-hidden="true" />
-                              </Button>
                               <Button
                                 type="button"
                                 variant="ghost"

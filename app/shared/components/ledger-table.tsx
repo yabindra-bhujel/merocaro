@@ -2,20 +2,20 @@ import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 
-export const BUDGET_TH_CLASS = "border-r border-border/80 px-3 py-2.5 font-bold last:border-r-0";
+export const LEDGER_TH_CLASS = "border-r border-border/80 px-3 py-2.5 font-bold last:border-r-0";
 
-export const BUDGET_TD_CLASS = "border-r border-border px-3 py-2.5 last:border-r-0";
+export const LEDGER_TD_CLASS = "border-r border-border px-3 py-2.5 last:border-r-0";
 
-interface BudgetTableProps {
+interface LedgerTableProps {
   children: ReactNode;
   className?: string;
 }
 
 /**
- * Shared scroll container and table shell for Expenses, Recurring, and Hisab
- * so borders, header contrast, and font sizing stay consistent across tabs.
+ * Shared scroll container and table shell for ledger workspaces so borders,
+ * header contrast, and font sizing stay consistent across features.
  */
-export function BudgetTable({ children, className }: BudgetTableProps) {
+export function LedgerTable({ children, className }: LedgerTableProps) {
   return (
     <div className="scroll-region min-h-0 flex-1 overflow-auto bg-background">
       <table className={cn("w-full border-collapse text-left text-sm", className)}>
@@ -25,11 +25,11 @@ export function BudgetTable({ children, className }: BudgetTableProps) {
   );
 }
 
-interface BudgetTableHeadProps {
+interface LedgerTableHeadProps {
   children: ReactNode;
 }
 
-export function BudgetTableHead({ children }: BudgetTableHeadProps) {
+export function LedgerTableHead({ children }: LedgerTableHeadProps) {
   return (
     <thead className="sticky top-0 z-10 border-b border-border bg-muted text-xs font-bold tracking-wide text-foreground/90 uppercase">
       {children}
@@ -37,12 +37,12 @@ export function BudgetTableHead({ children }: BudgetTableHeadProps) {
   );
 }
 
-interface BudgetTableEmptyProps {
+interface LedgerTableEmptyProps {
   colSpan: number;
   message: string;
 }
 
-export function BudgetTableEmpty({ colSpan, message }: BudgetTableEmptyProps) {
+export function LedgerTableEmpty({ colSpan, message }: LedgerTableEmptyProps) {
   return (
     <tr className="border-b border-border/70">
       <td colSpan={colSpan} className="px-4 py-8 text-center text-sm text-muted-foreground">
@@ -52,15 +52,15 @@ export function BudgetTableEmpty({ colSpan, message }: BudgetTableEmptyProps) {
   );
 }
 
-interface BudgetTableFooterProps {
+interface LedgerTableFooterProps {
   left: ReactNode;
   label: string;
   value: string;
   valueClassName?: string;
 }
 
-/** Fixed summary footer rendered outside `BudgetTable` so totals stay visible while scrolling. */
-export function BudgetTableFooter({ left, label, value, valueClassName }: BudgetTableFooterProps) {
+/** Fixed summary footer rendered outside `LedgerTable` so totals stay visible while scrolling. */
+export function LedgerTableFooter({ left, label, value, valueClassName }: LedgerTableFooterProps) {
   return (
     <div className="flex h-10 shrink-0 items-center justify-between gap-4 border-t border-border bg-muted px-4 text-xs tabular-nums">
       <span className="font-medium text-muted-foreground">{left}</span>

@@ -1,5 +1,5 @@
 /* eslint-env serviceworker */
-const CACHE_VERSION = "merocaro-v0.4.0";
+const CACHE_VERSION = "merocaro-v0.5.0";
 const PRECACHE_URLS = [
   "/",
   "/calendar",
@@ -8,10 +8,12 @@ const PRECACHE_URLS = [
   "/budget",
   "/budget/recurring",
   "/budget/hisab",
+  "/finance/assets",
   "/finance/salary-tax",
   "/finance/vat-tds",
   "/finance/emi",
   "/finance/emi/interest",
+  "/rent",
   "/notes",
   "/settings",
   "/about",

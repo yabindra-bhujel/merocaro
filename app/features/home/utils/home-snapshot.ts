@@ -8,10 +8,10 @@ import {
   isDateInPeriod,
 } from "~/features/finance/budget/utils/budget-date";
 import { calculateSummary } from "~/features/finance/budget/utils/budget-format";
-import { roundRupees } from "~/features/finance/utils/currency";
-import { deriveDisplayStatus } from "~/features/invoicing/domain/document-policy";
-import type { BusinessDocument } from "~/features/invoicing/types";
-import { calculateDocumentTotals } from "~/features/invoicing/utils/invoice-math";
+import { roundRupees } from "~/lib/currency";
+import { deriveDisplayStatus } from "~/features/billing/invoicing/domain/document-policy";
+import type { BusinessDocument } from "~/features/billing/invoicing/types";
+import { calculateDocumentTotals } from "~/features/billing/invoicing/utils/invoice-math";
 import { BS_MONTH_NAMES, parseIsoParts, toBsDate } from "~/lib/nepali-date";
 
 import type { HomeSnapshot } from "../types";

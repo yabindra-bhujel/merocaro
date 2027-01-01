@@ -1,4 +1,4 @@
-import { normalizeNonNegativeAmount, roundRupees } from "../../utils/currency";
+import { normalizeNonNegativeAmount, roundRupees } from "~/lib/currency";
 import type { EmiInput, EmiResult, EmiScheduleRow } from "../types";
 
 const MAX_TENURE_MONTHS = 600; // 50 years upper bound to avoid runaway schedules

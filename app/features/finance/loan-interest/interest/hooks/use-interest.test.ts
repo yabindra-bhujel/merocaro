@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CALENDAR_SYSTEM_STORAGE_KEY } from "~/lib/nepali-date";
-import { NUMBER_FORMAT_STORAGE_KEY } from "../../../utils/currency";
+import { NUMBER_FORMAT_STORAGE_KEY } from "~/lib/currency";
 import { useInterest } from "./use-interest";
 
 describe("useInterest", () => {

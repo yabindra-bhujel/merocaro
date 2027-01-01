@@ -11,18 +11,18 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
+import {
+  LEDGER_TD_CLASS,
+  LEDGER_TH_CLASS,
+  LedgerTable,
+  LedgerTableEmpty,
+  LedgerTableFooter,
+  LedgerTableHead,
+} from "~/shared/components/ledger-table";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
-import { BudgetAddBar, BudgetAddField } from "../../components/budget-add-bar";
 import { BudgetTabBar } from "../../components/budget-tab-bar";
-import {
-  BUDGET_TD_CLASS,
-  BUDGET_TH_CLASS,
-  BudgetTable,
-  BudgetTableEmpty,
-  BudgetTableFooter,
-  BudgetTableHead,
-} from "../../components/budget-table";
 import {
   DEFAULT_BUDGET_CATEGORIES,
   formatAmountInput,
@@ -101,8 +101,8 @@ export function RecurringView() {
         </Button>
       </div>
 
-      <BudgetAddBar onSubmit={(event) => void handleAdd(event)}>
-        <BudgetAddField label="Item" htmlFor="recurring-title" className="min-w-44 flex-1">
+      <LedgerAddBar onSubmit={(event) => void handleAdd(event)}>
+        <LedgerAddField label="Item" htmlFor="recurring-title" className="min-w-44 flex-1">
           <Input
             id="recurring-title"
             value={titleInput}
@@ -110,9 +110,9 @@ export function RecurringView() {
             placeholder="e.g., Room Rent, Internet"
             className="h-8 text-xs"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Category" htmlFor="recurring-category" className="w-36">
+        <LedgerAddField label="Category" htmlFor="recurring-category" className="w-36">
           <Select value={categoryInput} onValueChange={setCategoryInput}>
             <SelectTrigger id="recurring-category" size="sm" className="h-8 w-full text-xs">
               <SelectValue />
@@ -125,9 +125,9 @@ export function RecurringView() {
               ))}
             </SelectContent>
           </Select>
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Amount (NPR)" htmlFor="recurring-amount" className="w-32">
+        <LedgerAddField label="Amount (NPR)" htmlFor="recurring-amount" className="w-32">
           <Input
             id="recurring-amount"
             inputMode="decimal"
@@ -138,9 +138,9 @@ export function RecurringView() {
             placeholder="15000"
             className="h-8 font-mono text-xs tabular-nums"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Note" htmlFor="recurring-note" className="min-w-36 flex-1">
+        <LedgerAddField label="Note" htmlFor="recurring-note" className="min-w-36 flex-1">
           <Input
             id="recurring-note"
             value={noteInput}
@@ -148,22 +148,22 @@ export function RecurringView() {
             placeholder="Optional note…"
             className="h-8 text-xs"
           />
-        </BudgetAddField>
-      </BudgetAddBar>
+        </LedgerAddField>
+      </LedgerAddBar>
 
-      <BudgetTable>
-        <BudgetTableHead>
+      <LedgerTable>
+        <LedgerTableHead>
           <tr>
-            <th className={cn(BUDGET_TH_CLASS, "px-4")}>Item</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-36")}>Category</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-40 text-right")}>Amount</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-44")}>{currentPeriodLabel}</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-24 text-right")}>Action</th>
+            <th className={cn(LEDGER_TH_CLASS, "px-4")}>Item</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-36")}>Category</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-40 text-right")}>Amount</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-44")}>{currentPeriodLabel}</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-24 text-right")}>Action</th>
           </tr>
-        </BudgetTableHead>
+        </LedgerTableHead>
         <tbody>
           {items.length === 0 ? (
-            <BudgetTableEmpty
+            <LedgerTableEmpty
               colSpan={5}
               message="No recurring expenses yet. Add rent, internet, or utility bills."
             />
@@ -179,24 +179,24 @@ export function RecurringView() {
                     !item.active && "opacity-55",
                   )}
                 >
-                  <td className={cn(BUDGET_TD_CLASS, "px-4")}>
+                  <td className={cn(LEDGER_TD_CLASS, "px-4")}>
                     <div className="font-semibold text-foreground">{item.title}</div>
                     {item.note ? (
                       <div className="text-xs text-muted-foreground">{item.note}</div>
                     ) : null}
                   </td>
-                  <td className={cn(BUDGET_TD_CLASS, "font-medium text-muted-foreground")}>
+                  <td className={cn(LEDGER_TD_CLASS, "font-medium text-muted-foreground")}>
                     {item.category}
                   </td>
                   <td
                     className={cn(
-                      BUDGET_TD_CLASS,
+                      LEDGER_TD_CLASS,
                       "text-right font-mono font-bold text-foreground tabular-nums",
                     )}
                   >
                     {formatCurrency(item.amount, numberFormat)}
                   </td>
-                  <td className={BUDGET_TD_CLASS}>
+                  <td className={LEDGER_TD_CLASS}>
                     {!item.active ? (
                       <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground ring-1 ring-border">
                         Paused
@@ -218,7 +218,7 @@ export function RecurringView() {
                       </Button>
                     )}
                   </td>
-                  <td className={BUDGET_TD_CLASS}>
+                  <td className={LEDGER_TD_CLASS}>
                     <div className="flex items-center justify-end gap-1">
                       <Button
                         type="button"
@@ -251,9 +251,9 @@ export function RecurringView() {
             })
           )}
         </tbody>
-      </BudgetTable>
+      </LedgerTable>
 
-      <BudgetTableFooter
+      <LedgerTableFooter
         left={`${items.length} ${items.length === 1 ? "item" : "items"}`}
         label="Monthly Fixed"
         value={formatCurrency(activeMonthlyTotal, numberFormat)}

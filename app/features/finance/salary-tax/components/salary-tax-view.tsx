@@ -22,7 +22,7 @@ import {
   formatPercent,
   isInvalidAmountInput,
   type CurrencyNumberFormat,
-} from "../../utils/currency";
+} from "~/lib/currency";
 import { TAX_RULES } from "../data/tax-rules";
 import { useSalaryTax } from "../hooks/use-salary-tax";
 import type { PayFrequency, RemoteAreaCategory, SalaryTaxSlabBreakdown } from "../types";

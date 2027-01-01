@@ -3,11 +3,7 @@ import { CalendarDays, ChevronRight, Scale } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
-import {
-  formatCurrency,
-  formatSignedCurrency,
-  type CurrencyNumberFormat,
-} from "~/features/finance/utils/currency";
+import { formatCurrency, formatSignedCurrency, type CurrencyNumberFormat } from "~/lib/currency";
 import {
   listVisibleWorkspaceLeaves,
   type AppNavItem,

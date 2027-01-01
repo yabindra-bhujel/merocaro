@@ -11,18 +11,18 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
+import {
+  LEDGER_TD_CLASS,
+  LEDGER_TH_CLASS,
+  LedgerTable,
+  LedgerTableEmpty,
+  LedgerTableFooter,
+  LedgerTableHead,
+} from "~/shared/components/ledger-table";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
-import { BudgetAddBar, BudgetAddField } from "../../components/budget-add-bar";
 import { BudgetTabBar } from "../../components/budget-tab-bar";
-import {
-  BUDGET_TD_CLASS,
-  BUDGET_TH_CLASS,
-  BudgetTable,
-  BudgetTableEmpty,
-  BudgetTableFooter,
-  BudgetTableHead,
-} from "../../components/budget-table";
 import { formatShortEntryDate } from "../../utils/budget-date";
 import { formatAmountInput, formatCurrency } from "../../utils/budget-format";
 import { exportHisabEntriesCsv } from "../../../utils/budget-export";
@@ -108,8 +108,8 @@ export function HisabView() {
         </div>
       </div>
 
-      <BudgetAddBar onSubmit={(event) => void handleAdd(event)}>
-        <BudgetAddField label="Person" htmlFor="hisab-person" className="min-w-36 flex-1">
+      <LedgerAddBar onSubmit={(event) => void handleAdd(event)}>
+        <LedgerAddField label="Person" htmlFor="hisab-person" className="min-w-36 flex-1">
           <Input
             id="hisab-person"
             value={personInput}
@@ -117,9 +117,9 @@ export function HisabView() {
             placeholder="e.g., Ramesh"
             className="h-8 text-xs"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Type" htmlFor="hisab-type" className="w-32">
+        <LedgerAddField label="Type" htmlFor="hisab-type" className="w-32">
           <Select
             value={direction}
             onValueChange={(value) => setDirection(value as HisabDirection)}
@@ -136,9 +136,9 @@ export function HisabView() {
               </SelectItem>
             </SelectContent>
           </Select>
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Amount (NPR)" htmlFor="hisab-amount" className="w-28">
+        <LedgerAddField label="Amount (NPR)" htmlFor="hisab-amount" className="w-28">
           <Input
             id="hisab-amount"
             inputMode="decimal"
@@ -149,9 +149,9 @@ export function HisabView() {
             placeholder="500"
             className="h-8 font-mono text-xs tabular-nums"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField
+        <LedgerAddField
           label={`Date (${calendarSystem.toUpperCase()})`}
           htmlFor="hisab-date"
           className="w-28"
@@ -162,9 +162,9 @@ export function HisabView() {
             onChange={(event) => setDateInput(event.target.value)}
             className="h-8 font-mono text-xs tabular-nums"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Note" htmlFor="hisab-note" className="min-w-36 flex-1">
+        <LedgerAddField label="Note" htmlFor="hisab-note" className="min-w-36 flex-1">
           <Input
             id="hisab-note"
             value={noteInput}
@@ -172,8 +172,8 @@ export function HisabView() {
             placeholder="Dinner split…"
             className="h-8 text-xs"
           />
-        </BudgetAddField>
-      </BudgetAddBar>
+        </LedgerAddField>
+      </LedgerAddBar>
 
       {/* Filter strip */}
       <div className="flex shrink-0 items-center justify-between border-b border-border bg-muted/10 px-4 py-2 text-xs text-muted-foreground">
@@ -191,20 +191,20 @@ export function HisabView() {
         </label>
       </div>
 
-      <BudgetTable>
-        <BudgetTableHead>
+      <LedgerTable>
+        <LedgerTableHead>
           <tr>
-            <th className={cn(BUDGET_TH_CLASS, "w-32 px-4")}>Date</th>
-            <th className={BUDGET_TH_CLASS}>Person</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-32")}>Type</th>
-            <th className={BUDGET_TH_CLASS}>Note</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-40 text-right")}>Amount</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-24 text-right")}>Action</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-32 px-4")}>Date</th>
+            <th className={LEDGER_TH_CLASS}>Person</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-32")}>Type</th>
+            <th className={LEDGER_TH_CLASS}>Note</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-40 text-right")}>Amount</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-24 text-right")}>Action</th>
           </tr>
-        </BudgetTableHead>
+        </LedgerTableHead>
         <tbody>
           {visibleEntries.length === 0 ? (
-            <BudgetTableEmpty colSpan={6} message="No Hisab entries yet." />
+            <LedgerTableEmpty colSpan={6} message="No Hisab entries yet." />
           ) : (
             visibleEntries.map((entry, index) => (
               <tr
@@ -217,16 +217,16 @@ export function HisabView() {
               >
                 <td
                   className={cn(
-                    BUDGET_TD_CLASS,
+                    LEDGER_TD_CLASS,
                     "px-4 font-mono font-medium text-muted-foreground tabular-nums",
                   )}
                 >
                   {formatShortEntryDate(entry.date, calendarSystem)}
                 </td>
-                <td className={cn(BUDGET_TD_CLASS, "font-semibold text-foreground")}>
+                <td className={cn(LEDGER_TD_CLASS, "font-semibold text-foreground")}>
                   {entry.person}
                 </td>
-                <td className={BUDGET_TD_CLASS}>
+                <td className={LEDGER_TD_CLASS}>
                   <span
                     className={cn(
                       "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
@@ -238,12 +238,12 @@ export function HisabView() {
                     {entry.direction === "lent" ? "Lent" : "Borrowed"}
                   </span>
                 </td>
-                <td className={cn(BUDGET_TD_CLASS, "font-medium text-muted-foreground")}>
+                <td className={cn(LEDGER_TD_CLASS, "font-medium text-muted-foreground")}>
                   {entry.note || "—"}
                 </td>
                 <td
                   className={cn(
-                    BUDGET_TD_CLASS,
+                    LEDGER_TD_CLASS,
                     "text-right font-mono font-bold tabular-nums",
                     entry.direction === "lent"
                       ? "text-emerald-700 dark:text-emerald-400"
@@ -253,7 +253,7 @@ export function HisabView() {
                   {entry.direction === "lent" ? "+" : "−"}
                   {formatCurrency(entry.amount, numberFormat)}
                 </td>
-                <td className={BUDGET_TD_CLASS}>
+                <td className={LEDGER_TD_CLASS}>
                   <div className="flex items-center justify-end gap-1">
                     <Button
                       type="button"
@@ -287,9 +287,9 @@ export function HisabView() {
             ))
           )}
         </tbody>
-      </BudgetTable>
+      </LedgerTable>
 
-      <BudgetTableFooter
+      <LedgerTableFooter
         left={`${visibleEntries.length} ${visibleEntries.length === 1 ? "entry" : "entries"}`}
         label="Net Balance"
         value={formatCurrency(totals.net, numberFormat)}

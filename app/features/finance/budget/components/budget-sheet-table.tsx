@@ -9,6 +9,14 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
+import {
+  LEDGER_TH_CLASS,
+  LedgerTable,
+  LedgerTableEmpty,
+  LedgerTableFooter,
+  LedgerTableHead,
+} from "~/shared/components/ledger-table";
 
 import type {
   BudgetCalendarSystem,
@@ -23,17 +31,9 @@ import {
   formatCurrency,
   parseAmountInput,
 } from "../utils/budget-format";
-import { BudgetAddBar, BudgetAddField } from "./budget-add-bar";
 import { BudgetDateCellInput } from "./budget-date-cell-input";
 import { BudgetDeleteDialog } from "./budget-delete-dialog";
 import { BudgetSheetRow } from "./budget-sheet-row";
-import {
-  BUDGET_TH_CLASS,
-  BudgetTable,
-  BudgetTableEmpty,
-  BudgetTableFooter,
-  BudgetTableHead,
-} from "./budget-table";
 
 interface BudgetSheetTableProps {
   entries: readonly BudgetEntry[];
@@ -119,8 +119,8 @@ export function BudgetSheetTable({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
-      <BudgetAddBar onSubmit={(event) => void handleAdd(event)}>
-        <BudgetAddField
+      <LedgerAddBar onSubmit={(event) => void handleAdd(event)}>
+        <LedgerAddField
           label={`Date (${calendarSystem.toUpperCase()})`}
           htmlFor="new-expense-date"
           className="w-32"
@@ -134,9 +134,9 @@ export function BudgetSheetTable({
             ariaLabel="New entry date"
             onChange={setNewDate}
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Item" htmlFor="new-expense-item" className="min-w-44 flex-1">
+        <LedgerAddField label="Item" htmlFor="new-expense-item" className="min-w-44 flex-1">
           <Input
             ref={addInputRef}
             id="new-expense-item"
@@ -147,9 +147,9 @@ export function BudgetSheetTable({
             onChange={(e) => setNewTitle(e.target.value)}
             className="h-8 text-xs"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Category" htmlFor="new-expense-category" className="w-32">
+        <LedgerAddField label="Category" htmlFor="new-expense-category" className="w-32">
           <Select value={newCategory} onValueChange={setNewCategory}>
             <SelectTrigger
               id="new-expense-category"
@@ -167,9 +167,9 @@ export function BudgetSheetTable({
               ))}
             </SelectContent>
           </Select>
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Amount (NPR)" htmlFor="new-expense-amount" className="w-28">
+        <LedgerAddField label="Amount (NPR)" htmlFor="new-expense-amount" className="w-28">
           <Input
             id="new-expense-amount"
             type="text"
@@ -187,9 +187,9 @@ export function BudgetSheetTable({
               amountError && "border-destructive ring-1 ring-destructive",
             )}
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Note" htmlFor="new-expense-note" className="min-w-36 flex-1">
+        <LedgerAddField label="Note" htmlFor="new-expense-note" className="min-w-36 flex-1">
           <Input
             id="new-expense-note"
             type="text"
@@ -199,26 +199,26 @@ export function BudgetSheetTable({
             onChange={(e) => setNewNote(e.target.value)}
             className="h-8 text-xs"
           />
-        </BudgetAddField>
-      </BudgetAddBar>
+        </LedgerAddField>
+      </LedgerAddBar>
 
-      <BudgetTable>
-        <BudgetTableHead>
+      <LedgerTable>
+        <LedgerTableHead>
           <tr>
-            <th className={cn(BUDGET_TH_CLASS, "w-34")}>Date ({calendarSystem.toUpperCase()})</th>
-            <th className={BUDGET_TH_CLASS}>Item</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-36")}>Category</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-36 text-right")}>Amount (NPR)</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-64")}>Note</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-10 px-1")}>
+            <th className={cn(LEDGER_TH_CLASS, "w-34")}>Date ({calendarSystem.toUpperCase()})</th>
+            <th className={LEDGER_TH_CLASS}>Item</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-36")}>Category</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-36 text-right")}>Amount (NPR)</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-64")}>Note</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-10 px-1")}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
-        </BudgetTableHead>
+        </LedgerTableHead>
 
         <tbody>
           {entries.length === 0 ? (
-            <BudgetTableEmpty
+            <LedgerTableEmpty
               colSpan={6}
               message={hasActiveFilters ? "No matching entries" : "No entries yet — add one above."}
             />
@@ -235,9 +235,9 @@ export function BudgetSheetTable({
             ))
           )}
         </tbody>
-      </BudgetTable>
+      </LedgerTable>
 
-      <BudgetTableFooter
+      <LedgerTableFooter
         left={`${entries.length} ${entries.length === 1 ? "row" : "rows"}`}
         label="Total"
         value={formatCurrency(filteredSummary.spent, numberFormat)}

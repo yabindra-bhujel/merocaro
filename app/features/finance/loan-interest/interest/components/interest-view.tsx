@@ -15,7 +15,7 @@ import { InfoHint } from "~/shared/components/info-hint";
 import { SegmentedControl } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
-import { formatAmount, formatCurrency, isInvalidAmountInput } from "../../../utils/currency";
+import { formatAmount, formatCurrency, isInvalidAmountInput } from "~/lib/currency";
 import { LoanTabBar } from "../../components/loan-tab-bar";
 import { useInterest } from "../hooks/use-interest";
 import type { CompoundFrequency, InterestMethod, PeriodMode, RateUnit } from "../types";

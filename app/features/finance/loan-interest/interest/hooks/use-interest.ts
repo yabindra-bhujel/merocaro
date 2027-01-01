@@ -15,7 +15,7 @@ import {
   readSavedNumberFormat,
   roundRupees,
   type CurrencyNumberFormat,
-} from "../../../utils/currency";
+} from "~/lib/currency";
 import type { CompoundFrequency, InterestMethod, PeriodMode, RateUnit } from "../types";
 import { calculateInterest, diffAdDays, durationToYears } from "../utils/calculate-interest";
 

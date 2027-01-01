@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TooltipProvider } from "~/components/ui/tooltip";
-import { emptyInvoiceSenderProfile } from "~/features/invoicing/data/invoice-sender-profile-schema";
+import { emptyInvoiceSenderProfile } from "~/features/billing/invoicing/data/invoice-sender-profile-schema";
 import { AppShell } from "~/features/workspace-shell";
 import { CALENDAR_SYSTEM_STORAGE_KEY } from "~/lib/nepali-date";
 import {
@@ -15,7 +15,7 @@ import {
 
 import { SettingsView } from "./settings-view";
 
-vi.mock("~/features/invoicing/data/sqlite-invoice-sender-profile-repository", () => ({
+vi.mock("~/features/billing/invoicing/data/sqlite-invoice-sender-profile-repository", () => ({
   createSqliteInvoiceSenderProfileRepository: () => ({
     get: async () => emptyInvoiceSenderProfile(),
     save: async (profile: ReturnType<typeof emptyInvoiceSenderProfile>) => profile,

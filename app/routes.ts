@@ -17,6 +17,7 @@ export default [
     route("finance/emi/interest", "routes/finance-interest.tsx"),
     route("invoices", "routes/invoices.tsx"),
     route("invoices/:docId", "routes/invoice-detail.tsx"),
+    route("rent", "routes/rent.tsx"),
     route("notes", "routes/notes.tsx"),
     route("notes/:noteId", "routes/note-detail.tsx"),
     route("settings", "routes/settings.tsx"),

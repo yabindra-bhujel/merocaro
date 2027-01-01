@@ -12,7 +12,7 @@ import {
   formatCurrency,
   isInvalidAmountInput,
   parseAmountInput,
-} from "../../utils/currency";
+} from "~/lib/currency";
 import { useEmi } from "../hooks/use-emi";
 import type { ScheduleView, TenureUnit } from "../types";
 import { exportEmiScheduleCsv } from "../../utils/budget-export";

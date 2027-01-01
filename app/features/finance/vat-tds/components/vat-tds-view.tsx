@@ -20,7 +20,7 @@ import {
   formatPercent,
   isInvalidAmountInput,
   parseAmountInput,
-} from "../../utils/currency";
+} from "~/lib/currency";
 import { CUSTOM_TDS_CATEGORY_ID, getTdsCategory, VAT_TDS_RULES } from "../data/tds-rates";
 import { useVatTds } from "../hooks/use-vat-tds";
 import type { VatMode } from "../types";

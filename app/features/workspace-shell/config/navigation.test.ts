@@ -10,7 +10,7 @@ import {
 } from "./navigation";
 
 describe("navigation config", () => {
-  it("contains workspace apps with Date Tools and Finance parents and unique ids/routes", () => {
+  it("contains workspace apps with Date Tools, Finance, and Billing parents and unique ids/routes", () => {
     const all = [...WORKSPACE_NAV_ITEMS, ...SYSTEM_NAV_ITEMS];
     const allIds = all.flatMap((item) => [
       item.id,
@@ -18,22 +18,23 @@ describe("navigation config", () => {
     ]);
     expect(new Set(allIds).size).toBe(allIds.length);
     expect(WORKSPACE_NAV_ITEMS.map((item) => item.id)).toEqual([
-      "date-tools",
       "finance",
-      "invoices",
+      "billing",
       "notes",
+      "date-tools",
     ]);
     expect(WORKSPACE_NAV_ITEMS[0]?.children?.map((item) => item.id)).toEqual([
-      "calendar",
-      "date-converter",
-      "date-calculator",
-    ]);
-    expect(WORKSPACE_NAV_ITEMS[1]?.children?.map((item) => item.id)).toEqual([
       "budget",
       "assets",
       "salary-tax",
       "vat-tds",
       "loan-emi",
+    ]);
+    expect(WORKSPACE_NAV_ITEMS[1]?.children?.map((item) => item.id)).toEqual(["invoices", "rent"]);
+    expect(WORKSPACE_NAV_ITEMS[3]?.children?.map((item) => item.id)).toEqual([
+      "calendar",
+      "date-converter",
+      "date-calculator",
     ]);
     expect(SYSTEM_NAV_ITEMS.map((item) => item.id)).toEqual(["settings", "about"]);
     expect(HOME_NAV_ITEM).toMatchObject({ id: "home", to: "/" });
@@ -46,6 +47,7 @@ describe("navigation config", () => {
     expect(findNavItemByPath("/date-tools/calculator")?.id).toBe("date-calculator");
     expect(findNavItemByPath("/budget")?.id).toBe("budget");
     expect(findNavItemByPath("/finance/assets")?.id).toBe("assets");
+    expect(findNavItemByPath("/rent")?.id).toBe("rent");
     expect(findNavItemByPath("/budget/recurring")?.id).toBe("budget");
     expect(findNavItemByPath("/budget/hisab")?.id).toBe("budget");
     expect(findNavItemByPath("/finance/salary-tax")?.id).toBe("salary-tax");
@@ -76,9 +78,15 @@ describe("navigation config", () => {
     );
     expect(hideAllFinanceChildren.find((item) => item.id === "finance")).toBeUndefined();
 
+    const hideAllBillingChildren = filterVisibleNavItems(
+      WORKSPACE_NAV_ITEMS,
+      new Set(["invoices", "rent"]),
+    );
+    expect(hideAllBillingChildren.find((item) => item.id === "billing")).toBeUndefined();
+
     const hideParent = filterVisibleNavItems(
       WORKSPACE_NAV_ITEMS,
-      new Set(["date-tools", "invoices", "notes"]),
+      new Set(["date-tools", "billing", "notes"]),
     );
     expect(hideParent.map((item) => item.id)).toEqual(["finance"]);
   });
@@ -86,16 +94,17 @@ describe("navigation config", () => {
   it("lists visible leaf apps with sidebar labels, omitting hidden items", () => {
     const all = listVisibleWorkspaceLeaves(new Set());
     expect(all.map((item) => item.label)).toEqual([
-      "Calendar",
-      "Converter",
-      "Age & Duration",
       "Budget",
       "Assets",
       "Salary & Tax",
       "VAT & TDS",
       "Loan & Interest",
-      "Invoices & Quotes",
+      "Invoices",
+      "Rent",
       "Notes",
+      "Calendar",
+      "Converter",
+      "Age & Duration",
     ]);
 
     const hidden = listVisibleWorkspaceLeaves(new Set(["vat-tds", "notes", "date-tools"]));
@@ -105,6 +114,7 @@ describe("navigation config", () => {
       "salary-tax",
       "loan-emi",
       "invoices",
+      "rent",
     ]);
   });
 

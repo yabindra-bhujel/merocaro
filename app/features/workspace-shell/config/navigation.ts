@@ -8,10 +8,12 @@ import {
   FileText,
   HandCoins,
   Home,
+  House,
   Info,
   Landmark,
   NotebookPen,
   Receipt,
+  ReceiptText,
   Settings,
   Wallet,
   type LucideIcon,
@@ -38,38 +40,6 @@ export const HOME_NAV_ITEM: AppNavItem = {
 };
 
 export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
-  {
-    id: "date-tools",
-    label: "Date Tools",
-    to: "/calendar",
-    icon: CalendarClock,
-    children: [
-      {
-        id: "calendar",
-        label: "Calendar",
-        to: "/calendar",
-        icon: Calendar,
-        description: "BS / AD calendar",
-        tone: "sky",
-      },
-      {
-        id: "date-converter",
-        label: "Converter",
-        to: "/date-tools/converter",
-        icon: ArrowLeftRight,
-        description: "Convert BS and AD dates",
-        tone: "violet",
-      },
-      {
-        id: "date-calculator",
-        label: "Age & Duration",
-        to: "/date-tools/calculator",
-        icon: Calculator,
-        description: "Age and duration between dates",
-        tone: "sky",
-      },
-    ],
-  },
   {
     id: "finance",
     label: "Finance",
@@ -119,12 +89,28 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
     ],
   },
   {
-    id: "invoices",
-    label: "Invoices & Quotes",
+    id: "billing",
+    label: "Billing",
     to: "/invoices",
-    icon: FileText,
-    description: "A4 invoices and quotations",
-    tone: "sky",
+    icon: ReceiptText,
+    children: [
+      {
+        id: "invoices",
+        label: "Invoices",
+        to: "/invoices",
+        icon: FileText,
+        description: "Invoices, quotations, and proforma",
+        tone: "sky",
+      },
+      {
+        id: "rent",
+        label: "Rent",
+        to: "/rent",
+        icon: House,
+        description: "Monthly rent, bills, and unpaid khata",
+        tone: "emerald",
+      },
+    ],
   },
   {
     id: "notes",
@@ -133,6 +119,38 @@ export const WORKSPACE_NAV_ITEMS: readonly AppNavItem[] = [
     icon: NotebookPen,
     description: "Markdown notes",
     tone: "amber",
+  },
+  {
+    id: "date-tools",
+    label: "Date Tools",
+    to: "/calendar",
+    icon: CalendarClock,
+    children: [
+      {
+        id: "calendar",
+        label: "Calendar",
+        to: "/calendar",
+        icon: Calendar,
+        description: "BS / AD calendar",
+        tone: "sky",
+      },
+      {
+        id: "date-converter",
+        label: "Converter",
+        to: "/date-tools/converter",
+        icon: ArrowLeftRight,
+        description: "Convert BS and AD dates",
+        tone: "violet",
+      },
+      {
+        id: "date-calculator",
+        label: "Age & Duration",
+        to: "/date-tools/calculator",
+        icon: Calculator,
+        description: "Age and duration between dates",
+        tone: "sky",
+      },
+    ],
   },
 ];
 

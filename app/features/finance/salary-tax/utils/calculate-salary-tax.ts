@@ -1,4 +1,4 @@
-import { normalizeNonNegativeAmount, roundRupees } from "../../utils/currency";
+import { normalizeNonNegativeAmount, roundRupees } from "~/lib/currency";
 import { TAX_RULES } from "../data/tax-rules";
 import type { SalaryTaxInput, SalaryTaxResult, SalaryTaxSlabBreakdown } from "../types";
 

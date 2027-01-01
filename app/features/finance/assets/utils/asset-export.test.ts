@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as exportCsv from "../../utils/export-csv";
+import * as exportCsv from "~/lib/export-csv";
 import type { Asset } from "../types";
 import { exportAssetsCsv } from "./asset-export";
 

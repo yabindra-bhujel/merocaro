@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { HisabEntry } from "~/features/finance/budget/hisab/types";
 import type { BudgetEntry } from "~/features/finance/budget/types";
-import { EMPTY_INVOICE_PARTY, type BusinessDocument } from "~/features/invoicing/types";
+import { EMPTY_INVOICE_PARTY, type BusinessDocument } from "~/features/billing/invoicing/types";
 
 import { buildHomeSnapshot, formatTodayAdLabel, formatTodayBsLabel } from "./home-snapshot";
 

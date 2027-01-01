@@ -1,7 +1,7 @@
-import { InvoiceDetailView } from "~/features/invoicing";
+import { InvoiceDetailView } from "~/features/billing/invoicing";
 
 export function meta() {
-  return [{ title: "Document · Invoices & Quotes · merocaro" }];
+  return [{ title: "Document · Invoices · merocaro" }];
 }
 
 export default function InvoiceDetailRoute() {
