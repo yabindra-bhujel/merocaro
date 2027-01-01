@@ -69,8 +69,8 @@ export function RentLedgerTable({
       <div className="px-4 py-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
         Ledger
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
+      <div className="w-full min-w-0 overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch]">
+        <table className="w-full min-w-[18rem] border-collapse text-left text-sm">
           <thead className="border-y border-border bg-muted/40 text-xs font-bold tracking-wide text-foreground/90 uppercase">
             <tr>
               <th className={cn(LEDGER_TH_CLASS, "px-2 sm:px-4")}>Month</th>

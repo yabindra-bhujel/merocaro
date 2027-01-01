@@ -158,31 +158,33 @@ export function RentPersonSheet({
     <Sheet open={balance !== null} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-3xl"
+        className="flex h-full max-h-dvh flex-col gap-0 overflow-hidden p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-3xl"
       >
-        {balance ? (
-          <RentPersonSheetBody
-            key={balance.tenancy.id}
-            balance={balance}
-            payments={payments}
-            charges={charges}
-            invoicesByPeriod={invoicesByPeriod}
-            calendarSystem={calendarSystem}
-            numberFormat={numberFormat}
-            todayIso={todayIso}
-            currentPeriod={currentPeriod}
-            error={error}
-            creatingInvoicePeriod={creatingInvoicePeriod}
-            onAddPayment={onAddPayment}
-            onUpdatePayment={onUpdatePayment}
-            onSaveCharge={onSaveCharge}
-            onOpenOrCreateInvoice={onOpenOrCreateInvoice}
-            onUpdateTenancy={onUpdateTenancy}
-            onToggleEnded={onToggleEnded}
-            onRequestDeleteTenancy={onRequestDeleteTenancy}
-            onRequestDeletePayment={onRequestDeletePayment}
-          />
-        ) : null}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
+          {balance ? (
+            <RentPersonSheetBody
+              key={balance.tenancy.id}
+              balance={balance}
+              payments={payments}
+              charges={charges}
+              invoicesByPeriod={invoicesByPeriod}
+              calendarSystem={calendarSystem}
+              numberFormat={numberFormat}
+              todayIso={todayIso}
+              currentPeriod={currentPeriod}
+              error={error}
+              creatingInvoicePeriod={creatingInvoicePeriod}
+              onAddPayment={onAddPayment}
+              onUpdatePayment={onUpdatePayment}
+              onSaveCharge={onSaveCharge}
+              onOpenOrCreateInvoice={onOpenOrCreateInvoice}
+              onUpdateTenancy={onUpdateTenancy}
+              onToggleEnded={onToggleEnded}
+              onRequestDeleteTenancy={onRequestDeleteTenancy}
+              onRequestDeletePayment={onRequestDeletePayment}
+            />
+          ) : null}
+        </div>
       </SheetContent>
     </Sheet>
   );
