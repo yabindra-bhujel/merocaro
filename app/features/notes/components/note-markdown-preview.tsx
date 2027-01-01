@@ -121,7 +121,9 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
           <ul
             className={cn(
               "flex flex-col gap-1.5 text-[15px] leading-relaxed text-foreground [&_ol]:mt-1.5 [&_ul]:mt-1.5",
-              isTaskList ? "list-none pl-0" : "list-disc pl-5",
+              isTaskList
+                ? "list-none pl-0 [&>li:not([data-task-item])]:ml-5 [&>li:not([data-task-item])]:list-disc"
+                : "list-disc pl-5",
             )}
           >
             {children}
@@ -141,6 +143,7 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
 
         const item = (
           <li
+            data-task-item={isTaskItem ? "" : undefined}
             className={cn(
               isTaskItem &&
                 "rounded-md px-1.5 py-0.5 -mx-1.5 has-[>input:checked]:text-muted-foreground has-[>input:checked]:line-through has-[>input:checked]:decoration-muted-foreground/60",

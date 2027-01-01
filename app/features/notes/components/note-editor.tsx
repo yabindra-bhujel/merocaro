@@ -27,6 +27,7 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import type { CalendarSystemPreference } from "~/lib/nepali-date";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { cn } from "~/lib/utils";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 
@@ -64,6 +65,8 @@ const EDITOR_MODES: readonly SegmentedOption<NoteEditorMode>[] = [
   { value: "split", label: "Split", icon: Columns2 },
   { value: "preview", label: "Preview", icon: Eye },
 ];
+
+const MOBILE_EDITOR_MODES = EDITOR_MODES.filter((option) => option.value !== "split");
 
 type SnippetAction =
   | { id: "h2"; label: string; icon: typeof Heading2; prefix: string }
@@ -126,6 +129,7 @@ export function NoteEditor({
   onSelectNote,
   onCreateNote,
 }: NoteEditorProps) {
+  const isMobile = useIsMobile();
   const deferredContent = useDeferredValue(note.content);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
@@ -153,9 +157,11 @@ export function NoteEditor({
     );
   }, [allNotes, switcherQuery]);
 
-  const showEditor = mode === "write" || mode === "split";
-  const showPreview = mode === "preview" || mode === "split";
-  const isSplit = mode === "split";
+  const activeMode: NoteEditorMode = isMobile && mode === "split" ? "write" : mode;
+  const showEditor = activeMode === "write";
+  const showPreview = activeMode === "preview";
+  const isSplit = activeMode === "split";
+  const modeOptions = isMobile ? MOBILE_EDITOR_MODES : EDITOR_MODES;
 
   function handleInsertSnippet(action: SnippetAction) {
     const textarea = textareaRef.current;
@@ -175,8 +181,8 @@ export function NoteEditor({
   }
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
-      <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background max-md:flex-none max-md:flex-grow-0">
+      <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-3 py-1.5 sm:px-4 sm:py-0 max-md:sticky max-md:top-0 max-md:z-20">
         <div className="flex min-w-0 items-center gap-1.5">
           <Button
             asChild
@@ -207,7 +213,7 @@ export function NoteEditor({
               <button
                 type="button"
                 aria-label="Switch note"
-                className="inline-flex max-w-60 items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                className="inline-flex max-w-40 items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring sm:max-w-60"
               >
                 <span className="truncate">{getNoteDisplayTitle(note)}</span>
                 <ChevronDown
@@ -314,8 +320,8 @@ export function NoteEditor({
 
           <SegmentedControl
             label="Editor mode"
-            options={EDITOR_MODES}
-            value={mode}
+            options={modeOptions}
+            value={activeMode}
             onChange={onModeChange}
             size="sm"
           />
@@ -395,11 +401,11 @@ export function NoteEditor({
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col max-md:flex-none max-md:flex-grow-0">
         {isSplit ? (
           <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-2">
             <div className="flex min-h-0 flex-col border-b border-border bg-muted/20 md:border-r md:border-b-0">
-              <div className="shrink-0 px-6 pt-6 pb-2">
+              <div className="shrink-0 px-4 pt-4 pb-2 sm:px-6 sm:pt-6">
                 <input
                   ref={titleInputRef}
                   type="text"
@@ -407,25 +413,25 @@ export function NoteEditor({
                   aria-label="Note title"
                   placeholder="Untitled"
                   onChange={(e) => onChangeDraft(note.id, { title: e.target.value })}
-                  className="w-full bg-transparent text-2xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground/45 focus:outline-none"
+                  className="w-full bg-transparent text-xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground/45 focus:outline-none sm:text-2xl"
                 />
               </div>
 
-              <div className="scroll-region flex min-h-0 flex-1 flex-col px-6 py-2">
+              <div className="scroll-region flex min-h-0 flex-1 flex-col px-4 py-2 sm:px-6">
                 <textarea
                   ref={textareaRef}
                   value={note.content}
                   aria-label="Note content"
                   placeholder="Write in Markdown…"
                   onChange={(e) => onChangeDraft(note.id, { content: e.target.value })}
-                  className="min-h-80 w-full flex-1 resize-none bg-transparent font-mono text-[13.5px] leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none"
+                  className="min-h-64 w-full flex-1 resize-none bg-transparent font-mono text-[13.5px] leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none sm:min-h-80"
                 />
               </div>
             </div>
 
             <div
               aria-label="Markdown preview"
-              className="scroll-region min-h-0 bg-background px-8 py-6 pb-12"
+              className="scroll-region min-h-0 bg-background px-4 py-5 pb-12 sm:px-8 sm:py-6"
             >
               <div className="mb-4 flex flex-col gap-2 border-b border-border/70 pb-4">
                 <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -451,8 +457,8 @@ export function NoteEditor({
             </div>
           </div>
         ) : (
-          <div className="scroll-region flex-1">
-            <div className="flex w-full flex-col px-6 py-6">
+          <div className="scroll-region flex-1 max-md:overflow-visible max-md:flex-none">
+            <div className="flex w-full flex-col px-4 py-4 sm:px-6 sm:py-6">
               <input
                 ref={titleInputRef}
                 type="text"
@@ -460,7 +466,7 @@ export function NoteEditor({
                 aria-label="Note title"
                 placeholder="Untitled"
                 onChange={(e) => onChangeDraft(note.id, { title: e.target.value })}
-                className="w-full bg-transparent text-3xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground/45 focus:outline-none"
+                className="w-full bg-transparent text-xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground/45 focus:outline-none sm:text-3xl"
               />
 
               <div className="mt-2.5 mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border/70 pb-3.5 text-xs text-muted-foreground">
@@ -495,7 +501,7 @@ export function NoteEditor({
                   aria-label="Note content"
                   placeholder="Start writing in Markdown… (try ## Heading or - [ ] Task)"
                   onChange={(e) => onChangeDraft(note.id, { content: e.target.value })}
-                  className="min-h-[calc(100dvh-16rem)] w-full resize-none bg-transparent font-mono text-[13.5px] leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none"
+                  className="min-h-48 w-full resize-none bg-transparent font-mono text-[13.5px] leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none md:min-h-[calc(100dvh-16rem)]"
                 />
               ) : null}
 
@@ -526,7 +532,7 @@ export function NoteEditor({
         )}
 
         {showEditor ? (
-          <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-t border-border bg-muted/20 px-4">
+          <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-t border-border bg-muted/20 px-4 max-md:relative">
             <div
               role="toolbar"
               aria-label="Markdown formatting"

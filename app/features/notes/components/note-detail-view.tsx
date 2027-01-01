@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, NotebookPen, Plus } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { useNotes } from "../hooks/use-notes";
@@ -19,6 +20,7 @@ function parseModeParam(value: string | null): NoteEditorMode | null {
 }
 
 export function NoteDetailView() {
+  const isMobile = useIsMobile();
   const { noteId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -57,10 +59,16 @@ export function NoteDetailView() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const requestedMode = parseModeParam(searchParams.get("mode"));
-  const mode: NoteEditorMode =
+  const resolvedMode: NoteEditorMode =
     (manualMode && manualMode.noteId === noteId ? manualMode.mode : null) ??
     requestedMode ??
     (note && !note.content.trim() ? "write" : "preview");
+  const mode: NoteEditorMode =
+    isMobile && resolvedMode === "split"
+      ? note && !note.content.trim()
+        ? "write"
+        : "preview"
+      : resolvedMode;
 
   const handleModeChange = useCallback(
     (nextMode: NoteEditorMode) => {
@@ -127,7 +135,7 @@ export function NoteDetailView() {
   }
 
   return (
-    <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
+    <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background max-md:h-auto max-md:overflow-visible">
       {error ? (
         <div
           role="alert"

@@ -63,7 +63,7 @@ const NoteCard = memo(function NoteCard({
         to={`/notes/${note.id}`}
         className="flex min-h-24 flex-1 flex-col justify-between gap-2.5 rounded-xl p-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <div className="flex flex-col gap-1 pr-7">
+        <div className="flex flex-col gap-1 pr-14 md:pr-7">
           <h3
             className={cn(
               "truncate text-sm font-semibold tracking-tight",
@@ -93,7 +93,7 @@ const NoteCard = memo(function NoteCard({
           aria-label={`Delete ${getNoteDisplayTitle(note)}`}
           title="Delete note"
           onClick={() => onRequestDelete(note)}
-          className="hidden text-muted-foreground group-focus-within:inline-flex group-hover:inline-flex hover:bg-destructive/10 hover:text-destructive focus-visible:inline-flex"
+          className="inline-flex text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:inline-flex md:hidden md:group-focus-within:inline-flex md:group-hover:inline-flex"
         >
           <Trash2 className="size-3" aria-hidden="true" />
         </Button>
@@ -108,7 +108,7 @@ const NoteCard = memo(function NoteCard({
           className={cn(
             note.pinned
               ? "text-foreground"
-              : "hidden text-muted-foreground group-focus-within:inline-flex group-hover:inline-flex",
+              : "inline-flex text-muted-foreground md:hidden md:group-focus-within:inline-flex md:group-hover:inline-flex",
           )}
         >
           <Pin className={cn("size-3", note.pinned && "fill-current")} aria-hidden="true" />
@@ -277,8 +277,8 @@ export function NotesIndexView() {
 
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
-      <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-background px-4">
-        <div className="flex h-12 min-w-0 items-center gap-4">
+      <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-background px-4 py-2 sm:py-0">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 sm:h-12 sm:flex-nowrap sm:gap-4">
           <div className="flex items-baseline gap-2">
             <h1 className="text-base font-semibold tracking-tight text-foreground">Notes</h1>
             {notes.length > 0 ? (
@@ -297,8 +297,8 @@ export function NotesIndexView() {
           />
         </div>
 
-        <div className="flex items-center gap-2 py-2 sm:py-0">
-          <div className="relative flex w-48 items-center sm:w-56">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="relative flex min-w-0 flex-1 items-center sm:w-56 sm:flex-none">
             <Search
               className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground"
               aria-hidden="true"
