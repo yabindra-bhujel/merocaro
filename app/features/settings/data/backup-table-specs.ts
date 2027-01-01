@@ -1,4 +1,8 @@
 import {
+  ASSET_COLUMNS_SQL,
+  CREATE_ASSETS_TABLE_SQL,
+} from "~/features/finance/assets/data/asset-schema";
+import {
   BUDGET_ENTRY_COLUMNS_SQL,
   BUDGET_LIMIT_COLUMNS_SQL,
   CREATE_BUDGET_TABLES_SQL,
@@ -57,6 +61,11 @@ export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
     name: "hisab_entries",
     columns: splitSqlColumns(HISAB_COLUMNS_SQL),
     createSql: CREATE_HISAB_TABLE_SQL,
+  },
+  {
+    name: "assets",
+    columns: splitSqlColumns(ASSET_COLUMNS_SQL),
+    createSql: CREATE_ASSETS_TABLE_SQL,
   },
   {
     name: "business_documents",
