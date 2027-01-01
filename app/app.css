@@ -151,6 +151,74 @@
   overscroll-behavior: contain;
 }
 
+/* Mobile: one page scroll so fixed workspace headers move with the content. */
+@media (max-width: 767px) {
+  .app-main {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .app-main [data-workspace-frame] {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .app-main [data-workspace-frame] .min-h-0 {
+    min-height: auto;
+  }
+
+  .app-main [data-workspace-frame] .flex-1 {
+    flex-basis: auto;
+    flex-grow: 1;
+    flex-shrink: 0;
+  }
+
+  .app-main [data-workspace-frame] .h-full {
+    height: auto;
+  }
+
+  .app-main
+    [data-workspace-frame]
+    .overflow-hidden:not(.rounded-full):not(.rounded-xl):not(.rounded-lg):not(.rounded-md):not(
+      .rounded-sm
+    ) {
+    overflow: visible;
+  }
+
+  .app-main [data-workspace-frame] .scroll-region,
+  .app-main [data-workspace-frame] .overflow-y-auto {
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+    scrollbar-gutter: auto;
+  }
+
+  .app-main [data-workspace-frame] .overflow-auto {
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .app-main [data-workspace-frame] .scroll-region {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  [data-slot="sheet-content"] {
+    max-height: 100dvh;
+  }
+
+  [data-slot="sheet-content"] > .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 @media print {
   @page {
     size: A4;
