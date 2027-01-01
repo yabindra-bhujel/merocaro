@@ -4,7 +4,7 @@
   "description": "Local-first Nepal date tools, finance calculators, budget, and Markdown notes.",
   "id": "/",
   "scope": "/",
-  "start_url": "/calendar?source=pwa",
+  "start_url": "/",
   "display": "standalone",
   "display_override": ["standalone"],
   "background_color": "#ffffff",
