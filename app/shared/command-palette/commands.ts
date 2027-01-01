@@ -8,6 +8,7 @@ import {
   FileText,
   HandCoins,
   Home,
+  House,
   NotebookPen,
   Settings,
   Wallet,
@@ -89,6 +90,15 @@ export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
     to: "/finance/assets",
     keywords: "assets net worth gold land bank cash investment",
     icon: Coins,
+  },
+  {
+    id: "rent",
+    kind: "route",
+    label: "Rent khata",
+    description: "Monthly rent, utility bills, and unpaid balances",
+    to: "/rent",
+    keywords: "rent khata bhada unpaid billing 家賃",
+    icon: House,
   },
   {
     id: "salary-tax",

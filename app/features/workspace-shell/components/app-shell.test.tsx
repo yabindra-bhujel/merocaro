@@ -114,6 +114,20 @@ describe("AppShell", () => {
     expect(screen.getByRole("link", { name: "Budget" })).toBeInTheDocument();
   });
 
+  it("auto-expands and toggles child navigation items under Billing", async () => {
+    const user = userEvent.setup();
+    renderShell("/rent");
+
+    const billingButton = screen.getByRole("button", { name: "Billing" });
+    expect(billingButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Rent" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Invoices & Quotes" })).toBeInTheDocument();
+
+    await user.click(billingButton);
+    expect(billingButton).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Rent" })).not.toBeInTheDocument();
+  });
+
   it("shows dismissible warning banner when running in temporary memory storage mode", async () => {
     mockStorageState.mode = "memory";
     const user = userEvent.setup();
