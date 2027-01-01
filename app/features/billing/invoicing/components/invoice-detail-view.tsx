@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { Button } from "~/components/ui/button";
-import { formatCurrency } from "~/features/finance/utils/currency";
+import { formatCurrency } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
 import { printInvoicePreview } from "~/lib/print";
 import { cn } from "~/lib/utils";

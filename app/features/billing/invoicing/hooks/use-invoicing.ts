@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import {
-  readSavedNumberFormat,
-  type CurrencyNumberFormat,
-} from "~/features/finance/utils/currency";
+import { readSavedNumberFormat, type CurrencyNumberFormat } from "~/lib/currency";
 import { VAT_TDS_RULES } from "~/features/finance/vat-tds/data/tds-rates";
 import {
   getLocalTodayIso,

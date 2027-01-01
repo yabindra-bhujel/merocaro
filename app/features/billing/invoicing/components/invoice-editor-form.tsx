@@ -34,7 +34,7 @@ import {
   formatCurrency,
   formatPercent,
   type CurrencyNumberFormat,
-} from "~/features/finance/utils/currency";
+} from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";

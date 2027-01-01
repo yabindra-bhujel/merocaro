@@ -3,7 +3,7 @@ import {
   formatCurrency,
   formatPercent,
   type CurrencyNumberFormat,
-} from "~/features/finance/utils/currency";
+} from "~/lib/currency";
 import { getLocalTodayIso, type CalendarSystemPreference } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
 

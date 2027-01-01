@@ -1,4 +1,4 @@
-import { roundRupees } from "~/features/finance/utils/currency";
+import { roundRupees } from "~/lib/currency";
 import { BS_SHORT_MONTH_NAMES, formatIsoParts, toBsDate } from "~/lib/nepali-date";
 
 import type {

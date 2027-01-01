@@ -1,4 +1,4 @@
-# Invoicing feature (`app/features/invoicing`)
+# Invoicing feature (`app/features/billing/invoicing`)
 
 Nepal-oriented **one-shot** documents: invoice, quotation, and proforma. Flow is **edit → print/PDF → done**, not AR/CRM (no partial payments, recurring, or heavy dashboards).
 

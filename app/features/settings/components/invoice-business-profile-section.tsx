@@ -15,14 +15,14 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
-import type { InvoiceSenderProfileRepository } from "~/features/invoicing/data/invoice-sender-profile-repository";
+import type { InvoiceSenderProfileRepository } from "~/features/billing/invoicing/data/invoice-sender-profile-repository";
 import {
   emptyInvoiceSenderProfile,
   type InvoiceSenderProfile,
-} from "~/features/invoicing/data/invoice-sender-profile-schema";
-import { createSqliteInvoiceSenderProfileRepository } from "~/features/invoicing/data/sqlite-invoice-sender-profile-repository";
-import type { InvoiceParty } from "~/features/invoicing/types";
-import { isValidQrDataUrl } from "~/features/invoicing/utils/invoice-math";
+} from "~/features/billing/invoicing/data/invoice-sender-profile-schema";
+import { createSqliteInvoiceSenderProfileRepository } from "~/features/billing/invoicing/data/sqlite-invoice-sender-profile-repository";
+import type { InvoiceParty } from "~/features/billing/invoicing/types";
+import { isValidQrDataUrl } from "~/features/billing/invoicing/utils/invoice-math";
 import { cn } from "~/lib/utils";
 
 const MAX_QR_FILE_BYTES = 350_000;

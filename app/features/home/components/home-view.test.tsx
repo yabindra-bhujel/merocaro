@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BudgetRepository } from "~/features/finance/budget/data/budget-repository";
 import type { HisabRepository } from "~/features/finance/budget/hisab/data/hisab-repository";
-import type { InvoiceRepository } from "~/features/invoicing/data/invoice-repository";
-import { EMPTY_INVOICE_PARTY, type BusinessDocument } from "~/features/invoicing/types";
+import type { InvoiceRepository } from "~/features/billing/invoicing/data/invoice-repository";
+import { EMPTY_INVOICE_PARTY, type BusinessDocument } from "~/features/billing/invoicing/types";
 import { HIDDEN_NAV_STORAGE_KEY } from "~/lib/preferences";
 
 import { HomeView } from "./home-view";

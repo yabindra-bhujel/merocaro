@@ -1,4 +1,4 @@
-import { InvoicesIndexView } from "~/features/invoicing";
+import { InvoicesIndexView } from "~/features/billing/invoicing";
 import { buildPageMeta } from "~/lib/seo";
 
 export function meta() {

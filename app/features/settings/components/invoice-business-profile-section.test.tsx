@@ -2,8 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import type { InvoiceSenderProfileRepository } from "~/features/invoicing/data/invoice-sender-profile-repository";
-import { emptyInvoiceSenderProfile } from "~/features/invoicing/data/invoice-sender-profile-schema";
+import type { InvoiceSenderProfileRepository } from "~/features/billing/invoicing/data/invoice-sender-profile-repository";
+import { emptyInvoiceSenderProfile } from "~/features/billing/invoicing/data/invoice-sender-profile-schema";
 
 import { InvoiceBusinessProfileSection } from "./invoice-business-profile-section";
 

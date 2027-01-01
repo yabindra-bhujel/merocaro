@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { formatCurrency } from "~/features/finance/utils/currency";
+import { formatCurrency } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
