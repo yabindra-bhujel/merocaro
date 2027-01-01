@@ -85,8 +85,8 @@ function SummaryCell({
   detail?: string;
 }) {
   return (
-    <div className="flex items-start gap-3 px-4 py-3">
-      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+    <div className="flex min-w-0 items-start gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+      <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground sm:size-8">
         <Icon className="size-3.5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
@@ -288,7 +288,7 @@ export function AssetsView({
         </p>
       ) : null}
 
-      <div className="grid shrink-0 grid-cols-2 divide-x divide-border border-b border-border bg-muted/15 sm:grid-cols-4">
+      <div className="grid shrink-0 grid-cols-2 divide-x divide-y divide-border border-b border-border bg-muted/15 sm:grid-cols-4 sm:divide-y-0">
         <SummaryCell
           icon={Wallet}
           label="Net worth"
