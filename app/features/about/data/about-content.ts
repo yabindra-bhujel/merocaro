@@ -54,9 +54,13 @@ export const ABOUT_SECTIONS: readonly AboutSection[] = [
       {
         id: "no-uploads",
         icon: Lock,
-        title: "No accounts, no server uploads",
+        title: "No accounts, no backend uploads",
         description: [
-          "Invoices, financial entries, salary inputs, and personal notes are never sent to a backend server, sold, or shared with third parties.",
+          "By default, invoices, financial entries, salary inputs, and personal notes never leave your device. If you opt in to Google Drive Sync in ",
+          { kind: "internal", label: "Settings", to: "/settings" },
+          ", your backup is sent directly to your own Google Drive folder (",
+          "drive.file",
+          " scope only).",
         ],
       },
       {

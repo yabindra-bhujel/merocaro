@@ -17,7 +17,7 @@ describe("AboutView", () => {
     expect(screen.getByRole("heading", { name: "About & Privacy" })).toBeInTheDocument();
     expect(screen.getByText(/local-first utility workspace built for Nepal/i)).toBeInTheDocument();
     expect(screen.getByText("Stored locally on your device")).toBeInTheDocument();
-    expect(screen.getByText("No accounts, no server uploads")).toBeInTheDocument();
+    expect(screen.getByText("No accounts, no backend uploads")).toBeInTheDocument();
     expect(screen.getByText("Backups stay in your control")).toBeInTheDocument();
     expect(screen.getByText("Open source (GNU AGPL-3.0)")).toBeInTheDocument();
     expect(screen.getByText("Feedback & bugs")).toBeInTheDocument();
