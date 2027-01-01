@@ -38,10 +38,22 @@ describe("AppShell", () => {
     );
     expect(screen.getAllByRole("main")).toHaveLength(1);
 
+    expect(screen.getByRole("link", { name: "merocaro" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Notes" })).not.toHaveAttribute("aria-current");
     expect(screen.queryByText(/OPFS/i)).not.toBeInTheDocument();
     expect(screen.queryByText("Apps")).not.toBeInTheDocument();
+  });
+
+  it("marks Home as current on the workspace root", () => {
+    renderShell("/");
+
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Date Tools" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
 
   it("updates active state when clicking a different app and toggles the sidebar", async () => {
@@ -89,6 +101,7 @@ describe("AppShell", () => {
       "page",
     );
     expect(screen.getByRole("link", { name: "Budget" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Assets" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "VAT & TDS" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Loan & Interest" })).toBeInTheDocument();
 
