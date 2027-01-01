@@ -129,22 +129,7 @@ Type-specific UI rules (payment block, QR, valid-until vs due date, convert targ
 
 ### New document
 
-```mermaid
-sequenceDiagram
-  participant UI as Index / Detail
-  participant Hook as useInvoicing
-  participant Profile as invoice_sender_profile repo
-  participant Docs as business_documents repo
-  participant DB as SQLite OPFS
-
-  UI->>Hook: createDocument(type)
-  Note over Hook: saveDocumentIfDirty(current) if needed
-  Hook->>Profile: get()
-  Profile->>DB: SELECT single row
-  Hook->>Docs: create(from profile, default due date, new number)
-  Docs->>DB: INSERT
-  Hook-->>UI: navigate to new docId
-```
+Clicking **New document** navigates to `/invoices/new?type=...` (defaulting to the active filter tab, or `invoice` on **All**) and builds an in-memory draft pre-filled with the saved sender profile (`buildUnsavedDocument`). **Nothing is written to SQLite** until the user explicitly clicks **Save** (`persistNewDocument`), which inserts the row and replaces the URL with `/invoices/:docId`. Navigating away without saving prompts only if edited and leaves zero orphan rows in SQLite.
 
 Default due dates: `utils/invoice-doc-dates.ts` (invoice +15 days, quotation/proforma +30 from issue date).
 

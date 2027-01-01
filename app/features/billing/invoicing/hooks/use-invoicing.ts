@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { readSavedNumberFormat, type CurrencyNumberFormat } from "~/lib/currency";
 import { VAT_TDS_RULES } from "~/features/finance/vat-tds/data/tds-rates";
+import { readSavedNumberFormat, type CurrencyNumberFormat } from "~/lib/currency";
 import {
   getLocalTodayIso,
   readSavedCalendarSystem,
@@ -11,12 +11,16 @@ import { subscribeToPreferences } from "~/lib/preferences";
 
 import type { InvoiceRepository } from "../data/invoice-repository";
 import type { InvoiceSenderProfileRepository } from "../data/invoice-sender-profile-repository";
-import { emptyInvoiceSenderProfile } from "../data/invoice-sender-profile-schema";
+import {
+  emptyInvoiceSenderProfile,
+  type InvoiceSenderProfile,
+} from "../data/invoice-sender-profile-schema";
 import { createSqliteInvoiceRepository } from "../data/sqlite-invoice-repository";
 import { createSqliteInvoiceSenderProfileRepository } from "../data/sqlite-invoice-sender-profile-repository";
 import { canTransitionStatus } from "../domain/document-policy";
 import {
   createEmptyLineItem,
+  EMPTY_INVOICE_PARTY,
   type BusinessDocStatus,
   type BusinessDocType,
   type BusinessDocUpdateInput,
@@ -25,7 +29,11 @@ import {
 } from "../types";
 import { suggestDefaultDueDate } from "../utils/invoice-doc-dates";
 import { suggestNextDocNumber } from "../utils/invoice-math";
+
 export type InvoiceSaveState = "idle" | "saving" | "saved";
+
+/** Route slug used for an in-memory unsaved document draft (`/invoices/new`). */
+export const NEW_INVOICE_DOC_ID = "new";
 
 function toUpdateInput(doc: BusinessDocument): BusinessDocUpdateInput {
   return {
@@ -46,6 +54,38 @@ function toUpdateInput(doc: BusinessDocument): BusinessDocUpdateInput {
   };
 }
 
+/**
+ * Builds an in-memory draft pre-filled with the saved sender profile.
+ * Nothing is written to SQLite until the user explicitly saves.
+ */
+export function buildUnsavedDocument(
+  type: BusinessDocType,
+  existingDocuments: readonly BusinessDocument[],
+  sender: InvoiceSenderProfile,
+  issueDate: string = getLocalTodayIso(),
+): BusinessDocument {
+  const nowIso = new Date().toISOString();
+  return {
+    id: NEW_INVOICE_DOC_ID,
+    type,
+    docNumber: suggestNextDocNumber(type, existingDocuments, issueDate),
+    status: "draft",
+    issueDate,
+    dueDate: suggestDefaultDueDate(type, issueDate),
+    from: { ...sender.from },
+    to: { ...EMPTY_INVOICE_PARTY },
+    items: [createEmptyLineItem()],
+    discountAmount: 0,
+    taxMode: type === "invoice" ? "add" : "none",
+    vatRate: VAT_TDS_RULES.vatRate,
+    paymentInfo: sender.paymentInfo,
+    notes: "",
+    qrDataUrl: sender.qrDataUrl,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+}
+
 export function useInvoicing(
   repositoryOverride?: InvoiceRepository,
   senderProfileRepositoryOverride?: InvoiceSenderProfileRepository,
@@ -60,6 +100,9 @@ export function useInvoicing(
   );
 
   const [documents, setDocuments] = useState<BusinessDocument[]>([]);
+  const [senderProfile, setSenderProfile] = useState<InvoiceSenderProfile>(() =>
+    emptyInvoiceSenderProfile(),
+  );
   const [filter, setFilter] = useState<InvoiceFilter>("all");
   const [query, setQuery] = useState("");
   const [calendarSystem, setCalendarSystem] = useState<CalendarSystemPreference>(() =>
@@ -93,9 +136,17 @@ export function useInvoicing(
 
     async function load() {
       try {
-        const loaded = await repository.list();
+        const [loadedDocs, loadedProfile] = await Promise.all([
+          repository.list(),
+          senderProfileRepository.get().catch((profileErr) => {
+            console.warn("Could not load sender profile; using empty defaults.", profileErr);
+            return emptyInvoiceSenderProfile();
+          }),
+        ]);
         if (active) {
-          setDocuments(loaded);
+          documentsRef.current = loadedDocs;
+          setDocuments(loadedDocs);
+          setSenderProfile(loadedProfile);
           setError(null);
         }
       } catch (err) {
@@ -115,7 +166,7 @@ export function useInvoicing(
     return () => {
       active = false;
     };
-  }, [repository]);
+  }, [repository, senderProfileRepository]);
 
   const bumpDocVersion = useCallback((id: string): number => {
     const next = (docVersionRef.current.get(id) ?? 0) + 1;
@@ -186,51 +237,24 @@ export function useInvoicing(
     [saveDocument],
   );
 
-  const createDocument = useCallback(
-    async (
-      type: BusinessDocType = "invoice",
-      options?: { saveDocId?: string },
-    ): Promise<BusinessDocument | null> => {
-      const saved = await saveDocumentIfDirty(options?.saveDocId);
-      if (!saved) {
-        return null;
-      }
-
+  const persistNewDocument = useCallback(
+    async (draft: BusinessDocument): Promise<BusinessDocument | null> => {
+      setSaveState("saving");
       try {
-        const issueDate = getLocalTodayIso();
-        let sender = emptyInvoiceSenderProfile();
-        try {
-          sender = await senderProfileRepository.get();
-        } catch (profileErr) {
-          console.warn("Could not load sender profile; using empty defaults.", profileErr);
-        }
-        const docNumber = suggestNextDocNumber(type, documentsRef.current, issueDate);
-
-        const created = await repository.create({
-          type,
-          docNumber,
-          status: "draft",
-          issueDate,
-          dueDate: suggestDefaultDueDate(type, issueDate),
-          from: sender.from,
-          items: [createEmptyLineItem()],
-          taxMode: type === "invoice" ? "add" : "none",
-          vatRate: VAT_TDS_RULES.vatRate,
-          paymentInfo: sender.paymentInfo,
-          qrDataUrl: sender.qrDataUrl,
-        });
-
+        const created = await repository.create(toUpdateInput(draft));
         documentsRef.current = [created, ...documentsRef.current];
         setDocuments((prev) => [created, ...prev]);
+        setSaveState("saved");
         setError(null);
         return created;
       } catch (err) {
         console.error(err);
-        setError("Could not create document.");
+        setSaveState("idle");
+        setError("Could not save document.");
         return null;
       }
     },
-    [repository, saveDocumentIfDirty, senderProfileRepository],
+    [repository],
   );
 
   const updateDocumentDraft = useCallback(
@@ -408,6 +432,7 @@ export function useInvoicing(
 
   return {
     documents,
+    senderProfile,
     filteredDocuments,
     filter,
     setFilter,
@@ -420,7 +445,7 @@ export function useInvoicing(
     error,
     isDocumentDirty,
     saveDocument,
-    createDocument,
+    persistNewDocument,
     updateDocumentDraft,
     transitionStatus,
     convertDocument,
