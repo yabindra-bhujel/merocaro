@@ -1,17 +1,27 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { cn } from "~/lib/utils";
 
 import type { CalendarSystem, CalendarViewMode } from "../types";
 import { formatCounterpartRangeLabel, formatHeadingForSystem } from "../utils/nepali-calendar";
 
-const VIEW_OPTIONS: readonly {
+const DESKTOP_VIEW_OPTIONS: readonly {
   value: CalendarViewMode;
   label: string;
   shortcut: string;
 }[] = [
   { value: "month", label: "Month", shortcut: "M" },
+  { value: "year", label: "Year", shortcut: "Y" },
+];
+
+const MOBILE_VIEW_OPTIONS: readonly {
+  value: CalendarViewMode;
+  label: string;
+  shortcut: string;
+}[] = [
+  { value: "week", label: "Week", shortcut: "W" },
   { value: "year", label: "Year", shortcut: "Y" },
 ];
 
@@ -41,33 +51,43 @@ export function CalendarToolbar({
   onNext,
   onToday,
 }: CalendarToolbarProps) {
+  const isMobile = useIsMobile();
+  const viewOptions = isMobile ? MOBILE_VIEW_OPTIONS : DESKTOP_VIEW_OPTIONS;
   const counterpartRange = formatCounterpartRangeLabel(anchorDate, view, calendarSystem);
+  const navUnit = view === "year" ? "year" : view === "week" ? "week" : "month";
 
   return (
-    <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex min-w-0 items-baseline gap-2.5">
+    <div className="flex shrink-0 flex-col gap-2 border-b border-border px-3 py-2 sm:h-12 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-0">
+      <div className="flex w-full items-start justify-between gap-2 sm:w-auto sm:items-center sm:gap-3">
+        <div className="min-w-0 flex-1">
           <h1 className="truncate text-base font-semibold tracking-tight text-foreground tabular-nums">
             {formatHeadingForSystem(anchorDate, view, calendarSystem)}
           </h1>
-          {counterpartRange ? (
-            <span className="hidden truncate text-xs text-muted-foreground tabular-nums sm:inline">
+          {isMobile && counterpartRange ? (
+            <p className="mt-0.5 truncate text-xs text-muted-foreground tabular-nums">
               {counterpartRange}
-            </span>
+            </p>
           ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <Button type="button" variant="outline" size="sm" title="Today (T)" onClick={onToday}>
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
+            title="Today (T)"
+            onClick={onToday}
+          >
             Today
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            title={`Previous ${view} (←)`}
+            title={`Previous ${navUnit} (←)`}
             onClick={onPrevious}
-            aria-label={`Previous ${view}`}
+            aria-label={`Previous ${navUnit}`}
           >
             <ChevronLeft aria-hidden="true" />
           </Button>
@@ -75,16 +95,21 @@ export function CalendarToolbar({
             type="button"
             variant="ghost"
             size="icon-sm"
-            title={`Next ${view} (→)`}
+            title={`Next ${navUnit} (→)`}
             onClick={onNext}
-            aria-label={`Next ${view}`}
+            aria-label={`Next ${navUnit}`}
           >
             <ChevronRight aria-hidden="true" />
           </Button>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+        {!isMobile && counterpartRange ? (
+          <span className="min-w-0 truncate text-xs text-muted-foreground tabular-nums">
+            {counterpartRange}
+          </span>
+        ) : null}
         <div
           role="group"
           aria-label="Calendar system"
@@ -120,7 +145,7 @@ export function CalendarToolbar({
           aria-label="Calendar view"
           className="flex items-center rounded-md border border-border bg-muted/50 p-0.5"
         >
-          {VIEW_OPTIONS.map((option) => {
+          {viewOptions.map((option) => {
             const isActive = option.value === view;
 
             return (

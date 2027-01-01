@@ -59,7 +59,7 @@ describe("CalendarGrid and CalendarDayCell", () => {
     expect(holidayLabel.closest("button")?.className).not.toContain("bg-rose-50/45");
 
     expect(screen.getByText("Jan 1")).toBeVisible();
-    const expectedRowClass = bsCells.length <= 35 ? "grid-rows-5" : "grid-rows-6";
-    expect(container.querySelector(`.${expectedRowClass}`)).not.toBeNull();
+    const expectedRowClass = bsCells.length <= 35 ? "md:grid-rows-5" : "md:grid-rows-6";
+    expect(container.querySelector(`[class*="${expectedRowClass}"]`)).not.toBeNull();
   });
 });
