@@ -10,9 +10,13 @@ A clean, local-first web workspace for Nepal date tools, finance calculators, bu
   - **Age & Duration** — Exact age and date duration/offset calculator across AD and BS
 - **Finance**
   - **Budget** — Local-first monthly expense tracker with Recurring items and Hisab ledger
+  - **Assets** — Cash, bank, gold, land, vehicles, investments, and net worth
   - **Salary & Tax** — Nepal monthly take-home salary, SSF/PF deductions, and income tax slab estimator
   - **VAT & TDS** — Nepal 13% VAT (add/extract) and TDS withholding calculator
   - **Loan & Interest** — Loan EMI repayment schedule and simple/compound interest (Byaj) calculator
+- **Billing**
+  - **Invoices & Quotes** — A4 invoices, quotations, and proforma bills with QR & print/PDF export
+  - **Rent** — Monthly rent khata with utility bills, unpaid balances, and one-click invoice creation
 - **Notes** — Two-screen Markdown notes & checklists with SQLite OPFS storage, `react-markdown` + `remark-gfm` preview, interactive checklists, and `.md` export
 - **Settings** — Theme (Light / Dark / System), AD/BS calendar preference, number format (`1,00,000` / `100,000`), sidebar visibility toggles, persistent storage request (`navigator.storage.persist()`), and JSON backup export/import
 
@@ -64,7 +68,7 @@ pnpm format:check && pnpm lint && pnpm typecheck && pnpm deadcode && pnpm test &
 
 ## Local Storage, OPFS & Headers
 
-Notes, budgets, recurring items, and hisab entries are stored locally in the browser via SQLite WASM + OPFS (`/slate.sqlite3`). To keep OPFS enabled, both `vite.config.ts` and `public/_headers` send:
+Notes, budgets, recurring items, hisab entries, assets, and rent khata records are stored locally in the browser via SQLite WASM + OPFS (`/slate.sqlite3`). To keep OPFS enabled, both `vite.config.ts` and `public/_headers` send:
 
 ```text
 Cross-Origin-Opener-Policy: same-origin
@@ -81,11 +85,12 @@ app/
   features/
     workspace-shell/         # Collapsible left sidebar and navigation
     date-tools/              # Calendar, BS/AD converter, age & duration
-    finance/                 # Budget, salary & tax, VAT & TDS, loan & interest
+    finance/                 # Budget, assets, salary & tax, VAT & TDS, loan & interest
+    billing/                 # Invoices & quotes, rent khata (SQLite OPFS)
     notes/                   # Markdown notes index, editor, GFM preview, SQLite repo
     settings/                # Preferences, data backup/restore, version display
-  lib/                       # Shared helpers (db/, seo.ts, preferences.ts, nepali-date.ts)
-  shared/components/         # Shared domain-neutral UI components
+  lib/                       # Shared helpers (db/, currency.ts, export-csv.ts, seo.ts, preferences.ts, nepali-date.ts)
+  shared/components/         # Shared domain-neutral UI components (ledger table/bar, tooltips, workspace frame)
   routes/                    # Thin React Router route entries
 scripts/
   generate-sitemap.mjs       # Build-time sitemap.xml generator
