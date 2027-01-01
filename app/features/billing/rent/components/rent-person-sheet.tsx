@@ -1,4 +1,4 @@
-import { type SubmitEvent, useMemo, useState } from "react";
+import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -11,7 +11,7 @@ import {
 } from "~/components/ui/select";
 import { Sheet, SheetContent } from "~/components/ui/sheet";
 import { formatAmountInput, parseAmountInput, type CurrencyNumberFormat } from "~/lib/currency";
-import { formatShortEntryDate } from "~/lib/nepali-date";
+import { formatShortEntryDate, parseBsDateToAdIso } from "~/lib/nepali-date";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 
 import type { BusinessDocument } from "../../invoicing/types";
@@ -242,6 +242,19 @@ function RentPersonSheetBody({
     formatOptionalBillInput(chargesByPeriod.get(periodInput)?.other, numberFormat),
   );
   const [editingPaymentId, setEditingPaymentId] = useState<string | null>(null);
+  const prevCalendarRef = useRef<RentCalendarSystem>(calendarSystem);
+
+  useEffect(() => {
+    const prevCalendar = prevCalendarRef.current;
+    if (prevCalendar === calendarSystem) {
+      return;
+    }
+    prevCalendarRef.current = calendarSystem;
+    setDateInput((current) => {
+      const adIso = prevCalendar === "bs" ? parseBsDateToAdIso(current) : current.trim();
+      return formatShortEntryDate(adIso ?? todayIso, calendarSystem);
+    });
+  }, [calendarSystem, todayIso]);
 
   const existingCharge = chargesByPeriod.get(periodInput) ?? null;
   const electricityAmount = Math.max(0, parseAmountInput(electricityInput) ?? 0);
@@ -344,8 +357,13 @@ function RentPersonSheetBody({
   }
 
   function startPaymentEdit(payment: RentPayment) {
+    const nextPeriod = toCalendarRentPeriod(payment.period, calendarSystem) || payment.period;
+    const charge = chargesByPeriod.get(nextPeriod);
     setEditingPaymentId(payment.id);
-    setPeriodInput(toCalendarRentPeriod(payment.period, calendarSystem) || payment.period);
+    setPeriodInput(nextPeriod);
+    setElectricityInput(formatOptionalBillInput(charge?.electricity, numberFormat));
+    setWaterInput(formatOptionalBillInput(charge?.water, numberFormat));
+    setOtherInput(formatOptionalBillInput(charge?.other, numberFormat));
     setAmountInput(formatAmountInput(String(payment.amount), numberFormat));
     setDateInput(formatShortEntryDate(payment.date, calendarSystem));
     setNoteInput(payment.note);
@@ -389,7 +407,11 @@ function RentPersonSheetBody({
       charges,
     );
     const nextRemaining = Math.max(0, available - savedAmount);
+    const charge = chargesByPeriod.get(periodInput);
     setEditingPaymentId(null);
+    setElectricityInput(formatOptionalBillInput(charge?.electricity, numberFormat));
+    setWaterInput(formatOptionalBillInput(charge?.water, numberFormat));
+    setOtherInput(formatOptionalBillInput(charge?.other, numberFormat));
     setNoteInput("");
     setDateInput(formatShortEntryDate(todayIso, calendarSystem));
     setAmountInput(nextRemaining > 0 ? formatAmountInput(String(nextRemaining), numberFormat) : "");

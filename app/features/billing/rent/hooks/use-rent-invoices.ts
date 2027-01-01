@@ -48,7 +48,13 @@ export function useRentInvoices({
           setInvoices(loaded);
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (!active) {
+          return;
+        }
+        console.warn("Could not load invoices for rent khata.", err);
+        setInvoiceError("Could not load existing invoices.");
+      });
     return () => {
       active = false;
     };
@@ -94,7 +100,7 @@ export function useRentInvoices({
           prev.some((doc) => doc.id === created.id) ? prev : [created, ...prev],
         );
         if (month.kind === "due") {
-          await saveCharge({
+          const linked = await saveCharge({
             periodRaw: month.period,
             electricityRaw: String(month.electricity),
             waterRaw: String(month.water),
@@ -102,6 +108,10 @@ export function useRentInvoices({
             note: month.chargeNote,
             invoiceId: created.id,
           });
+          if (!linked) {
+            setInvoiceError("Invoice created, but could not link it to this month.");
+            return;
+          }
         }
         navigate(`/invoices/${created.id}`);
       } catch (err) {

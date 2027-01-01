@@ -1,11 +1,11 @@
 import { Download, Trash2 } from "lucide-react";
-import { type SubmitEvent, useMemo, useState } from "react";
+import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { formatAmountInput, formatCurrency, type CurrencyNumberFormat } from "~/lib/currency";
-import { formatShortEntryDate } from "~/lib/nepali-date";
+import { formatShortEntryDate, parseBsDateToAdIso } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
 import { ButtonTooltip } from "~/shared/components/button-tooltip";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
@@ -125,6 +125,19 @@ export function RentKhataView({
   const [startInput, setStartInput] = useState(() =>
     formatShortEntryDate(todayIso, calendarSystem),
   );
+  const prevCalendarRef = useRef<RentCalendarSystem>(calendarSystem);
+
+  useEffect(() => {
+    const prevCalendar = prevCalendarRef.current;
+    if (prevCalendar === calendarSystem) {
+      return;
+    }
+    prevCalendarRef.current = calendarSystem;
+    setStartInput((current) => {
+      const adIso = prevCalendar === "bs" ? parseBsDateToAdIso(current) : current.trim();
+      return formatShortEntryDate(adIso ?? todayIso, calendarSystem);
+    });
+  }, [calendarSystem, todayIso]);
   const [noteInput, setNoteInput] = useState("");
   const [pendingDelete, setPendingDelete] = useState<RentPendingDelete | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -400,13 +413,23 @@ function TenantRow({
   const { tenancy } = balance;
   return (
     <tr
+      tabIndex={0}
       className={cn(
-        "cursor-pointer border-b border-border transition-colors hover:bg-muted/40",
+        "cursor-pointer border-b border-border transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
         striped && "bg-muted/15",
         selected && "bg-muted/40",
         tenancy.status === "ended" && "opacity-60",
       )}
       onClick={onSelect}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) {
+          return;
+        }
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect();
+        }
+      }}
     >
       <td
         className={cn(

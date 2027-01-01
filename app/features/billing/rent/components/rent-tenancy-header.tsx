@@ -45,6 +45,7 @@ export function RentTenancyHeader({
       partyName: partyInput,
       monthlyRentRaw: rentInput,
       startDateRaw: startInput,
+      dueDayRaw: String(tenancy.dueDay),
       note: noteInput,
     });
     if (ok) {

@@ -215,8 +215,20 @@ describe("createSqliteRentRepository", () => {
     expect(fake.execCalls.at(-1)?.sql).toContain("UPDATE rent_charges");
 
     await repo.removeTenancy(tenancy.id);
-    expect(fake.execCalls.at(-3)?.sql).toContain("DELETE FROM rent_charges");
-    expect(fake.execCalls.at(-2)?.sql).toContain("DELETE FROM rent_payments");
-    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM rent_tenancies");
+    expect(fake.execCalls.at(-5)?.sql).toBe("BEGIN");
+    expect(fake.execCalls.at(-4)?.sql).toContain("DELETE FROM rent_charges");
+    expect(fake.execCalls.at(-3)?.sql).toContain("DELETE FROM rent_payments");
+    expect(fake.execCalls.at(-2)?.sql).toContain("DELETE FROM rent_tenancies");
+    expect(fake.execCalls.at(-1)?.sql).toBe("COMMIT");
+
+    await expect(
+      repo.createPayment({
+        tenancyId: tenancy.id,
+        period: "2026-13",
+        amount: 1000,
+        date: "2026-11-03",
+        note: "",
+      }),
+    ).rejects.toThrow("Invalid rent period");
   });
 });

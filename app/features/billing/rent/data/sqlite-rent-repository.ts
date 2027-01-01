@@ -40,6 +40,14 @@ export function createSqliteRentRepository(
     }
   });
 
+  function requireRentPeriod(raw: string): string {
+    const normalized = normalizeRentPeriod(raw);
+    if (!normalized) {
+      throw new Error(`Invalid rent period: "${raw}"`);
+    }
+    return normalized;
+  }
+
   async function getTenancyById(id: string): Promise<RentTenancy> {
     const rows = await database.query<RentTenancyRow>(
       `SELECT ${RENT_TENANCY_COLUMNS_SQL} FROM rent_tenancies WHERE id = ?`,
@@ -165,18 +173,26 @@ export function createSqliteRentRepository(
 
     async removeTenancy(id: string): Promise<void> {
       await ensureSchema();
-      await database.exec(`DELETE FROM rent_charges WHERE tenancy_id = ?`, [id]);
-      await database.exec(`DELETE FROM rent_payments WHERE tenancy_id = ?`, [id]);
-      await database.exec(`DELETE FROM rent_tenancies WHERE id = ?`, [id]);
+      await database.exec("BEGIN");
+      try {
+        await database.exec(`DELETE FROM rent_charges WHERE tenancy_id = ?`, [id]);
+        await database.exec(`DELETE FROM rent_payments WHERE tenancy_id = ?`, [id]);
+        await database.exec(`DELETE FROM rent_tenancies WHERE id = ?`, [id]);
+        await database.exec("COMMIT");
+      } catch (error) {
+        await database.exec("ROLLBACK").catch(() => {});
+        throw error;
+      }
     },
 
     async createPayment(input: RentPaymentInput): Promise<RentPayment> {
       await ensureSchema();
+      const period = requireRentPeriod(input.period);
       const now = new Date().toISOString();
       const payment: RentPayment = {
         id: crypto.randomUUID(),
         tenancyId: input.tenancyId,
-        period: normalizeRentPeriod(input.period),
+        period,
         amount: normalizeNonNegativeAmount(input.amount),
         date: input.date,
         note: input.note.trim(),
@@ -205,13 +221,14 @@ export function createSqliteRentRepository(
     async updatePayment(id: string, update: RentPaymentUpdate): Promise<RentPayment> {
       await ensureSchema();
       await getPaymentById(id);
+      const period = requireRentPeriod(update.period);
       const now = new Date().toISOString();
       await database.exec(
         `UPDATE rent_payments
          SET period = ?, amount = ?, date = ?, note = ?, updated_at = ?
          WHERE id = ?`,
         [
-          normalizeRentPeriod(update.period),
+          period,
           normalizeNonNegativeAmount(update.amount),
           update.date,
           update.note.trim(),
@@ -229,7 +246,7 @@ export function createSqliteRentRepository(
 
     async upsertCharge(input: RentChargeInput): Promise<RentCharge> {
       await ensureSchema();
-      const period = normalizeRentPeriod(input.period);
+      const period = requireRentPeriod(input.period);
       const now = new Date().toISOString();
       const electricity = normalizeNonNegativeAmount(input.electricity);
       const water = normalizeNonNegativeAmount(input.water);

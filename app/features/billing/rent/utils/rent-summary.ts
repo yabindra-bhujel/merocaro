@@ -37,6 +37,11 @@ export function rentPeriodFromAdDate(
   return adIso.slice(0, 7);
 }
 
+/**
+ * Heuristic to infer whether a stored `YYYY-MM` period was saved in BS or AD.
+ * Note: converting between AD and BS via day 1 of the month is not strictly
+ * round-trip safe because AD/BS month boundaries overlap by ~15 days.
+ */
 function storedPeriodCalendar(period: string): RentCalendarSystem {
   return Number(period.slice(0, 4)) >= BS_PERIOD_YEAR_MIN ? "bs" : "ad";
 }

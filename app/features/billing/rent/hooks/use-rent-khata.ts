@@ -257,16 +257,19 @@ export function useRentKhata(repository?: RentRepository) {
 
       try {
         setError(null);
-        const stale = matching.filter((item) => item.period !== parsed.value.period);
-        for (const existing of stale) {
-          await activeRepository.removeCharge(existing.id);
-        }
         const saved = await activeRepository.upsertCharge({
           tenancyId: tenancy.id,
           ...parsed.value,
           ...(draft.invoiceId !== undefined ? { invoiceId: draft.invoiceId } : {}),
         });
-        const staleIds = new Set(stale.map((item) => item.id));
+        const stale = matching.filter(
+          (item) => item.id !== saved.id && item.period !== parsed.value.period,
+        );
+        const staleIds = new Set<string>();
+        for (const existing of stale) {
+          await activeRepository.removeCharge(existing.id);
+          staleIds.add(existing.id);
+        }
         const next = [
           ...chargesRef.current.filter((item) => !staleIds.has(item.id) && item.id !== saved.id),
           saved,

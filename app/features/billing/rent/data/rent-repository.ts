@@ -29,7 +29,8 @@ export interface RentPaymentUpdate {
  * Persistence contract for the rent khata.
  *
  * Dates are stored as canonical AD ISO strings (`YYYY-MM-DD`).
- * Payment periods are stored as AD `YYYY-MM`.
+ * Payment and charge periods are stored as calendar `YYYY-MM` (AD or BS,
+ * matching the saved period).
  */
 export interface RentRepository {
   listTenancies(): Promise<RentTenancy[]>;
