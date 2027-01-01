@@ -1,8 +1,10 @@
-import { Download, FileJson, HardDrive, ShieldCheck, Upload } from "lucide-react";
+import { Download, FileJson, HardDrive, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { Button } from "~/components/ui/button";
+import { useIsMobile } from "~/hooks/use-mobile";
 import {
+  clearBackupTables,
   countBackupRows,
   downloadBackupFile,
   exportBackup,
@@ -18,6 +20,7 @@ import {
 
 import { BACKUP_TABLE_SPECS } from "../data/backup-table-specs";
 import { readPreferencesSnapshot, restorePreferencesSnapshot } from "../utils/preferences-snapshot";
+import { FOLDER_URL_STORAGE_KEY, LAST_SYNC_STORAGE_KEY } from "../utils/google-drive-sync";
 import { cn } from "~/lib/utils";
 
 interface StatusMessage {
@@ -26,6 +29,7 @@ interface StatusMessage {
 }
 
 export function DataBackupSection() {
+  const isMobile = useIsMobile();
   const [persistence, setPersistence] = useState<StoragePersistenceState>("unsupported");
   const [isBusy, setIsBusy] = useState(false);
   const [persistenceMessage, setPersistenceMessage] = useState<string | null>(null);
@@ -104,6 +108,40 @@ export function DataBackupSection() {
       setBackupStatus({
         tone: "error",
         text: err instanceof Error ? err.message : "Failed to import backup.",
+      });
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function handleClearLocalData() {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm("Delete all local data on this phone? This cannot be undone.")
+    ) {
+      return;
+    }
+
+    setIsBusy(true);
+    setBackupStatus(null);
+    try {
+      await clearBackupTables(getLocalDatabase(), BACKUP_TABLE_SPECS);
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.removeItem(LAST_SYNC_STORAGE_KEY);
+          window.localStorage.removeItem(FOLDER_URL_STORAGE_KEY);
+        } catch {
+          // Ignore storage removal errors.
+        }
+      }
+      setBackupStatus({
+        tone: "default",
+        text: "All local data deleted on this device.",
+      });
+    } catch (err) {
+      setBackupStatus({
+        tone: "error",
+        text: err instanceof Error ? err.message : "Failed to clear local data.",
       });
     } finally {
       setIsBusy(false);
@@ -240,6 +278,32 @@ export function DataBackupSection() {
             </p>
           ) : null}
         </div>
+
+        {isMobile ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+            <div className="flex items-start gap-3">
+              <Trash2 className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-foreground">Clear local data</span>
+                <span className="text-xs text-muted-foreground">
+                  Delete all saved records on this phone.
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isBusy}
+              onClick={() => void handleClearLocalData()}
+              className="gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="size-3.5" aria-hidden="true" />
+              Delete all
+            </Button>
+          </div>
+        ) : null}
       </div>
     </section>
   );

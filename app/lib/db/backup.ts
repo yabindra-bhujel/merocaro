@@ -193,6 +193,23 @@ export async function importBackup(
   return { tablesRestored, rowsRestored };
 }
 
+export async function clearBackupTables(
+  database: SqlDatabase,
+  tableSpecs: readonly BackupTableSpec[],
+): Promise<void> {
+  const existingRows = await database.query<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table'",
+  );
+  const existingTables = new Set(existingRows.map((row) => row.name));
+
+  for (const spec of tableSpecs) {
+    if (!existingTables.has(spec.name)) {
+      continue;
+    }
+    await database.exec(`DELETE FROM ${spec.name}`);
+  }
+}
+
 export function downloadBackupFile(backup: MerocaroBackup): void {
   const json = JSON.stringify(backup, null, 2);
   const blob = new Blob([json], { type: "application/json;charset=utf-8;" });

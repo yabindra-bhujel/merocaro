@@ -4,6 +4,7 @@ import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
   buildBackupFilename,
+  clearBackupTables,
   countBackupRows,
   exportBackup,
   importBackup,
@@ -172,5 +173,13 @@ describe("backup", () => {
     expect(buildBackupFilename(new Date("2026-12-31T05:00:00Z"))).toBe(
       "merocaro-backup-2026-12-31.json",
     );
+  });
+
+  it("clears only existing backup tables", async () => {
+    const { db, execCalls } = createFakeBackupDb(["notes"]);
+
+    await clearBackupTables(db, TEST_SPECS);
+
+    expect(execCalls).toEqual([{ sql: "DELETE FROM notes", bind: undefined }]);
   });
 });
