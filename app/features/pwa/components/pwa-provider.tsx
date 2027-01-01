@@ -125,6 +125,7 @@ export function PwaProvider() {
           </span>
           <p className="text-muted-foreground">
             Safari → Share → <span className="font-medium text-foreground">Add to Home Screen</span>
+            . Then launch from the icon — bookmarks still open inside Safari.
           </p>
           <div className="flex justify-end gap-1">
             <Button

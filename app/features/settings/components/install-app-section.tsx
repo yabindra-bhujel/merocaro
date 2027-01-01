@@ -31,7 +31,9 @@ export function InstallAppSection() {
     try {
       const outcome = await promptInstall();
       if (outcome === "accepted") {
-        setInstallMessage("Install started — check your home screen.");
+        setInstallMessage(
+          "Install started. Open merocaro from the new home screen icon (not the Chrome tab).",
+        );
       } else if (outcome === "dismissed") {
         setInstallMessage("Install cancelled. You can try again from the browser menu.");
       } else {
@@ -61,8 +63,10 @@ export function InstallAppSection() {
             <div className="space-y-1">
               <div className="text-sm font-medium text-foreground">Add merocaro to your phone</div>
               <p className="text-xs text-muted-foreground">
-                Local data stays on this device. Works offline after install
-                {isMobile ? "" : " (try on your phone)"}.
+                Local data stays on this device. After install, open the{" "}
+                <span className="font-medium text-foreground">home screen icon</span> — not a
+                browser bookmark — so the address bar stays hidden like an app.
+                {isMobile ? "" : " (try on your phone)."}
               </p>
             </div>
           </div>

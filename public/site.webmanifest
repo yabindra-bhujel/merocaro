@@ -2,8 +2,11 @@
   "name": "merocaro",
   "short_name": "merocaro",
   "description": "Local-first Nepal date tools, finance calculators, budget, and Markdown notes.",
-  "start_url": "/calendar",
+  "id": "/",
+  "scope": "/",
+  "start_url": "/calendar?source=pwa",
   "display": "standalone",
+  "display_override": ["standalone"],
   "background_color": "#ffffff",
   "theme_color": "#0070c0",
   "icons": [
