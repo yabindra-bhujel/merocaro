@@ -12,13 +12,17 @@ export { BS_MONTH_NAMES, BS_SHORT_MONTH_NAMES, getBsDaysInMonth, toAdIso, toBsDa
 import type { CalendarDayCell, CalendarMonth, CalendarSystem, CalendarViewMode } from "../types";
 import {
   buildMonthGrid,
+  buildWeekGrid,
+  formatCompactAdDate,
   formatDayHeading,
   formatIsoDate,
   formatMonthName,
   formatViewHeading,
   getMonthFromDate,
+  getWeekStartIso,
   parseIsoDate,
   shiftAnchorDate,
+  shiftIsoDateByDays,
   shiftMonth,
 } from "./date-grid";
 
@@ -185,6 +189,20 @@ export function formatCounterpartRangeLabel(
   system: CalendarSystem,
 ): string | null {
   try {
+    if (view === "week") {
+      const start = getWeekStartIso(anchorDate);
+      const end = shiftIsoDateByDays(start, 6);
+      if (system === "bs") {
+        return `${formatCompactAdDate(start)} – ${formatCompactAdDate(end)}`;
+      }
+      const startBs = toBsDate(start);
+      const endBs = toBsDate(end);
+      if (startBs.year === endBs.year && startBs.month === endBs.month) {
+        return `${formatBsMonthName(startBs.month)} ${startBs.day}–${endBs.day}, ${startBs.year}`;
+      }
+      return `${formatBsMonthName(startBs.month)} ${startBs.day}, ${startBs.year} – ${formatBsMonthName(endBs.month)} ${endBs.day}, ${endBs.year}`;
+    }
+
     if (view === "year") {
       if (system === "bs") {
         const bsYear = toBsDate(anchorDate).year;
@@ -307,6 +325,47 @@ export function getDisplayYear(anchorDate: string, system: CalendarSystem): numb
   return parseIsoDate(anchorDate).year;
 }
 
+export function buildWeekGridForSystem(
+  anchorDate: string,
+  system: CalendarSystem,
+  todayIso: string,
+): CalendarDayCell[] {
+  const anchorMonth = getDisplayMonth(anchorDate, system);
+  const weekStart = getWeekStartIso(anchorDate);
+
+  if (system === "bs") {
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = shiftIsoDateByDays(weekStart, index);
+      const bs = toBsDate(date);
+      const holiday = getNepalHolidayByBsDate(bs.year, bs.month, bs.day);
+      return {
+        date,
+        day: bs.day,
+        weekday: index,
+        secondaryLabel: formatAdHint(date),
+        inCurrentMonth: bs.year === anchorMonth.year && bs.month === anchorMonth.month,
+        isToday: date === todayIso,
+        ...(holiday ? { holiday } : {}),
+      };
+    });
+  }
+
+  return buildWeekGrid(anchorDate, todayIso).map((cell) => {
+    const holiday = getNepalHoliday(cell.date);
+    let secondaryLabel: string | undefined;
+    try {
+      secondaryLabel = formatBsHint(cell.date);
+    } catch {
+      secondaryLabel = undefined;
+    }
+    return {
+      ...cell,
+      ...(secondaryLabel ? { secondaryLabel } : {}),
+      ...(holiday ? { holiday } : {}),
+    };
+  });
+}
+
 export function buildMonthGridForSystem(
   month: CalendarMonth,
   system: CalendarSystem,
@@ -364,6 +423,10 @@ export function shiftAnchorDateForSystem(
   system: CalendarSystem,
   delta: number,
 ): string {
+  if (view === "week") {
+    return shiftAnchorDate(anchorDate, "week", delta);
+  }
+
   if (system === "ad") {
     return shiftAnchorDate(anchorDate, view, delta);
   }
@@ -388,6 +451,20 @@ export function formatHeadingForSystem(
 ): string {
   if (system === "ad") {
     return formatViewHeading(anchorDate, view);
+  }
+
+  if (view === "week") {
+    const start = getWeekStartIso(anchorDate);
+    const end = shiftIsoDateByDays(start, 6);
+    const startBs = toBsDate(start);
+    const endBs = toBsDate(end);
+    if (startBs.year === endBs.year && startBs.month === endBs.month) {
+      return `${formatBsMonthLabel({ year: startBs.year, month: startBs.month })} ${startBs.day}–${endBs.day}`;
+    }
+    if (startBs.year === endBs.year) {
+      return `${formatBsMonthName(startBs.month)} ${startBs.day} – ${formatBsMonthName(endBs.month)} ${endBs.day}, ${endBs.year}`;
+    }
+    return `${formatBsMonthName(startBs.month)} ${startBs.day}, ${startBs.year} – ${formatBsMonthName(endBs.month)} ${endBs.day}, ${endBs.year}`;
   }
 
   if (view === "month") {

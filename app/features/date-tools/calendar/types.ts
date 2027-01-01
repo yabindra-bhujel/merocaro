@@ -1,4 +1,4 @@
-export type CalendarViewMode = "month" | "year";
+export type CalendarViewMode = "month" | "week" | "year";
 export type CalendarSystem = "ad" | "bs";
 
 export interface CalendarMonth {
