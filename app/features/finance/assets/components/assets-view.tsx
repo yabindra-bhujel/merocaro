@@ -20,28 +20,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { cn } from "~/lib/utils";
-import { WorkspaceFrame } from "~/shared/components/workspace-frame";
-
-import { BudgetAddBar, BudgetAddField } from "../../budget/components/budget-add-bar";
-import {
-  BUDGET_TD_CLASS,
-  BUDGET_TH_CLASS,
-  BudgetTable,
-  BudgetTableEmpty,
-  BudgetTableFooter,
-  BudgetTableHead,
-} from "../../budget/components/budget-table";
-import type { HisabRepository } from "../../budget/hisab/data/hisab-repository";
-import type { HisabEntry } from "../../budget/hisab/types";
-import type { BudgetCalendarSystem } from "../../budget/types";
-import { formatShortEntryDate } from "../../budget/utils/budget-date";
 import {
   formatAmountInput,
   formatCurrency,
   formatSignedCurrency,
   type CurrencyNumberFormat,
-} from "../../utils/currency";
+} from "~/lib/currency";
+import { formatShortEntryDate } from "~/lib/nepali-date";
+import { cn } from "~/lib/utils";
+import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
+import {
+  LEDGER_TD_CLASS,
+  LEDGER_TH_CLASS,
+  LedgerTable,
+  LedgerTableEmpty,
+  LedgerTableFooter,
+  LedgerTableHead,
+} from "~/shared/components/ledger-table";
+import { WorkspaceFrame } from "~/shared/components/workspace-frame";
+
+import type { HisabRepository } from "../../budget/hisab/data/hisab-repository";
+import type { HisabEntry } from "../../budget/hisab/types";
+import type { BudgetCalendarSystem } from "../../budget/types";
 import type { AssetRepository } from "../data/asset-repository";
 import { useAssets, type AssetFilter } from "../hooks/use-assets";
 import {
@@ -137,14 +137,14 @@ function HisabReceivableRow({
     >
       <td
         className={cn(
-          BUDGET_TD_CLASS,
+          LEDGER_TD_CLASS,
           "px-4 font-mono font-medium text-muted-foreground tabular-nums",
         )}
       >
         {formatShortEntryDate(entry.date, calendarSystem)}
       </td>
-      <td className={cn(BUDGET_TD_CLASS, "font-semibold text-foreground")}>{entry.person}</td>
-      <td className={BUDGET_TD_CLASS}>
+      <td className={cn(LEDGER_TD_CLASS, "font-semibold text-foreground")}>{entry.person}</td>
+      <td className={LEDGER_TD_CLASS}>
         <span
           className={cn(
             "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
@@ -154,25 +154,25 @@ function HisabReceivableRow({
           Hisab
         </span>
       </td>
-      <td className={cn(BUDGET_TD_CLASS, "font-medium text-muted-foreground")}>
+      <td className={cn(LEDGER_TD_CLASS, "font-medium text-muted-foreground")}>
         {entry.note || "To receive"}
       </td>
       <td
         className={cn(
-          BUDGET_TD_CLASS,
+          LEDGER_TD_CLASS,
           "text-right font-mono font-bold tabular-nums",
           receivableClass(entry.amount),
         )}
       >
         {formatSignedCurrency(entry.amount, numberFormat)}
       </td>
-      <td className={BUDGET_TD_CLASS}>
+      <td className={LEDGER_TD_CLASS}>
         <AllocationMeter
           percent={sharePercent(entry.amount, combinedNetWorth)}
           barClassName="bg-teal-500"
         />
       </td>
-      <td className={BUDGET_TD_CLASS}>
+      <td className={LEDGER_TD_CLASS}>
         <div className="flex items-center justify-end">
           <Link
             to="/budget/hisab"
@@ -338,8 +338,8 @@ export function AssetsView({
         onSelectCategory={setFilter}
       />
 
-      <BudgetAddBar onSubmit={(event) => void handleAdd(event)}>
-        <BudgetAddField label="Name" htmlFor="asset-name" className="min-w-36 flex-1">
+      <LedgerAddBar onSubmit={(event) => void handleAdd(event)}>
+        <LedgerAddField label="Name" htmlFor="asset-name" className="min-w-36 flex-1">
           <Input
             id="asset-name"
             value={nameInput}
@@ -347,9 +347,9 @@ export function AssetsView({
             placeholder="e.g., Nabil savings"
             className="h-8 text-xs"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Category" htmlFor="asset-category" className="w-36">
+        <LedgerAddField label="Category" htmlFor="asset-category" className="w-36">
           <Select value={category} onValueChange={(value) => setCategory(value as AssetCategory)}>
             <SelectTrigger id="asset-category" size="sm" className="h-8 w-full text-xs">
               <SelectValue />
@@ -362,9 +362,9 @@ export function AssetsView({
               ))}
             </SelectContent>
           </Select>
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Value (NPR)" htmlFor="asset-value" className="w-32">
+        <LedgerAddField label="Value (NPR)" htmlFor="asset-value" className="w-32">
           <Input
             id="asset-value"
             inputMode="decimal"
@@ -373,9 +373,9 @@ export function AssetsView({
             placeholder="50,000"
             className="h-8 font-mono text-xs tabular-nums"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField
+        <LedgerAddField
           label={`As of (${calendarSystem.toUpperCase()})`}
           htmlFor="asset-date"
           className="w-28"
@@ -386,9 +386,9 @@ export function AssetsView({
             onChange={(event) => setDateInput(event.target.value)}
             className="h-8 font-mono text-xs tabular-nums"
           />
-        </BudgetAddField>
+        </LedgerAddField>
 
-        <BudgetAddField label="Note" htmlFor="asset-note" className="min-w-36 flex-1">
+        <LedgerAddField label="Note" htmlFor="asset-note" className="min-w-36 flex-1">
           <Input
             id="asset-note"
             value={noteInput}
@@ -396,8 +396,8 @@ export function AssetsView({
             placeholder="Optional"
             className="h-8 text-xs"
           />
-        </BudgetAddField>
-      </BudgetAddBar>
+        </LedgerAddField>
+      </LedgerAddBar>
 
       <div
         role="tablist"
@@ -426,21 +426,21 @@ export function AssetsView({
         })}
       </div>
 
-      <BudgetTable>
-        <BudgetTableHead>
+      <LedgerTable>
+        <LedgerTableHead>
           <tr>
-            <th className={cn(BUDGET_TH_CLASS, "w-32 px-4")}>As of</th>
-            <th className={BUDGET_TH_CLASS}>Name</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-32")}>Category</th>
-            <th className={BUDGET_TH_CLASS}>Note</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-40 text-right")}>Value</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-36 text-right")}>Allocation</th>
-            <th className={cn(BUDGET_TH_CLASS, "w-16 text-right")}> </th>
+            <th className={cn(LEDGER_TH_CLASS, "w-32 px-4")}>As of</th>
+            <th className={LEDGER_TH_CLASS}>Name</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-32")}>Category</th>
+            <th className={LEDGER_TH_CLASS}>Note</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-40 text-right")}>Value</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-36 text-right")}>Allocation</th>
+            <th className={cn(LEDGER_TH_CLASS, "w-16 text-right")}> </th>
           </tr>
-        </BudgetTableHead>
+        </LedgerTableHead>
         <tbody>
           {tableEmpty ? (
-            <BudgetTableEmpty colSpan={7} message="No assets yet." />
+            <LedgerTableEmpty colSpan={7} message="No assets yet." />
           ) : (
             <>
               {showHisabReceivable
@@ -466,16 +466,16 @@ export function AssetsView({
                 >
                   <td
                     className={cn(
-                      BUDGET_TD_CLASS,
+                      LEDGER_TD_CLASS,
                       "px-4 font-mono font-medium text-muted-foreground tabular-nums",
                     )}
                   >
                     {formatShortEntryDate(asset.date, calendarSystem)}
                   </td>
-                  <td className={cn(BUDGET_TD_CLASS, "font-semibold text-foreground")}>
+                  <td className={cn(LEDGER_TD_CLASS, "font-semibold text-foreground")}>
                     {asset.name}
                   </td>
-                  <td className={BUDGET_TD_CLASS}>
+                  <td className={LEDGER_TD_CLASS}>
                     <span
                       className={cn(
                         "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
@@ -485,24 +485,24 @@ export function AssetsView({
                       {ASSET_CATEGORY_LABELS[asset.category]}
                     </span>
                   </td>
-                  <td className={cn(BUDGET_TD_CLASS, "font-medium text-muted-foreground")}>
+                  <td className={cn(LEDGER_TD_CLASS, "font-medium text-muted-foreground")}>
                     {asset.note || "—"}
                   </td>
                   <td
                     className={cn(
-                      BUDGET_TD_CLASS,
+                      LEDGER_TD_CLASS,
                       "text-right font-mono font-bold text-foreground tabular-nums",
                     )}
                   >
                     {formatCurrency(asset.value, numberFormat)}
                   </td>
-                  <td className={BUDGET_TD_CLASS}>
+                  <td className={LEDGER_TD_CLASS}>
                     <AllocationMeter
                       percent={sharePercent(asset.value, combinedNetWorth)}
                       barClassName={SLICE_BG[asset.category] ?? "bg-muted-foreground"}
                     />
                   </td>
-                  <td className={BUDGET_TD_CLASS}>
+                  <td className={LEDGER_TD_CLASS}>
                     <div className="flex items-center justify-end">
                       <Button
                         type="button"
@@ -521,9 +521,9 @@ export function AssetsView({
             </>
           )}
         </tbody>
-      </BudgetTable>
+      </LedgerTable>
 
-      <BudgetTableFooter
+      <LedgerTableFooter
         left={assetsFooterLeft(visibleAssets.length, filter, hisabReceiveCount)}
         label={filter === "all" ? "Net worth" : ASSET_CATEGORY_LABELS[filter]}
         value={formatCurrency(footerValue, numberFormat)}

@@ -4,16 +4,17 @@ import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
 
-interface BudgetAddBarProps {
+interface LedgerAddBarProps {
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   submitLabel?: string;
   children: ReactNode;
 }
 
 /**
- * Shared horizontal quick-add form bar used across Expenses, Recurring, and Hisab.
+ * Shared horizontal quick-add form bar used across ledger workspaces
+ * (Budget, Recurring, Hisab, Assets, and Rent Khata).
  */
-export function BudgetAddBar({ onSubmit, submitLabel = "Add", children }: BudgetAddBarProps) {
+export function LedgerAddBar({ onSubmit, submitLabel = "Add", children }: LedgerAddBarProps) {
   return (
     <form
       onSubmit={onSubmit}
@@ -27,7 +28,7 @@ export function BudgetAddBar({ onSubmit, submitLabel = "Add", children }: Budget
   );
 }
 
-interface BudgetAddFieldProps {
+interface LedgerAddFieldProps {
   label: string;
   htmlFor?: string;
   className?: string;
@@ -35,9 +36,9 @@ interface BudgetAddFieldProps {
 }
 
 /**
- * Standard labeled field wrapper inside `BudgetAddBar`.
+ * Standard labeled field wrapper inside `LedgerAddBar`.
  */
-export function BudgetAddField({ label, htmlFor, className, children }: BudgetAddFieldProps) {
+export function LedgerAddField({ label, htmlFor, className, children }: LedgerAddFieldProps) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
       {htmlFor ? (
