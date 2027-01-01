@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { HisabRepository } from "../../budget/hisab/data/hisab-repository";
 import type { HisabEntry, HisabEntryInput } from "../../budget/hisab/types";
-import * as exportCsv from "../../utils/export-csv";
+import * as exportCsv from "~/lib/export-csv";
 import type { AssetRepository } from "../data/asset-repository";
 import type { Asset, AssetInput } from "../types";
 import { AssetsView } from "./assets-view";

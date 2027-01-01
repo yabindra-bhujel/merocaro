@@ -2,7 +2,7 @@ import type { BudgetCalendarSystem, BudgetEntry, BudgetPeriod } from "../budget/
 import { formatPeriodKey } from "../budget/utils/budget-date";
 import type { EmiScheduleRow } from "../loan-interest/types";
 import type { HisabEntry } from "../budget/hisab/types";
-import { downloadCsv } from "./export-csv";
+import { downloadCsv } from "~/lib/export-csv";
 
 export function exportBudgetEntriesCsv(
   entries: readonly BudgetEntry[],

@@ -11,7 +11,7 @@ import {
   parseBsDateToAdIso,
   readBudgetCalendarSystem,
 } from "../../budget/utils/budget-date";
-import { parseAmountInput, readSavedNumberFormat } from "../../utils/currency";
+import { parseAmountInput, readSavedNumberFormat } from "~/lib/currency";
 import type { AssetRepository } from "../data/asset-repository";
 import { createSqliteAssetRepository } from "../data/sqlite-asset-repository";
 import type { Asset, AssetCategory } from "../types";

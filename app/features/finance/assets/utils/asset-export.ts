@@ -1,4 +1,4 @@
-import { downloadCsv } from "../../utils/export-csv";
+import { downloadCsv } from "~/lib/export-csv";
 import { ASSET_CATEGORY_LABELS, type Asset } from "../types";
 
 export function exportAssetsCsv(assets: readonly Asset[]): void {

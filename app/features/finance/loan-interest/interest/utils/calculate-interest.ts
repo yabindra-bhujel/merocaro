@@ -1,4 +1,4 @@
-import { normalizeNonNegativeAmount, roundRupees } from "../../../utils/currency";
+import { normalizeNonNegativeAmount, roundRupees } from "~/lib/currency";
 import type { CompoundFrequency, InterestGrowthRow, InterestInput, InterestResult } from "../types";
 
 const MAX_SCHEDULE_YEARS = 50;

@@ -2,6 +2,7 @@ import {
   BS_MONTH_NAMES,
   CALENDAR_SYSTEM_STORAGE_KEY,
   formatIsoParts,
+  formatShortEntryDate,
   getLocalTodayIso,
   parseBsDateToAdIso,
   parseIsoParts,
@@ -12,7 +13,14 @@ import {
 
 import type { BudgetCalendarSystem, BudgetPeriod } from "../types";
 
-export { CALENDAR_SYSTEM_STORAGE_KEY, getLocalTodayIso, parseBsDateToAdIso, toAdIso, toBsDate };
+export {
+  CALENDAR_SYSTEM_STORAGE_KEY,
+  formatShortEntryDate,
+  getLocalTodayIso,
+  parseBsDateToAdIso,
+  toAdIso,
+  toBsDate,
+};
 
 const AD_MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -81,17 +89,4 @@ export function getDefaultDateForPeriod(
   }
 
   return formatIsoParts(period.year, period.month, 1);
-}
-
-export function formatShortEntryDate(adIso: string, system: BudgetCalendarSystem): string {
-  if (system === "bs") {
-    try {
-      const bs = toBsDate(adIso);
-      return formatIsoParts(bs.year, bs.month, bs.day);
-    } catch {
-      // Fallback to AD ISO outside supported BS range.
-    }
-  }
-
-  return adIso;
 }

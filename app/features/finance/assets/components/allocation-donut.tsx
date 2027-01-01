@@ -3,11 +3,7 @@ import { Link } from "react-router";
 
 import { cn } from "~/lib/utils";
 
-import {
-  formatCurrency,
-  formatSignedCurrency,
-  type CurrencyNumberFormat,
-} from "../../utils/currency";
+import { formatCurrency, formatSignedCurrency, type CurrencyNumberFormat } from "~/lib/currency";
 import type { AssetCategory } from "../types";
 import {
   calculateDonutSlicePaths,

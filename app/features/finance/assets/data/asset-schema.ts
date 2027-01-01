@@ -1,4 +1,4 @@
-import { normalizeNonNegativeAmount } from "../../utils/currency";
+import { normalizeNonNegativeAmount } from "~/lib/currency";
 import { ASSET_CATEGORIES, type Asset, type AssetCategory } from "../types";
 
 export interface AssetRow extends Record<string, unknown> {

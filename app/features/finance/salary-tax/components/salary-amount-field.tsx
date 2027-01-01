@@ -5,7 +5,7 @@ import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
 import { InfoHint } from "~/shared/components/info-hint";
 
-import { isInvalidAmountInput } from "../../utils/currency";
+import { isInvalidAmountInput } from "~/lib/currency";
 
 interface SalaryAmountFieldProps {
   id: string;

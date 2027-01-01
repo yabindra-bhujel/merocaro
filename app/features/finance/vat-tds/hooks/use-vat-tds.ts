@@ -6,7 +6,7 @@ import {
   parseAmountInput,
   readSavedNumberFormat,
   type CurrencyNumberFormat,
-} from "../../utils/currency";
+} from "~/lib/currency";
 import { DEFAULT_TDS_CATEGORY_ID, getTdsCategory } from "../data/tds-rates";
 import type { VatMode } from "../types";
 import { calculateVatTds } from "../utils/calculate-vat-tds";

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { NUMBER_FORMAT_STORAGE_KEY } from "../../utils/currency";
+import { NUMBER_FORMAT_STORAGE_KEY } from "~/lib/currency";
 import { useEmi } from "./use-emi";
 
 describe("useEmi", () => {

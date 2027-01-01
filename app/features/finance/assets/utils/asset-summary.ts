@@ -1,5 +1,5 @@
 import type { HisabTotals } from "../../budget/hisab/types";
-import { roundRupees } from "../../utils/currency";
+import { roundRupees } from "~/lib/currency";
 import {
   ASSET_CATEGORY_LABELS,
   type Asset,

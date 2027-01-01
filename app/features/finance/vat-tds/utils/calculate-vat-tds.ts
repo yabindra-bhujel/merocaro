@@ -1,4 +1,4 @@
-import { normalizeNonNegativeAmount, roundRupees } from "../../utils/currency";
+import { normalizeNonNegativeAmount, roundRupees } from "~/lib/currency";
 import { CUSTOM_TDS_CATEGORY_ID, getTdsCategory, VAT_TDS_RULES } from "../data/tds-rates";
 import type { VatTdsInput, VatTdsResult } from "../types";
 

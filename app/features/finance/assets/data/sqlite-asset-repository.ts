@@ -1,7 +1,7 @@
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
 
-import { normalizeNonNegativeAmount } from "../../utils/currency";
+import { normalizeNonNegativeAmount } from "~/lib/currency";
 import type { Asset, AssetInput } from "../types";
 import type { AssetRepository } from "./asset-repository";
 import {
