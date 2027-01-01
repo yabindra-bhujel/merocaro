@@ -44,9 +44,9 @@ describe("view-preference", () => {
     saveCalendarView("month");
     expect(readSavedCalendarView()).toBe("month");
 
-    // Legacy day/week values fall back cleanly to month.
-    store.set("slate.calendar.view", "week");
-    expect(readSavedCalendarView()).toBe("month");
+    saveCalendarView("week");
+    expect(readSavedCalendarView()).toBe("week");
+
     store.set("slate.calendar.view", "day");
     expect(readSavedCalendarView()).toBe("month");
 

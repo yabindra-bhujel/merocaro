@@ -6,7 +6,7 @@ const SYSTEM_STORAGE_KEY = "slate.calendar.system";
 const DEFAULT_VIEW: CalendarViewMode = "month";
 const DEFAULT_SYSTEM: CalendarSystem = "ad";
 
-const VALID_VIEWS = new Set<CalendarViewMode>(["month", "year"]);
+const VALID_VIEWS = new Set<CalendarViewMode>(["month", "week", "year"]);
 const VALID_SYSTEMS = new Set<CalendarSystem>(["ad", "bs"]);
 
 export function readSavedCalendarView(): CalendarViewMode {
