@@ -24,6 +24,7 @@ import { SegmentedControl, type SegmentedOption } from "~/shared/components/segm
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { DataBackupSection } from "./data-backup-section";
+import { GoogleDriveSyncSection } from "./google-drive-sync-section";
 import { InstallAppSection } from "./install-app-section";
 import { InvoiceBusinessProfileSection } from "./invoice-business-profile-section";
 
@@ -265,6 +266,8 @@ export function SettingsView() {
           </section>
 
           <DataBackupSection />
+
+          <GoogleDriveSyncSection />
 
           <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-4 font-mono text-[11px] text-muted-foreground tabular-nums">
             <span>merocaro v{APP_VERSION}</span>
