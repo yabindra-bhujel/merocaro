@@ -12,6 +12,9 @@ describe("BACKUP_TABLE_SPECS", () => {
       "budget_recurring_logs",
       "hisab_entries",
       "assets",
+      "rent_tenancies",
+      "rent_payments",
+      "rent_charges",
       "business_documents",
       "invoice_sender_profile",
     ]);
