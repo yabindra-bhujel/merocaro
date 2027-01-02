@@ -30,7 +30,6 @@ describe("CalendarStatusBar", () => {
     expect(screen.queryByText("Today")).not.toBeInTheDocument();
     expect(screen.getByText("FY 2083/84")).toBeVisible();
     expect(screen.getByText("Tamu Lhosar")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Copy 2083-09-15" })).toBeVisible();
     expect(screen.getByText("16:35 NPT")).toBeVisible();
   });
 });

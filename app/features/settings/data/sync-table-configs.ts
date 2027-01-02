@@ -17,4 +17,5 @@ export const SYNC_TABLE_KEY_CONFIGS: Record<string, SyncTableKeyConfig> = {
   rent_charges: { primaryKey: ["id"], timestampColumn: "updated_at" },
   business_documents: { primaryKey: ["id"], timestampColumn: "updated_at" },
   invoice_sender_profile: { primaryKey: ["id"], timestampColumn: "updated_at" },
+  calendar_personal_events: { primaryKey: ["id"], timestampColumn: "updated_at" },
 };

@@ -6,6 +6,7 @@ export const THEME_STORAGE_KEY = "slate.theme";
 export const HIDDEN_NAV_STORAGE_KEY = "slate.sidebar.hidden";
 export const NUMBER_FORMAT_STORAGE_KEY = "slate.budget.numberFormat";
 export const CALENDAR_VIEW_STORAGE_KEY = "slate.calendar.view";
+export const CALENDAR_LAYERS_STORAGE_KEY = "slate.calendar.layers";
 
 /** Custom event fired on same-tab preference writes (storage events only fire cross-tab). */
 export const PREFERENCES_CHANGE_EVENT = "slate:preferences-change";
@@ -16,6 +17,7 @@ const RESETTABLE_KEYS = [
   NUMBER_FORMAT_STORAGE_KEY,
   CALENDAR_SYSTEM_STORAGE_KEY,
   CALENDAR_VIEW_STORAGE_KEY,
+  CALENDAR_LAYERS_STORAGE_KEY,
 ] as const;
 
 export function notifyPreferencesChanged(): void {

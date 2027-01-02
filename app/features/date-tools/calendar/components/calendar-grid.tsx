@@ -1,6 +1,6 @@
 import { cn } from "~/lib/utils";
 
-import type { CalendarDayCell as DayCellData, CalendarSystem } from "../types";
+import type { CalendarDayCell as DayCellData, CalendarOverlayItem, CalendarSystem } from "../types";
 import { WEEKDAY_LABELS } from "../utils/date-grid";
 import { getWeekdayTone } from "../utils/day-tone";
 import { CalendarDayCell } from "./calendar-day-cell";
@@ -10,6 +10,8 @@ interface CalendarGridProps {
   calendarSystem: CalendarSystem;
   selectedDate: string;
   onSelectDate: (date: string) => void;
+  itemsByDate?: Readonly<Record<string, readonly CalendarOverlayItem[]>>;
+  showHolidays?: boolean;
 }
 
 export function CalendarGrid({
@@ -17,6 +19,8 @@ export function CalendarGrid({
   calendarSystem,
   selectedDate,
   onSelectDate,
+  itemsByDate,
+  showHolidays = true,
 }: CalendarGridProps) {
   const isWeekGrid = cells.length === 7;
 
@@ -56,6 +60,8 @@ export function CalendarGrid({
             calendarSystem={calendarSystem}
             isSelected={cell.date === selectedDate}
             onSelectDate={onSelectDate}
+            items={itemsByDate?.[cell.date]}
+            showHolidays={showHolidays}
           />
         ))}
       </div>
