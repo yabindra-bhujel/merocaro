@@ -1,3 +1,13 @@
+import {
+  enDigitWord,
+  enThreeDigits,
+  formatEnglishChequeWords,
+  MAX_NEPAL_WORD_DIGITS,
+  nepalSegmentsToEnglish,
+  splitNepalSegments,
+  type NepalNumberSegments,
+} from "~/lib/npr-words";
+
 import type {
   EnglishWordCase,
   NumberToWordsOptions,
@@ -5,44 +15,6 @@ import type {
   PlaceValuePart,
 } from "../types";
 import { convertNumerals } from "./preeti-unicode";
-
-const MAX_SUPPORTED_DIGITS = 13; // Up to 99 Kharab (99,99,99,99,99,999)
-
-const EN_ONES = [
-  "",
-  "One",
-  "Two",
-  "Three",
-  "Four",
-  "Five",
-  "Six",
-  "Seven",
-  "Eight",
-  "Nine",
-  "Ten",
-  "Eleven",
-  "Twelve",
-  "Thirteen",
-  "Fourteen",
-  "Fifteen",
-  "Sixteen",
-  "Seventeen",
-  "Eighteen",
-  "Nineteen",
-] as const;
-
-const EN_TENS = [
-  "",
-  "",
-  "Twenty",
-  "Thirty",
-  "Forty",
-  "Fifty",
-  "Sixty",
-  "Seventy",
-  "Eighty",
-  "Ninety",
-] as const;
 
 /**
  * Standard Nepali Devanagari words for 0–99 including all irregular forms.
@@ -150,31 +122,6 @@ export const NEPALI_NUMBER_WORDS: readonly string[] = [
   "उनान्सय",
 ];
 
-function enDigitWord(digit: number): string {
-  return digit === 0 ? "Zero" : EN_ONES[digit];
-}
-
-function enTwoDigits(value: number): string {
-  if (value < 20) {
-    return EN_ONES[value];
-  }
-  const ten = Math.floor(value / 10);
-  const one = value % 10;
-  return one > 0 ? `${EN_TENS[ten]} ${EN_ONES[one]}` : EN_TENS[ten];
-}
-
-function enThreeDigits(value: number): string {
-  const hundred = Math.floor(value / 100);
-  const rest = value % 100;
-  if (hundred === 0) {
-    return enTwoDigits(rest);
-  }
-  if (rest === 0) {
-    return `${EN_ONES[hundred]} Hundred`;
-  }
-  return `${EN_ONES[hundred]} Hundred ${enTwoDigits(rest)}`;
-}
-
 function neThreeDigits(value: number): string {
   const hundred = Math.floor(value / 100);
   const rest = value % 100;
@@ -230,7 +177,7 @@ function parseRawAmount(raw: string): ParsedAmount | { error: string } {
   const [rawInt = "", rawDec] = ascii.split(".");
   let normalizedInt = (rawInt || "0").replace(/^0+(?=\d)/, "");
 
-  if (normalizedInt.length > MAX_SUPPORTED_DIGITS) {
+  if (normalizedInt.length > MAX_NEPAL_WORD_DIGITS) {
     return { error: "Amount exceeds the 99 Kharab limit." };
   }
 
@@ -243,7 +190,7 @@ function parseRawAmount(raw: string): ParsedAmount | { error: string } {
     if (paisa === 100) {
       paisa = 0;
       const incremented = (BigInt(normalizedInt) + 1n).toString();
-      if (incremented.length > MAX_SUPPORTED_DIGITS) {
+      if (incremented.length > MAX_NEPAL_WORD_DIGITS) {
         return { error: "Amount exceeds the 99 Kharab limit." };
       }
       normalizedInt = incremented;
@@ -253,45 +200,7 @@ function parseRawAmount(raw: string): ParsedAmount | { error: string } {
   return { integerDigits: normalizedInt, paisa };
 }
 
-interface NepalSegments {
-  kharab: number;
-  arab: number;
-  crore: number;
-  lakh: number;
-  thousand: number;
-  hundred: number;
-  tensOnes: number;
-}
-
-function splitNepalSegments(integerDigits: string): NepalSegments {
-  const padded = integerDigits.padStart(MAX_SUPPORTED_DIGITS, "0");
-  return {
-    kharab: Number.parseInt(padded.slice(0, 2), 10),
-    arab: Number.parseInt(padded.slice(2, 4), 10),
-    crore: Number.parseInt(padded.slice(4, 6), 10),
-    lakh: Number.parseInt(padded.slice(6, 8), 10),
-    thousand: Number.parseInt(padded.slice(8, 10), 10),
-    hundred: Number.parseInt(padded.slice(10, 11), 10),
-    tensOnes: Number.parseInt(padded.slice(11, 13), 10),
-  };
-}
-
-function nepalSegmentsToEnglish(seg: NepalSegments): string {
-  const parts: string[] = [];
-  if (seg.kharab > 0) parts.push(`${enTwoDigits(seg.kharab)} Kharab`);
-  if (seg.arab > 0) parts.push(`${enTwoDigits(seg.arab)} Arab`);
-  if (seg.crore > 0) parts.push(`${enTwoDigits(seg.crore)} Crore`);
-  if (seg.lakh > 0) parts.push(`${enTwoDigits(seg.lakh)} Lakh`);
-  if (seg.thousand > 0) parts.push(`${enTwoDigits(seg.thousand)} Thousand`);
-
-  const tail = seg.hundred * 100 + seg.tensOnes;
-  if (tail > 0) {
-    parts.push(enThreeDigits(tail));
-  }
-  return parts.length > 0 ? parts.join(" ") : "Zero";
-}
-
-function nepalSegmentsToNepali(seg: NepalSegments): string {
+function nepalSegmentsToNepali(seg: NepalNumberSegments): string {
   const parts: string[] = [];
   if (seg.kharab > 0) parts.push(`${NEPALI_NUMBER_WORDS[seg.kharab]} खर्ब`);
   if (seg.arab > 0) parts.push(`${NEPALI_NUMBER_WORDS[seg.arab]} अर्ब`);
@@ -330,23 +239,18 @@ function formatChequeWords(
   isZeroRupees: boolean,
   paisa: number,
 ): { english: string; nepali: string } {
+  const english = formatEnglishChequeWords(enInteger, isZeroRupees, paisa);
   if (isZeroRupees && paisa === 0) {
-    return { english: "Rupees Zero Only", nepali: "शून्य रुपैयाँ मात्र" };
+    return { english, nepali: "शून्य रुपैयाँ मात्र" };
   }
   if (isZeroRupees) {
-    return {
-      english: `${enTwoDigits(paisa)} Paisa Only`,
-      nepali: `${NEPALI_NUMBER_WORDS[paisa]} पैसा मात्र`,
-    };
+    return { english, nepali: `${NEPALI_NUMBER_WORDS[paisa]} पैसा मात्र` };
   }
   if (paisa === 0) {
-    return {
-      english: `Rupees ${enInteger} Only`,
-      nepali: `${neInteger} रुपैयाँ मात्र`,
-    };
+    return { english, nepali: `${neInteger} रुपैयाँ मात्र` };
   }
   return {
-    english: `Rupees ${enInteger} and ${enTwoDigits(paisa)} Paisa Only`,
+    english,
     nepali: `${neInteger} रुपैयाँ ${NEPALI_NUMBER_WORDS[paisa]} पैसा मात्र`,
   };
 }
@@ -389,7 +293,7 @@ function applyEnglishCase(text: string, mode: EnglishWordCase): string {
   return text;
 }
 
-function buildPlaceValues(seg: NepalSegments, paisa: number): PlaceValuePart[] {
+function buildPlaceValues(seg: NepalNumberSegments, paisa: number): PlaceValuePart[] {
   const rows: PlaceValuePart[] = [
     {
       id: "kharab",

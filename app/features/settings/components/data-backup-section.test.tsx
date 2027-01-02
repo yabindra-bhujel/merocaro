@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BACKUP_FORMAT, BACKUP_VERSION } from "~/lib/db/backup";
 import { THEME_STORAGE_KEY } from "~/lib/preferences";
+import { WORKSPACE_DATA_CHANGE_EVENT } from "~/lib/workspace-events";
 
+import { FOLDER_URL_STORAGE_KEY, LAST_SYNC_STORAGE_KEY } from "../utils/google-drive-sync";
 import { DataBackupSection } from "./data-backup-section";
 
 const mockDb = vi.hoisted(() => ({
@@ -124,5 +126,42 @@ describe("DataBackupSection", () => {
       expect(screen.getByText("Restored 1 record.")).toBeVisible();
     });
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+  });
+
+  it("shows Clear local data on desktop and requires dialog confirmation before deleting", async () => {
+    window.localStorage.setItem(LAST_SYNC_STORAGE_KEY, "2027-01-01T00:00:00.000Z");
+    window.localStorage.setItem(FOLDER_URL_STORAGE_KEY, "https://drive.google.com/drive/folders/1");
+    mockDb.query.mockImplementation(async (sql?: unknown) => {
+      const text = String(sql ?? "");
+      if (text.includes("sqlite_master")) {
+        return [{ name: "notes" }] as never;
+      }
+      return [] as never;
+    });
+
+    const changeListener = vi.fn();
+    window.addEventListener(WORKSPACE_DATA_CHANGE_EVENT, changeListener);
+
+    const user = userEvent.setup();
+    render(<DataBackupSection />);
+
+    // Open and cancel first — nothing deleted.
+    await user.click(screen.getByRole("button", { name: "Delete all" }));
+    expect(await screen.findByText("Delete all local data?")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(mockDb.exec).not.toHaveBeenCalled();
+
+    // Open and confirm — tables cleared, sync keys cleared, workspace notified.
+    await user.click(screen.getByRole("button", { name: "Delete all" }));
+    const confirmButtons = screen.getAllByRole("button", { name: "Delete all" });
+    await user.click(confirmButtons[confirmButtons.length - 1]);
+
+    expect(await screen.findByText("All local data deleted on this device.")).toBeVisible();
+    expect(mockDb.exec).toHaveBeenCalledWith("DELETE FROM notes");
+    expect(window.localStorage.getItem(LAST_SYNC_STORAGE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(FOLDER_URL_STORAGE_KEY)).toBeNull();
+    expect(changeListener).toHaveBeenCalledTimes(1);
+
+    window.removeEventListener(WORKSPACE_DATA_CHANGE_EVENT, changeListener);
   });
 });

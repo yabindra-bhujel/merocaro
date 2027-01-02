@@ -1,5 +1,6 @@
 import { roundRupees } from "~/lib/currency";
 import { BS_SHORT_MONTH_NAMES, formatIsoParts, toBsDate } from "~/lib/nepali-date";
+export { amountToWordsNpr } from "~/lib/npr-words";
 
 import type {
   BusinessDocTotals,
@@ -79,126 +80,6 @@ export function calculateDocumentTotals(input: {
     vatAmount: 0,
     grandTotal: afterDiscount,
   };
-}
-
-const ONES = [
-  "",
-  "One",
-  "Two",
-  "Three",
-  "Four",
-  "Five",
-  "Six",
-  "Seven",
-  "Eight",
-  "Nine",
-  "Ten",
-  "Eleven",
-  "Twelve",
-  "Thirteen",
-  "Fourteen",
-  "Fifteen",
-  "Sixteen",
-  "Seventeen",
-  "Eighteen",
-  "Nineteen",
-] as const;
-
-const TENS = [
-  "",
-  "",
-  "Twenty",
-  "Thirty",
-  "Forty",
-  "Fifty",
-  "Sixty",
-  "Seventy",
-  "Eighty",
-  "Ninety",
-] as const;
-
-function twoDigitsToWords(value: number): string {
-  if (value < 20) {
-    return ONES[value];
-  }
-  const ten = Math.floor(value / 10);
-  const one = value % 10;
-  return one > 0 ? `${TENS[ten]}-${ONES[one]}` : TENS[ten];
-}
-
-function threeDigitsToWords(value: number): string {
-  const hundred = Math.floor(value / 100);
-  const rest = value % 100;
-  if (hundred === 0) {
-    return twoDigitsToWords(rest);
-  }
-  if (rest === 0) {
-    return `${ONES[hundred]} Hundred`;
-  }
-  return `${ONES[hundred]} Hundred ${twoDigitsToWords(rest)}`;
-}
-
-/**
- * Converts a non-negative integer into South Asian / Nepal English words
- * (Arab, Crore, Lakh, Thousand, Hundred).
- */
-function integerToSouthAsianWords(value: number): string {
-  if (value === 0) {
-    return "Zero";
-  }
-
-  const parts: string[] = [];
-  let remaining = value;
-
-  const arab = Math.floor(remaining / 1_000_000_000);
-  if (arab > 0) {
-    parts.push(`${integerToSouthAsianWords(arab)} Arab`);
-    remaining %= 1_000_000_000;
-  }
-
-  const crore = Math.floor(remaining / 10_000_000);
-  if (crore > 0) {
-    parts.push(`${twoDigitsToWords(crore)} Crore`);
-    remaining %= 10_000_000;
-  }
-
-  const lakh = Math.floor(remaining / 100_000);
-  if (lakh > 0) {
-    parts.push(`${twoDigitsToWords(lakh)} Lakh`);
-    remaining %= 100_000;
-  }
-
-  const thousand = Math.floor(remaining / 1_000);
-  if (thousand > 0) {
-    parts.push(`${twoDigitsToWords(thousand)} Thousand`);
-    remaining %= 1_000;
-  }
-
-  if (remaining > 0) {
-    parts.push(threeDigitsToWords(remaining));
-  }
-
-  return parts.join(" ");
-}
-
-export function amountToWordsNpr(amount: number): string {
-  const safe = Number.isFinite(amount) && amount > 0 ? roundRupees(amount) : 0;
-  const rupees = Math.floor(safe);
-  const paisa = Math.round((safe - rupees) * 100);
-
-  if (rupees === 0 && paisa === 0) {
-    return "Rupees Zero Only";
-  }
-
-  if (paisa === 0) {
-    return `Rupees ${integerToSouthAsianWords(rupees)} Only`;
-  }
-
-  if (rupees === 0) {
-    return `${twoDigitsToWords(paisa)} Paisa Only`;
-  }
-
-  return `Rupees ${integerToSouthAsianWords(rupees)} and ${twoDigitsToWords(paisa)} Paisa Only`;
 }
 
 function getFiscalYearShortCode(adIso: string): string {

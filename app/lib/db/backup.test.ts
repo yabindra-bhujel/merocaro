@@ -215,4 +215,60 @@ describe("backup", () => {
 
     expect(execCalls).toEqual([{ sql: "DELETE FROM notes", bind: undefined }]);
   });
+
+  it("exports, validates, replaces, and clears sync tombstones", async () => {
+    const { db } = createFakeBackupDb(["notes", "sync_tombstones"], {
+      notes: [],
+      sync_tombstones: [
+        { table_name: "notes", row_key: '["n-deleted"]', deleted_at: "2027-01-02T10:00:00.000Z" },
+      ],
+    });
+
+    const exported = await exportBackup(db, TEST_SPECS);
+    expect(exported.tombstones).toEqual([
+      { table: "notes", key: '["n-deleted"]', deletedAt: "2027-01-02T10:00:00.000Z" },
+    ]);
+
+    const parsed = parseAndValidateBackup(
+      JSON.stringify({
+        ...exported,
+        tombstones: [
+          ...(exported.tombstones ?? []),
+          { table: "unknown_table", key: '["x"]', deletedAt: "2027-01-02T10:00:00.000Z" },
+        ],
+      }),
+      TEST_SPECS,
+    );
+    expect(parsed.tombstones).toEqual([
+      { table: "notes", key: '["n-deleted"]', deletedAt: "2027-01-02T10:00:00.000Z" },
+    ]);
+
+    expect(() =>
+      parseAndValidateBackup(
+        JSON.stringify({ format: BACKUP_FORMAT, version: 1, tables: {}, tombstones: "bad" }),
+        TEST_SPECS,
+      ),
+    ).toThrow("tombstones must be an array");
+
+    const { db: replaceDb, execCalls: replaceCalls } = createFakeBackupDb([]);
+    await importBackup(replaceDb, TEST_SPECS, parsed, { replaceExisting: true });
+    expect(replaceCalls.some((c) => c.sql === "DELETE FROM notes")).toBe(true);
+    expect(replaceCalls.some((c) => c.sql === "DELETE FROM budget_limits")).toBe(true);
+    expect(replaceCalls.some((c) => c.sql === "DELETE FROM sync_tombstones")).toBe(true);
+    expect(
+      replaceCalls.some(
+        (c) =>
+          c.sql.includes("INSERT OR REPLACE INTO sync_tombstones") &&
+          c.bind?.[0] === "notes" &&
+          c.bind?.[1] === '["n-deleted"]',
+      ),
+    ).toBe(true);
+
+    const { db: clearDb, execCalls: clearCalls } = createFakeBackupDb(["notes", "sync_tombstones"]);
+    await clearBackupTables(clearDb, TEST_SPECS);
+    expect(clearCalls.map((c) => c.sql)).toEqual([
+      "DELETE FROM notes",
+      "DELETE FROM sync_tombstones",
+    ]);
+  });
 });

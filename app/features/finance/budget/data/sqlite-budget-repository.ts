@@ -1,5 +1,6 @@
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
+import { clearTombstone, recordTombstone } from "~/lib/db/tombstones";
 
 import type { BudgetEntry, BudgetEntryInput } from "../types";
 import { normalizeNonNegativeAmount } from "../utils/budget-format";
@@ -99,6 +100,7 @@ export function createSqliteBudgetRepository(
     async removeEntry(id: string): Promise<void> {
       await ensureSchema();
       await database.exec(`DELETE FROM budget_entries WHERE id = ?`, [id]);
+      await recordTombstone(database, "budget_entries", [id]);
     },
 
     async listBudgetLimits(): Promise<Record<string, number>> {
@@ -117,6 +119,7 @@ export function createSqliteBudgetRepository(
       await ensureSchema();
       if (amount === null || !Number.isFinite(amount) || amount <= 0) {
         await database.exec(`DELETE FROM budget_limits WHERE period_key = ?`, [periodKey]);
+        await recordTombstone(database, "budget_limits", [periodKey]);
         return;
       }
 
@@ -126,6 +129,7 @@ export function createSqliteBudgetRepository(
          ON CONFLICT(period_key) DO UPDATE SET amount = excluded.amount`,
         [periodKey, normalizeNonNegativeAmount(amount)],
       );
+      await clearTombstone(database, "budget_limits", [periodKey]);
     },
   };
 }

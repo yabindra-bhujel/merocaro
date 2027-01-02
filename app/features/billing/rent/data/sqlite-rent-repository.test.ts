@@ -214,12 +214,31 @@ describe("createSqliteRentRepository", () => {
     expect(updatedCharge.invoiceId).toBe("inv-99");
     expect(fake.execCalls.at(-1)?.sql).toContain("UPDATE rent_charges");
 
+    fake.setQueryHandler(async (sql) => {
+      if (sql.includes("FROM rent_charges")) {
+        return [{ id: charge.id }];
+      }
+      if (sql.includes("FROM rent_payments")) {
+        return [{ id: payment.id }];
+      }
+      return [];
+    });
+    const beforeRemoveIndex = fake.execCalls.length;
     await repo.removeTenancy(tenancy.id);
-    expect(fake.execCalls.at(-5)?.sql).toBe("BEGIN");
-    expect(fake.execCalls.at(-4)?.sql).toContain("DELETE FROM rent_charges");
-    expect(fake.execCalls.at(-3)?.sql).toContain("DELETE FROM rent_payments");
-    expect(fake.execCalls.at(-2)?.sql).toContain("DELETE FROM rent_tenancies");
-    expect(fake.execCalls.at(-1)?.sql).toBe("COMMIT");
+    const removeCalls = fake.execCalls.slice(beforeRemoveIndex);
+    expect(removeCalls[0]?.sql).toBe("BEGIN");
+    expect(removeCalls[1]?.sql).toContain("DELETE FROM rent_charges");
+    expect(removeCalls[2]?.sql).toContain("DELETE FROM rent_payments");
+    expect(removeCalls[3]?.sql).toContain("DELETE FROM rent_tenancies");
+    expect(removeCalls.at(-1)?.sql).toBe("COMMIT");
+    const tombstoneInserts = removeCalls.filter((c) =>
+      c.sql.includes("INSERT OR REPLACE INTO sync_tombstones"),
+    );
+    expect(tombstoneInserts.map((c) => c.bind?.slice(0, 2))).toEqual([
+      ["rent_charges", JSON.stringify([charge.id])],
+      ["rent_payments", JSON.stringify([payment.id])],
+      ["rent_tenancies", JSON.stringify([tenancy.id])],
+    ]);
 
     await expect(
       repo.createPayment({

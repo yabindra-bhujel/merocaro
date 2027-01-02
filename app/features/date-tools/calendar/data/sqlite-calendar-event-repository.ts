@@ -1,5 +1,6 @@
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
+import { recordTombstone } from "~/lib/db/tombstones";
 
 import type { CalendarEvent, CalendarEventInput } from "../types";
 import type { CalendarEventRepository } from "./calendar-event-repository";
@@ -117,6 +118,7 @@ export function createSqliteCalendarEventRepository(
     async removeEvent(id: string): Promise<void> {
       await ensureSchema();
       await database.exec(`DELETE FROM calendar_personal_events WHERE id = ?`, [id]);
+      await recordTombstone(database, "calendar_personal_events", [id]);
     },
   };
 }

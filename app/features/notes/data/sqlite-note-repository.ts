@@ -1,5 +1,6 @@
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
+import { recordTombstone } from "~/lib/db/tombstones";
 
 import type { Note, NoteCreateInput, NoteUpdateInput } from "../types";
 import type { NoteRepository } from "./note-repository";
@@ -73,6 +74,7 @@ export function createSqliteNoteRepository(
     async remove(id: string): Promise<void> {
       await ensureSchema();
       await database.exec(`DELETE FROM notes WHERE id = ?`, [id]);
+      await recordTombstone(database, "notes", [id]);
     },
   };
 }

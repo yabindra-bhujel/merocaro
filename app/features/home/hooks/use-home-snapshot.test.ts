@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { InvoiceRepository } from "~/features/billing/invoicing/data/invoice-repository";
 import { EMPTY_INVOICE_PARTY, type BusinessDocument } from "~/features/billing/invoicing/types";
 import type { RentRepository } from "~/features/billing/rent/data/rent-repository";
+import type { CalendarEventRepository } from "~/features/date-tools/calendar/data/calendar-event-repository";
 import type { AssetRepository } from "~/features/finance/assets/data/asset-repository";
 import type { BudgetRepository } from "~/features/finance/budget/data/budget-repository";
 import type { HisabRepository } from "~/features/finance/budget/hisab/data/hisab-repository";
@@ -48,6 +49,7 @@ function makeRepos(
     listAssets?: AssetRepository["listAssets"];
     listTenancies?: RentRepository["listTenancies"];
     listRecurring?: RecurringRepository["listItems"];
+    listCalendarEvents?: CalendarEventRepository["listEvents"];
   } = {},
 ) {
   const invoiceRepository: InvoiceRepository = {
@@ -96,6 +98,12 @@ function makeRepos(
     listAppliedIds: async () => [],
     markApplied: unused,
   };
+  const calendarEventRepository: CalendarEventRepository = {
+    listEvents: overrides.listCalendarEvents ?? (async () => []),
+    createEvent: unused,
+    updateEvent: unused,
+    removeEvent: unused,
+  };
   return {
     invoiceRepository,
     budgetRepository,
@@ -103,6 +111,7 @@ function makeRepos(
     assetRepository,
     rentRepository,
     recurringRepository,
+    calendarEventRepository,
   };
 }
 
@@ -180,6 +189,9 @@ describe("useHomeSnapshot", () => {
       listRecurring: async () => {
         throw new Error("recurring failed");
       },
+      listCalendarEvents: async () => {
+        throw new Error("calendar failed");
+      },
     });
 
     const { result } = renderHook(() => useHomeSnapshot(repos));
@@ -201,6 +213,9 @@ describe("useHomeSnapshot", () => {
       },
       listRecurring: async () => {
         throw new Error("recurring failed");
+      },
+      listCalendarEvents: async () => {
+        throw new Error("calendar failed");
       },
     });
 

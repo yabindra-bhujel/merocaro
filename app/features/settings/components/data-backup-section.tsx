@@ -2,7 +2,14 @@ import { Download, FileJson, HardDrive, ShieldCheck, Trash2, Upload } from "luci
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { Button } from "~/components/ui/button";
-import { useIsMobile } from "~/hooks/use-mobile";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 import {
   clearBackupTables,
   countBackupRows,
@@ -18,6 +25,7 @@ import {
   requestPersistentStorage,
   type StoragePersistenceState,
 } from "~/lib/db/storage-persistence";
+import { notifyWorkspaceDataChanged } from "~/lib/workspace-events";
 
 import { BACKUP_TABLE_SPECS } from "../data/backup-table-specs";
 import { readPreferencesSnapshot, restorePreferencesSnapshot } from "../utils/preferences-snapshot";
@@ -30,9 +38,9 @@ interface StatusMessage {
 }
 
 export function DataBackupSection() {
-  const isMobile = useIsMobile();
   const [persistence, setPersistence] = useState<StoragePersistenceState>("unsupported");
   const [isBusy, setIsBusy] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [persistenceMessage, setPersistenceMessage] = useState<string | null>(null);
   const [backupStatus, setBackupStatus] = useState<StatusMessage | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -104,6 +112,7 @@ export function DataBackupSection() {
       const backup = parseAndValidateBackup(text, BACKUP_TABLE_SPECS);
       const summary = await importBackup(getLocalDatabase(), BACKUP_TABLE_SPECS, backup);
       restorePreferencesSnapshot(backup.preferences);
+      notifyWorkspaceDataChanged();
       setBackupStatus({
         tone: "default",
         text: `Restored ${summary.rowsRestored} ${summary.rowsRestored === 1 ? "record" : "records"}.`,
@@ -118,14 +127,7 @@ export function DataBackupSection() {
     }
   }
 
-  async function handleClearLocalData() {
-    if (
-      typeof window !== "undefined" &&
-      !window.confirm("Delete all local data on this phone? This cannot be undone.")
-    ) {
-      return;
-    }
-
+  async function handleConfirmClearLocalData() {
     setIsBusy(true);
     setBackupStatus(null);
     try {
@@ -138,6 +140,8 @@ export function DataBackupSection() {
           // Ignore storage removal errors.
         }
       }
+      notifyWorkspaceDataChanged();
+      setConfirmClearOpen(false);
       setBackupStatus({
         tone: "default",
         text: "All local data deleted on this device.",
@@ -283,32 +287,69 @@ export function DataBackupSection() {
           ) : null}
         </div>
 
-        {isMobile ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-            <div className="flex items-start gap-3">
-              <Trash2 className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
-              <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium text-foreground">Clear local data</span>
-                <span className="text-xs text-muted-foreground">
-                  Delete all saved records on this phone.
-                </span>
-              </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+          <div className="flex items-start gap-3">
+            <Trash2 className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-foreground">Clear local data</span>
+              <span className="text-xs text-muted-foreground">
+                Delete all saved records on this device.
+              </span>
             </div>
+          </div>
 
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isBusy}
+            onClick={() => setConfirmClearOpen(true)}
+            className="gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            <Trash2 className="size-3.5" aria-hidden="true" />
+            Delete all
+          </Button>
+        </div>
+      </div>
+
+      <Dialog
+        open={confirmClearOpen}
+        onOpenChange={(open) => {
+          if (!open && !isBusy) {
+            setConfirmClearOpen(false);
+          }
+        }}
+      >
+        <DialogContent showCloseButton={false} className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete all local data?</DialogTitle>
+            <DialogDescription>
+              This permanently deletes all saved local data on this device. Export a JSON backup
+              first if you need a copy.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={isBusy}
-              onClick={() => void handleClearLocalData()}
-              className="gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={() => setConfirmClearOpen(false)}
             >
-              <Trash2 className="size-3.5" aria-hidden="true" />
-              Delete all
+              Cancel
             </Button>
-          </div>
-        ) : null}
-      </div>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={isBusy}
+              onClick={() => void handleConfirmClearLocalData()}
+            >
+              {isBusy ? "Deleting…" : "Delete all"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

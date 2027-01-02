@@ -284,6 +284,7 @@ const SOURCE_LABELS: Record<HomeUpcomingItem["source"], string> = {
   invoice: "Invoice",
   recurring: "Recurring",
   rent: "Rent",
+  calendar: "Calendar",
 };
 
 export function HomeView(repositories: HomeSnapshotRepositories = {}) {
@@ -299,9 +300,9 @@ export function HomeView(repositories: HomeSnapshotRepositories = {}) {
   const assetsItem = visibleLeaves.find((item) => item.id === "assets");
   const rentItem = visibleLeaves.find((item) => item.id === "rent");
   const notesItem = visibleLeaves.find((item) => item.id === "notes");
+  const calendarItem = visibleLeaves.find((item) => item.id === "calendar");
   const dateConverterVisible =
-    visibleLeaves.some((item) => item.id === "date-converter") ||
-    visibleLeaves.some((item) => item.id === "calendar");
+    visibleLeaves.some((item) => item.id === "date-converter") || Boolean(calendarItem);
 
   const homeApps = visibleLeaves.filter((item) => !OVERVIEW_NAV_IDS.has(item.id));
   const showOverview = Boolean(budgetItem || invoicesItem || assetsItem || rentItem);
@@ -318,9 +319,12 @@ export function HomeView(repositories: HomeSnapshotRepositories = {}) {
       if (item.source === "rent") {
         return Boolean(rentItem);
       }
+      if (item.source === "calendar") {
+        return Boolean(calendarItem);
+      }
       return false;
     });
-  }, [snapshot.upcoming.items, invoicesItem, budgetItem, rentItem]);
+  }, [snapshot.upcoming.items, invoicesItem, budgetItem, rentItem, calendarItem]);
 
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
@@ -466,21 +470,30 @@ export function HomeView(repositories: HomeSnapshotRepositories = {}) {
                         <div className="truncate text-sm font-medium text-foreground">
                           {item.title}
                         </div>
-                        <div className="text-[11px] text-muted-foreground">
-                          {SOURCE_LABELS[item.source]} ·{" "}
-                          {item.kind === "receive" ? "To receive" : "To pay"}
+                        <div className="truncate text-[11px] text-muted-foreground">
+                          {item.kind === "event"
+                            ? item.detail
+                              ? `${SOURCE_LABELS[item.source]} · ${item.detail}`
+                              : SOURCE_LABELS[item.source]
+                            : `${SOURCE_LABELS[item.source]} · ${item.kind === "receive" ? "To receive" : "To pay"}`}
                         </div>
                       </div>
-                      <span
-                        className={cn(
-                          "shrink-0 font-mono text-sm font-semibold tabular-nums",
-                          item.kind === "receive" ? TONE_EMERALD : TONE_ROSE,
-                        )}
-                      >
-                        {item.kind === "receive"
-                          ? formatSignedCurrency(item.amount, numberFormat)
-                          : formatSignedCurrency(-item.amount, numberFormat)}
-                      </span>
+                      {item.kind === "event" ? (
+                        <span className="shrink-0 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          {item.badge ?? "Event"}
+                        </span>
+                      ) : (
+                        <span
+                          className={cn(
+                            "shrink-0 font-mono text-sm font-semibold tabular-nums",
+                            item.kind === "receive" ? TONE_EMERALD : TONE_ROSE,
+                          )}
+                        >
+                          {item.kind === "receive"
+                            ? formatSignedCurrency(item.amount ?? 0, numberFormat)
+                            : formatSignedCurrency(-(item.amount ?? 0), numberFormat)}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 ))}

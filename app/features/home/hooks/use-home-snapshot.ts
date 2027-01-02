@@ -6,6 +6,9 @@ import type { BusinessDocument } from "~/features/billing/invoicing/types";
 import type { RentRepository } from "~/features/billing/rent/data/rent-repository";
 import { createSqliteRentRepository } from "~/features/billing/rent/data/sqlite-rent-repository";
 import type { RentCharge, RentPayment, RentTenancy } from "~/features/billing/rent/types";
+import type { CalendarEventRepository } from "~/features/date-tools/calendar/data/calendar-event-repository";
+import { createSqliteCalendarEventRepository } from "~/features/date-tools/calendar/data/sqlite-calendar-event-repository";
+import type { CalendarEvent } from "~/features/date-tools/calendar/types";
 import type { AssetRepository } from "~/features/finance/assets/data/asset-repository";
 import { createSqliteAssetRepository } from "~/features/finance/assets/data/sqlite-asset-repository";
 import type { Asset } from "~/features/finance/assets/types";
@@ -41,6 +44,7 @@ export interface HomeSnapshotRepositories {
   assetRepository?: AssetRepository;
   rentRepository?: RentRepository;
   recurringRepository?: RecurringRepository;
+  calendarEventRepository?: CalendarEventRepository;
 }
 
 let cachedInvoiceRepository: InvoiceRepository | null = null;
@@ -49,6 +53,7 @@ let cachedHisabRepository: HisabRepository | null = null;
 let cachedAssetRepository: AssetRepository | null = null;
 let cachedRentRepository: RentRepository | null = null;
 let cachedRecurringRepository: RecurringRepository | null = null;
+let cachedCalendarEventRepository: CalendarEventRepository | null = null;
 
 function getDefaultInvoiceRepository(): InvoiceRepository {
   if (!cachedInvoiceRepository) {
@@ -92,6 +97,13 @@ function getDefaultRecurringRepository(): RecurringRepository {
   return cachedRecurringRepository;
 }
 
+function getDefaultCalendarEventRepository(): CalendarEventRepository {
+  if (!cachedCalendarEventRepository) {
+    cachedCalendarEventRepository = createSqliteCalendarEventRepository();
+  }
+  return cachedCalendarEventRepository;
+}
+
 export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
   const invoiceRepository = useMemo(
     () => repositories.invoiceRepository ?? getDefaultInvoiceRepository(),
@@ -117,6 +129,10 @@ export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
     () => repositories.recurringRepository ?? getDefaultRecurringRepository(),
     [repositories.recurringRepository],
   );
+  const calendarEventRepository = useMemo(
+    () => repositories.calendarEventRepository ?? getDefaultCalendarEventRepository(),
+    [repositories.calendarEventRepository],
+  );
 
   const todayIso = useMemo(() => getLocalTodayIso(), []);
   const [calendarSystem, setCalendarSystem] = useState<CalendarSystemPreference>(() =>
@@ -137,6 +153,7 @@ export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
   const [recurringItems, setRecurringItems] = useState<RecurringItem[]>([]);
   const [appliedRecurringIds, setAppliedRecurringIds] = useState<string[]>([]);
   const [nextAppliedRecurringIds, setNextAppliedRecurringIds] = useState<string[]>([]);
+  const [personalEvents, setPersonalEvents] = useState<CalendarEvent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -162,23 +179,31 @@ export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
     const nextPeriodKey = formatPeriodKey(shiftPeriod(currentPeriod, 1), calendarSystem);
 
     async function load() {
-      const [invoiceResult, budgetResult, hisabResult, assetResult, rentResult, recurringResult] =
-        await Promise.allSettled([
-          invoiceRepository.list(),
-          Promise.all([budgetRepository.listEntries(), budgetRepository.listBudgetLimits()]),
-          hisabRepository.listEntries(),
-          assetRepository.listAssets(),
-          Promise.all([
-            rentRepository.listTenancies(),
-            rentRepository.listPayments(),
-            rentRepository.listCharges(),
-          ]),
-          Promise.all([
-            recurringRepository.listItems(),
-            recurringRepository.listAppliedIds(currentPeriodKey),
-            recurringRepository.listAppliedIds(nextPeriodKey),
-          ]),
-        ]);
+      const [
+        invoiceResult,
+        budgetResult,
+        hisabResult,
+        assetResult,
+        rentResult,
+        recurringResult,
+        calendarEventsResult,
+      ] = await Promise.allSettled([
+        invoiceRepository.list(),
+        Promise.all([budgetRepository.listEntries(), budgetRepository.listBudgetLimits()]),
+        hisabRepository.listEntries(),
+        assetRepository.listAssets(),
+        Promise.all([
+          rentRepository.listTenancies(),
+          rentRepository.listPayments(),
+          rentRepository.listCharges(),
+        ]),
+        Promise.all([
+          recurringRepository.listItems(),
+          recurringRepository.listAppliedIds(currentPeriodKey),
+          recurringRepository.listAppliedIds(nextPeriodKey),
+        ]),
+        calendarEventRepository.listEvents(),
+      ]);
 
       if (!active) {
         return;
@@ -199,6 +224,9 @@ export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
       setNextAppliedRecurringIds(
         recurringResult.status === "fulfilled" ? recurringResult.value[2] : [],
       );
+      setPersonalEvents(
+        calendarEventsResult.status === "fulfilled" ? calendarEventsResult.value : [],
+      );
 
       // Use allSettled so a single failing table never hides the rest of the overview.
       const allResults = [
@@ -208,6 +236,7 @@ export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
         assetResult,
         rentResult,
         recurringResult,
+        calendarEventsResult,
       ];
       const anyRejected = allResults.some((result) => result.status === "rejected");
       const allRejected = allResults.every((result) => result.status === "rejected");
@@ -234,6 +263,7 @@ export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
     assetRepository,
     rentRepository,
     recurringRepository,
+    calendarEventRepository,
     todayIso,
     calendarSystem,
     reloadToken,
@@ -255,6 +285,7 @@ export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
         recurringItems,
         appliedRecurringIds,
         nextAppliedRecurringIds,
+        personalEvents,
       }),
     [
       todayIso,
@@ -270,6 +301,7 @@ export function useHomeSnapshot(repositories: HomeSnapshotRepositories = {}) {
       recurringItems,
       appliedRecurringIds,
       nextAppliedRecurringIds,
+      personalEvents,
     ],
   );
 

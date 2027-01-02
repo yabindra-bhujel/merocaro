@@ -273,4 +273,82 @@ describe("home snapshot", () => {
     expect(snapshot.upcoming.totalToPay).toBe(1500);
     expect(snapshot.upcoming.totalToReceive).toBe(17000);
   });
+
+  it("includes AD, BS, and recurring personal calendar events within 7 days without affecting money totals", () => {
+    // 2027-01-01 AD = 2083-09-17 BS; 2027-01-04 AD = 2083-09-20 BS
+    const snapshot = buildHomeSnapshot({
+      todayIso: "2027-01-01",
+      calendarSystem: "ad",
+      documents: [],
+      budgetEntries: [],
+      budgetLimits: {},
+      hisabEntries: [],
+      personalEvents: [
+        {
+          id: "ev-bday",
+          title: "Asha Birthday",
+          kind: "birthday",
+          calendarSystem: "ad",
+          year: 1997,
+          month: 1,
+          day: 3,
+          recurrence: "yearly",
+          note: "Cake",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        {
+          id: "ev-bs",
+          title: "BS Tax Filing",
+          kind: "deadline",
+          calendarSystem: "bs",
+          year: 2083,
+          month: 9,
+          day: 20,
+          recurrence: "none",
+          note: "",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        {
+          id: "ev-outside",
+          title: "Next Month",
+          kind: "deadline",
+          calendarSystem: "ad",
+          year: 2027,
+          month: 1,
+          day: 20,
+          recurrence: "none",
+          note: "",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+    });
+
+    expect(snapshot.upcoming.items).toEqual([
+      {
+        id: "personal:ev-bday:2027-01-03",
+        date: "2027-01-03",
+        title: "Asha Birthday",
+        kind: "event",
+        source: "calendar",
+        detail: "Turns 30 · AD · Yearly · Cake",
+        badge: "Birthday",
+        to: "/calendar",
+      },
+      {
+        id: "personal:ev-bs:2027-01-04",
+        date: "2027-01-04",
+        title: "BS Tax Filing",
+        kind: "event",
+        source: "calendar",
+        detail: "BS",
+        badge: "Memo",
+        to: "/calendar",
+      },
+    ]);
+    expect(snapshot.upcoming.totalToPay).toBe(0);
+    expect(snapshot.upcoming.totalToReceive).toBe(0);
+  });
 });

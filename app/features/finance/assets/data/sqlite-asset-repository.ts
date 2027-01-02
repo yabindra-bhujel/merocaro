@@ -1,5 +1,6 @@
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
+import { recordTombstone } from "~/lib/db/tombstones";
 
 import { normalizeNonNegativeAmount } from "~/lib/currency";
 import type { Asset, AssetInput } from "../types";
@@ -76,6 +77,7 @@ export function createSqliteAssetRepository(
     async removeAsset(id: string): Promise<void> {
       await ensureSchema();
       await database.exec(`DELETE FROM assets WHERE id = ?`, [id]);
+      await recordTombstone(database, "assets", [id]);
     },
   };
 }

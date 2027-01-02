@@ -1,6 +1,7 @@
 import { VAT_TDS_RULES } from "~/features/finance/vat-tds/data/tds-rates";
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
+import { recordTombstone } from "~/lib/db/tombstones";
 import { getLocalTodayIso } from "~/lib/nepali-date";
 
 import {
@@ -136,6 +137,7 @@ export function createSqliteInvoiceRepository(
     async remove(id: string): Promise<void> {
       await ensureSchema();
       await database.exec(`DELETE FROM business_documents WHERE id = ?`, [id]);
+      await recordTombstone(database, "business_documents", [id]);
     },
   };
 }

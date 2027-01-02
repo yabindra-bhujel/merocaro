@@ -11,6 +11,8 @@ import {
   remainingRentForPeriod,
   rentPeriodFromAdDate,
 } from "~/features/billing/rent/utils/rent-summary";
+import type { CalendarEvent } from "~/features/date-tools/calendar/types";
+import { projectPersonalEventsForDates } from "~/features/date-tools/calendar/utils/calendar-overlays";
 import type { Asset } from "~/features/finance/assets/types";
 import {
   calculateAssetTotals,
@@ -57,6 +59,7 @@ export interface HomeSnapshotInput {
   recurringItems?: readonly RecurringItem[];
   appliedRecurringIds?: readonly string[];
   nextAppliedRecurringIds?: readonly string[];
+  personalEvents?: readonly CalendarEvent[];
 }
 
 export function formatTodayAdLabel(todayIso: string): string {
@@ -201,6 +204,37 @@ function collectUpcomingRent(
   return items;
 }
 
+function buildWindowDates(startIso: string, windowDays: number): string[] {
+  const dates: string[] = [];
+  for (let offset = 0; offset <= windowDays; offset += 1) {
+    dates.push(addDaysIso(startIso, offset));
+  }
+  return dates;
+}
+
+function collectUpcomingPersonalEvents(
+  events: readonly CalendarEvent[],
+  startIso: string,
+): HomeUpcomingItem[] {
+  if (events.length === 0) {
+    return [];
+  }
+
+  const windowDates = buildWindowDates(startIso, UPCOMING_WINDOW_DAYS);
+  const projected = projectPersonalEventsForDates(events, windowDates);
+
+  return projected.map((item) => ({
+    id: item.id,
+    date: item.date,
+    title: item.title,
+    kind: "event",
+    source: "calendar",
+    detail: item.subtitle,
+    badge: item.statusLabel ?? "Event",
+    to: "/calendar",
+  }));
+}
+
 function collectUpcomingItems(input: HomeSnapshotInput): HomeUpcomingItem[] {
   const startIso = input.todayIso;
   const endIso = addDaysIso(startIso, UPCOMING_WINDOW_DAYS);
@@ -209,7 +243,13 @@ function collectUpcomingItems(input: HomeSnapshotInput): HomeUpcomingItem[] {
     ...collectUpcomingInvoices(input.documents, startIso, endIso),
     ...collectUpcomingRecurring(input, startIso, endIso),
     ...collectUpcomingRent(input, startIso, endIso),
-  ].sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);
+    ...collectUpcomingPersonalEvents(input.personalEvents ?? [], startIso),
+  ].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      (b.amount ?? -1) - (a.amount ?? -1) ||
+      a.title.localeCompare(b.title),
+  );
 }
 
 export function buildHomeSnapshot(input: HomeSnapshotInput): HomeSnapshot {
@@ -257,9 +297,9 @@ export function buildHomeSnapshot(input: HomeSnapshotInput): HomeSnapshot {
   let totalToReceive = 0;
   for (const item of upcomingItems) {
     if (item.kind === "pay") {
-      totalToPay += item.amount;
-    } else {
-      totalToReceive += item.amount;
+      totalToPay += item.amount ?? 0;
+    } else if (item.kind === "receive") {
+      totalToReceive += item.amount ?? 0;
     }
   }
 

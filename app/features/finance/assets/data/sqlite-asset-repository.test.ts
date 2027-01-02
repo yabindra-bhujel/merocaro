@@ -101,7 +101,12 @@ describe("createSqliteAssetRepository", () => {
     expect(fake.execCalls.filter((call) => call.sql.includes("CREATE TABLE"))).toHaveLength(1);
 
     await repo.removeAsset(created.id);
-    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM assets");
-    expect(fake.execCalls.at(-1)?.bind).toEqual([created.id]);
+    const deleteCall = fake.execCalls.find((call) => call.sql.includes("DELETE FROM assets"));
+    expect(deleteCall?.bind).toEqual([created.id]);
+    expect(fake.execCalls.at(-1)?.sql).toContain("INSERT OR REPLACE INTO sync_tombstones");
+    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([
+      "assets",
+      JSON.stringify([created.id]),
+    ]);
   });
 });

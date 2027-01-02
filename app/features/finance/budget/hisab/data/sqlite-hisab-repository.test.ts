@@ -151,8 +151,15 @@ describe("createSqliteHisabRepository", () => {
     expect(fake.execCalls.at(-1)?.bind?.[1]).toBeNull();
 
     await repo.removeEntry(created.id);
-    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM hisab_entries");
-    expect(fake.execCalls.at(-1)?.bind).toEqual([created.id]);
+    const deleteCall = fake.execCalls.find((call) =>
+      call.sql.includes("DELETE FROM hisab_entries"),
+    );
+    expect(deleteCall?.bind).toEqual([created.id]);
+    expect(fake.execCalls.at(-1)?.sql).toContain("INSERT OR REPLACE INTO sync_tombstones");
+    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([
+      "hisab_entries",
+      JSON.stringify([created.id]),
+    ]);
   });
 
   it("throws when settling a missing entry", async () => {

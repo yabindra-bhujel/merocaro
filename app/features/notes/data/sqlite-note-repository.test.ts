@@ -87,8 +87,13 @@ describe("createSqliteNoteRepository", () => {
     expect(fake.queryCalls[1].sql).toContain("ORDER BY pinned DESC, updated_at DESC");
 
     await repo.remove(created.id);
-    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM notes");
-    expect(fake.execCalls.at(-1)?.bind).toEqual([created.id]);
+    const deleteCall = fake.execCalls.find((call) => call.sql.includes("DELETE FROM notes"));
+    expect(deleteCall?.bind).toEqual([created.id]);
+    expect(fake.execCalls.at(-1)?.sql).toContain("INSERT OR REPLACE INTO sync_tombstones");
+    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([
+      "notes",
+      JSON.stringify([created.id]),
+    ]);
 
     const schemaCalls = fake.execCalls.filter((call) =>
       call.sql.includes("CREATE TABLE IF NOT EXISTS notes"),

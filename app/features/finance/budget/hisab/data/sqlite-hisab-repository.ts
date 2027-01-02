@@ -1,5 +1,6 @@
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
+import { recordTombstone } from "~/lib/db/tombstones";
 
 import { normalizeNonNegativeAmount } from "../../utils/budget-format";
 import type { HisabEntry, HisabEntryInput } from "../types";
@@ -91,6 +92,7 @@ export function createSqliteHisabRepository(
     async removeEntry(id: string): Promise<void> {
       await ensureSchema();
       await database.exec(`DELETE FROM hisab_entries WHERE id = ?`, [id]);
+      await recordTombstone(database, "hisab_entries", [id]);
     },
   };
 }

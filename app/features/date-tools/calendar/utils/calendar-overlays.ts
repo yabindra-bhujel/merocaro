@@ -86,7 +86,7 @@ export function resolveDateInSystem(
 }
 
 export function collectVisiblePeriods(
-  cells: readonly CalendarDayCell[],
+  cells: readonly { date: string }[],
   system: CalendarSystem,
 ): VisiblePeriod[] {
   const seen = new Map<string, VisiblePeriod>();
@@ -439,6 +439,28 @@ function projectSinglePersonalEvent(
   }
 
   return items;
+}
+
+export function projectPersonalEventsForDates(
+  events: readonly CalendarEvent[],
+  dates: readonly string[],
+): CalendarOverlayItem[] {
+  if (events.length === 0 || dates.length === 0) {
+    return [];
+  }
+
+  const dateSet = new Set(dates);
+  const dateEntries = dates.map((date) => ({ date }));
+  const periodsBySystem: Record<CalendarSystem, readonly VisiblePeriod[]> = {
+    ad: collectVisiblePeriods(dateEntries, "ad"),
+    bs: collectVisiblePeriods(dateEntries, "bs"),
+  };
+
+  const result: CalendarOverlayItem[] = [];
+  for (const event of events) {
+    result.push(...projectSinglePersonalEvent(event, periodsBySystem, dateSet));
+  }
+  return result;
 }
 
 function projectPersonalEvents(

@@ -67,7 +67,12 @@ describe("createSqliteBudgetRepository", () => {
     expect(updated.amount).toBe(1500);
 
     await repo.removeEntry(created.id);
-    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM budget_entries");
+    expect(fake.execCalls.some((c) => c.sql.includes("DELETE FROM budget_entries"))).toBe(true);
+    expect(fake.execCalls.at(-1)?.sql).toContain("INSERT OR REPLACE INTO sync_tombstones");
+    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([
+      "budget_entries",
+      JSON.stringify([created.id]),
+    ]);
   });
 
   it("loads, upserts, and deletes monthly budget limits", async () => {
@@ -79,10 +84,18 @@ describe("createSqliteBudgetRepository", () => {
     expect(limits).toEqual({ "bs-2083-09": 50000 });
 
     await repo.setBudgetLimit("bs-2083-09", 60000);
-    expect(fake.execCalls.at(-1)?.sql).toContain("ON CONFLICT(period_key) DO UPDATE");
+    expect(fake.execCalls.some((c) => c.sql.includes("ON CONFLICT(period_key) DO UPDATE"))).toBe(
+      true,
+    );
+    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM sync_tombstones");
 
     await repo.setBudgetLimit("bs-2083-09", null);
-    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM budget_limits");
+    expect(fake.execCalls.some((c) => c.sql.includes("DELETE FROM budget_limits"))).toBe(true);
+    expect(fake.execCalls.at(-1)?.sql).toContain("INSERT OR REPLACE INTO sync_tombstones");
+    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([
+      "budget_limits",
+      JSON.stringify(["bs-2083-09"]),
+    ]);
   });
 
   it("normalizes empty categories and invalid/negative amounts", async () => {
