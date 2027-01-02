@@ -114,12 +114,12 @@ export function RecurringView() {
 
         <LedgerAddField label="Category" htmlFor="recurring-category" className="w-36">
           <Select value={categoryInput} onValueChange={setCategoryInput}>
-            <SelectTrigger id="recurring-category" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="recurring-category" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {DEFAULT_BUDGET_CATEGORIES.map((category) => (
-                <SelectItem key={category} value={category} className="text-xs">
+                <SelectItem key={category} value={category}>
                   {category}
                 </SelectItem>
               ))}

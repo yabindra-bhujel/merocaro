@@ -154,14 +154,14 @@ export function BudgetSheetTable({
             <SelectTrigger
               id="new-expense-category"
               aria-label="New entry category"
-              size="sm"
-              className="h-8 w-full text-xs"
+              size="compact"
+              className="w-full"
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {DEFAULT_BUDGET_CATEGORIES.map((category) => (
-                <SelectItem key={category} value={category} className="text-xs">
+                <SelectItem key={category} value={category}>
                   {category}
                 </SelectItem>
               ))}

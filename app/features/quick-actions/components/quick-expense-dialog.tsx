@@ -112,7 +112,7 @@ export function QuickExpenseDialog({
 
         <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="quick-expense-title" className="text-xs">
+            <Label htmlFor="quick-expense-title" size="sm">
               Title
             </Label>
             <Input
@@ -126,7 +126,7 @@ export function QuickExpenseDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="quick-expense-amount" className="text-xs">
+              <Label htmlFor="quick-expense-amount" size="sm">
                 Amount (NPR)
               </Label>
               <Input
@@ -142,7 +142,7 @@ export function QuickExpenseDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="quick-expense-category" className="text-xs">
+              <Label htmlFor="quick-expense-category" size="sm">
                 Category
               </Label>
               <Select value={category} onValueChange={setCategory}>
@@ -161,7 +161,7 @@ export function QuickExpenseDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="quick-expense-date" className="text-xs">
+            <Label htmlFor="quick-expense-date" size="sm">
               Date (AD)
             </Label>
             <Input

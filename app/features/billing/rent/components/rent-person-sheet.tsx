@@ -534,12 +534,12 @@ function PaymentEditFields({
     <>
       <LedgerAddField label="Month" htmlFor="rent-period" className="w-40">
         <Select value={periodInput} onValueChange={onPeriodChange}>
-          <SelectTrigger id="rent-period" size="sm" className="h-8 w-full text-xs">
+          <SelectTrigger id="rent-period" size="compact" className="w-full">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" align="start">
+          <SelectContent position="popper" align="start" size="compact">
             {periods.map((period) => (
-              <SelectItem key={period} value={period} className="text-xs">
+              <SelectItem key={period} value={period}>
                 {formatRentPeriodLabel(period, calendarSystem)}
               </SelectItem>
             ))}

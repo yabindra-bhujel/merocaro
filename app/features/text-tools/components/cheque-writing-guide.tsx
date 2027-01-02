@@ -96,10 +96,7 @@ export function ChequeWritingGuide({
       <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-border pb-3">
           <div className="flex items-center gap-2">
-            <Label
-              htmlFor="cheque-payee-input"
-              className="text-[11px] font-medium text-muted-foreground"
-            >
+            <Label htmlFor="cheque-payee-input" size="xs" tone="muted">
               {isEnglish ? "Payee" : "भुक्तानी पाउने"}
             </Label>
             <Input

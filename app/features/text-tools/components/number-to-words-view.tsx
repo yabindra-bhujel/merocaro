@@ -85,10 +85,7 @@ export function NumberToWordsView() {
 
       <div className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border bg-muted/15 px-4 py-3">
         <div className="min-w-48 flex-1 space-y-1 sm:max-w-72">
-          <Label
-            htmlFor="cheque-amount-input"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="cheque-amount-input" size="xs" tone="muted">
             Amount
           </Label>
           <Input

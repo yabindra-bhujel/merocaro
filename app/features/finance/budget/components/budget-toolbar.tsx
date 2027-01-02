@@ -91,15 +91,13 @@ export function BudgetToolbar({
         value={filters.category}
         onValueChange={(value) => onFiltersChange({ ...filters, category: value })}
       >
-        <SelectTrigger size="sm" aria-label="Filter by category" className="h-7 w-32 text-xs">
+        <SelectTrigger size="tight" aria-label="Filter by category" className="w-32">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent position="popper" align="end">
-          <SelectItem value="all" className="text-xs">
-            All categories
-          </SelectItem>
+        <SelectContent position="popper" align="end" size="compact">
+          <SelectItem value="all">All categories</SelectItem>
           {DEFAULT_BUDGET_CATEGORIES.map((category) => (
-            <SelectItem key={category} value={category} className="text-xs">
+            <SelectItem key={category} value={category}>
               {category}
             </SelectItem>
           ))}

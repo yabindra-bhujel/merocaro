@@ -415,16 +415,12 @@ export function AssetsView({
       <LedgerAddBar onSubmit={(event) => void handleAdd(event)}>
         <LedgerAddField label="Type" htmlFor="asset-kind" className="w-28">
           <Select value={kind} onValueChange={(value) => handleKindChange(value as AssetKind)}>
-            <SelectTrigger id="asset-kind" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="asset-kind" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
-              <SelectItem value="asset" className="text-xs">
-                Asset
-              </SelectItem>
-              <SelectItem value="liability" className="text-xs">
-                Liability
-              </SelectItem>
+            <SelectContent position="popper" align="start" size="compact">
+              <SelectItem value="asset">Asset</SelectItem>
+              <SelectItem value="liability">Liability</SelectItem>
             </SelectContent>
           </Select>
         </LedgerAddField>
@@ -441,12 +437,12 @@ export function AssetsView({
 
         <LedgerAddField label="Category" htmlFor="asset-category" className="w-36">
           <Select value={category} onValueChange={(value) => setCategory(value as AssetCategory)}>
-            <SelectTrigger id="asset-category" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="asset-category" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {pickerCategories.map((item) => (
-                <SelectItem key={item} value={item} className="text-xs">
+                <SelectItem key={item} value={item}>
                   {ASSET_CATEGORY_LABELS[item]}
                 </SelectItem>
               ))}

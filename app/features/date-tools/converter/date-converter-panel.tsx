@@ -84,10 +84,7 @@ export function DateConverterPanel({
             {/* Source input */}
             <div className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4">
               <div className="flex items-center justify-between gap-2">
-                <Label
-                  htmlFor="single-date-input"
-                  className="text-xs font-medium text-muted-foreground"
-                >
+                <Label htmlFor="single-date-input" size="sm" tone="muted">
                   {sourceLabel} Date
                 </Label>
                 <Button

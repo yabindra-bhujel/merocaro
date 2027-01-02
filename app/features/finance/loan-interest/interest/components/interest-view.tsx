@@ -85,10 +85,7 @@ export function InterestView() {
       {/* Top inline input bar */}
       <div className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border bg-muted/15 px-4 py-3 sm:gap-4">
         <div className="min-w-40 flex-1 space-y-1 sm:w-44 sm:flex-none">
-          <Label
-            htmlFor="interest-principal"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="interest-principal" size="xs" tone="muted">
             Principal (NPR)
           </Label>
           <Input
@@ -106,10 +103,7 @@ export function InterestView() {
 
         <div className="space-y-1">
           <div className="flex items-center gap-1.5">
-            <Label
-              htmlFor="interest-rate"
-              className="text-[11px] font-medium whitespace-nowrap text-muted-foreground"
-            >
+            <Label htmlFor="interest-rate" size="xs" tone="muted" className="whitespace-nowrap">
               Rate
             </Label>
             <InfoHint label="Byaj Rate">
@@ -150,10 +144,7 @@ export function InterestView() {
 
         {form.method === "compound" ? (
           <div className="w-32 space-y-1">
-            <Label
-              htmlFor="interest-compounding"
-              className="block text-[11px] font-medium text-muted-foreground"
-            >
+            <Label htmlFor="interest-compounding" size="xs" tone="muted">
               Compounding
             </Label>
             <Select
@@ -162,12 +153,16 @@ export function InterestView() {
                 updateField("compoundFrequency", value as CompoundFrequency)
               }
             >
-              <SelectTrigger id="interest-compounding" className="h-8 w-full bg-background text-xs">
+              <SelectTrigger
+                id="interest-compounding"
+                size="compact"
+                className="w-full bg-background"
+              >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent position="popper" align="start">
+              <SelectContent position="popper" align="start" size="compact">
                 {COMPOUND_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value} className="text-xs">
+                  <SelectItem key={option.value} value={option.value}>
                     {option.label}
                   </SelectItem>
                 ))}
@@ -192,10 +187,7 @@ export function InterestView() {
         {form.periodMode === "duration" ? (
           <div className="flex items-end gap-2">
             <div className="w-20 space-y-1">
-              <Label
-                htmlFor="interest-years"
-                className="block text-[11px] font-medium text-muted-foreground"
-              >
+              <Label htmlFor="interest-years" size="xs" tone="muted">
                 Years
               </Label>
               <Input
@@ -209,10 +201,7 @@ export function InterestView() {
               />
             </div>
             <div className="w-20 space-y-1">
-              <Label
-                htmlFor="interest-months"
-                className="block text-[11px] font-medium text-muted-foreground"
-              >
+              <Label htmlFor="interest-months" size="xs" tone="muted">
                 Months
               </Label>
               <Input
@@ -226,10 +215,7 @@ export function InterestView() {
               />
             </div>
             <div className="w-20 space-y-1">
-              <Label
-                htmlFor="interest-days"
-                className="block text-[11px] font-medium text-muted-foreground"
-              >
+              <Label htmlFor="interest-days" size="xs" tone="muted">
                 Days
               </Label>
               <Input
@@ -246,10 +232,7 @@ export function InterestView() {
         ) : (
           <div className="flex flex-wrap items-end gap-2">
             <div className="w-36 space-y-1">
-              <Label
-                htmlFor="interest-start-date"
-                className="block text-[11px] font-medium text-muted-foreground"
-              >
+              <Label htmlFor="interest-start-date" size="xs" tone="muted">
                 From ({calendarSystem.toUpperCase()})
               </Label>
               <Input
@@ -262,10 +245,7 @@ export function InterestView() {
               />
             </div>
             <div className="w-36 space-y-1">
-              <Label
-                htmlFor="interest-end-date"
-                className="block text-[11px] font-medium text-muted-foreground"
-              >
+              <Label htmlFor="interest-end-date" size="xs" tone="muted">
                 To ({calendarSystem.toUpperCase()})
               </Label>
               <Input

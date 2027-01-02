@@ -239,7 +239,7 @@ export function InvoiceEditorForm({
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label htmlFor="doc-number" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-number" size="sm" tone="muted">
                 Document Number
               </Label>
               <IconInput
@@ -261,7 +261,7 @@ export function InvoiceEditorForm({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="doc-type" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-type" size="sm" tone="muted">
                 Document Type
               </Label>
               <Select
@@ -269,12 +269,12 @@ export function InvoiceEditorForm({
                 disabled={!typeEditable}
                 onValueChange={(value) => handleTypeChange(value as BusinessDocType)}
               >
-                <SelectTrigger id="doc-type" className="h-8 w-full rounded-sm text-xs">
+                <SelectTrigger id="doc-type" size="compact" className="w-full rounded-sm">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent size="compact">
                   {TYPE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value} className="text-xs">
+                    <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>
                   ))}
@@ -283,7 +283,7 @@ export function InvoiceEditorForm({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="doc-issue-date" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-issue-date" size="sm" tone="muted">
                 Issue Date (AD)
               </Label>
               <Input
@@ -301,7 +301,7 @@ export function InvoiceEditorForm({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="doc-due-date" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-due-date" size="sm" tone="muted">
                 {policy.secondaryDateLabel} (AD)
               </Label>
               <Input
@@ -585,7 +585,7 @@ export function InvoiceEditorForm({
                 </tr>
                 <tr className="divide-x divide-border border-t border-border">
                   <td colSpan={4} className="px-3 py-1.5 text-right text-muted-foreground">
-                    <Label htmlFor="doc-discount" className="text-xs font-normal">
+                    <Label htmlFor="doc-discount" size="sm" className="font-normal">
                       Discount (NPR)
                     </Label>
                   </td>
@@ -652,7 +652,7 @@ export function InvoiceEditorForm({
 
           {policy.showPaymentDetails ? (
             <div className="space-y-1">
-              <Label htmlFor="doc-payment" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-payment" size="sm" tone="muted">
                 Payment Details (Bank / eSewa / Khalti)
               </Label>
               <Textarea
@@ -727,7 +727,7 @@ export function InvoiceEditorForm({
           ) : null}
 
           <div className="space-y-1">
-            <Label htmlFor="doc-notes" className="text-xs font-medium text-muted-foreground">
+            <Label htmlFor="doc-notes" size="sm" tone="muted">
               Notes &amp; Terms
             </Label>
             <Textarea

@@ -71,12 +71,12 @@ export function RentMonthlyBillCard({
       <div className="flex flex-wrap items-end gap-2">
         <LedgerAddField label="Month" htmlFor="rent-period" className="w-36 sm:w-40">
           <Select value={periodInput} onValueChange={onPeriodChange}>
-            <SelectTrigger id="rent-period" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="rent-period" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {periods.map((period) => (
-                <SelectItem key={period} value={period} className="text-xs">
+                <SelectItem key={period} value={period}>
                   {formatRentPeriodLabel(period, calendarSystem)}
                 </SelectItem>
               ))}
@@ -158,7 +158,7 @@ export function RentMonthlyBillCard({
             </tr>
             <tr className="divide-x divide-border border-t border-border">
               <td className="px-3 py-1.5 text-right text-muted-foreground">
-                <Label htmlFor="rent-payment-amount" className="text-xs font-normal">
+                <Label htmlFor="rent-payment-amount" size="sm" className="font-normal">
                   Paid (NPR, optional)
                 </Label>
               </td>
@@ -205,7 +205,7 @@ function BillTableRow({
   return (
     <tr className="divide-x divide-border">
       <td className="px-3 py-1.5 text-muted-foreground">
-        <Label htmlFor={id} className="text-xs font-normal">
+        <Label htmlFor={id} size="sm" className="font-normal">
           {label}
         </Label>
       </td>

@@ -126,10 +126,7 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
       {/* Top inline input bar */}
       <div className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border bg-muted/15 px-4 py-3 sm:gap-4">
         <div className="min-w-40 flex-1 space-y-1 sm:w-48 sm:flex-none">
-          <Label
-            htmlFor="emi-principal"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="emi-principal" size="xs" tone="muted">
             Loan Amount (NPR)
           </Label>
           <Input
@@ -146,7 +143,7 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
         </div>
 
         <div className="w-36 space-y-1">
-          <Label htmlFor="emi-rate" className="block text-[11px] font-medium text-muted-foreground">
+          <Label htmlFor="emi-rate" size="xs" tone="muted">
             Interest Rate (% / yr)
           </Label>
           <Input
@@ -163,10 +160,7 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
         </div>
 
         <div className="space-y-1">
-          <Label
-            htmlFor="emi-tenure"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="emi-tenure" size="xs" tone="muted">
             Tenure
           </Label>
           <div className="flex items-center gap-2">

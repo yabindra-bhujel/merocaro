@@ -124,16 +124,12 @@ export function HisabView() {
             value={direction}
             onValueChange={(value) => setDirection(value as HisabDirection)}
           >
-            <SelectTrigger id="hisab-type" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="hisab-type" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
-              <SelectItem value="lent" className="text-xs">
-                Lent
-              </SelectItem>
-              <SelectItem value="borrowed" className="text-xs">
-                Borrowed
-              </SelectItem>
+            <SelectContent position="popper" align="start" size="compact">
+              <SelectItem value="lent">Lent</SelectItem>
+              <SelectItem value="borrowed">Borrowed</SelectItem>
             </SelectContent>
           </Select>
         </LedgerAddField>

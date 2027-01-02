@@ -88,10 +88,7 @@ export function VatTdsView() {
         </div>
 
         <div className="min-w-40 flex-1 space-y-1 sm:w-44 sm:flex-none">
-          <Label
-            htmlFor="vat-tds-amount"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="vat-tds-amount" size="xs" tone="muted">
             {amountLabel}
           </Label>
           <Input
@@ -109,10 +106,7 @@ export function VatTdsView() {
 
         <div className="w-full min-w-0 space-y-1 sm:min-w-56 sm:flex-1">
           <div className="flex items-center gap-1.5">
-            <Label
-              htmlFor="tds-category"
-              className="text-[11px] font-medium whitespace-nowrap text-muted-foreground"
-            >
+            <Label htmlFor="tds-category" size="xs" tone="muted" className="whitespace-nowrap">
               TDS Category
             </Label>
             <InfoHint label="TDS Withholding Base">
@@ -120,28 +114,23 @@ export function VatTdsView() {
             </InfoHint>
           </div>
           <Select value={form.tdsCategoryId} onValueChange={selectTdsCategory}>
-            <SelectTrigger id="tds-category" className="h-8 w-full bg-background text-xs">
+            <SelectTrigger id="tds-category" size="compact" className="w-full bg-background">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {VAT_TDS_RULES.categories.map((category) => (
-                <SelectItem key={category.id} value={category.id} className="text-xs">
+                <SelectItem key={category.id} value={category.id}>
                   {category.label} ({formatPercent(category.rate)})
                 </SelectItem>
               ))}
-              <SelectItem value={CUSTOM_TDS_CATEGORY_ID} className="text-xs">
-                Custom rate
-              </SelectItem>
+              <SelectItem value={CUSTOM_TDS_CATEGORY_ID}>Custom rate</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         {isCustomTds ? (
           <div className="w-28 space-y-1">
-            <Label
-              htmlFor="custom-tds-rate"
-              className="block text-[11px] font-medium text-muted-foreground"
-            >
+            <Label htmlFor="custom-tds-rate" size="xs" tone="muted">
               Rate (%)
             </Label>
             <Input

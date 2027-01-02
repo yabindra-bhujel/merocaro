@@ -134,26 +134,21 @@ export function PreetiUnicodeView() {
           {isPreetiToUnicode ? (
             <>
               <div className="flex items-center gap-2">
-                <Label
-                  htmlFor="legacy-font-select"
-                  className="text-[11px] font-medium text-muted-foreground"
-                >
+                <Label htmlFor="legacy-font-select" size="xs" tone="muted">
                   Font
                 </Label>
                 <Select value={font} onValueChange={(v) => setFont(v as LegacyNepaliFont)}>
-                  <SelectTrigger id="legacy-font-select" className="h-7 w-32 bg-background text-xs">
+                  <SelectTrigger
+                    id="legacy-font-select"
+                    size="tight"
+                    className="w-32 bg-background"
+                  >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent position="popper" align="start">
-                    <SelectItem value="preeti" className="text-xs">
-                      Preeti
-                    </SelectItem>
-                    <SelectItem value="kantipur" className="text-xs">
-                      Kantipur
-                    </SelectItem>
-                    <SelectItem value="pcs" className="text-xs">
-                      PCS Nepali
-                    </SelectItem>
+                  <SelectContent position="popper" align="start" size="compact">
+                    <SelectItem value="preeti">Preeti</SelectItem>
+                    <SelectItem value="kantipur">Kantipur</SelectItem>
+                    <SelectItem value="pcs">PCS Nepali</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -241,10 +236,7 @@ export function PreetiUnicodeView() {
           {/* Source pane */}
           <section aria-label={`${sourceLabel} input`} className="flex min-h-0 flex-col">
             <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-4">
-              <Label
-                htmlFor="preeti-unicode-input"
-                className="text-xs font-medium text-muted-foreground"
-              >
+              <Label htmlFor="preeti-unicode-input" size="sm" tone="muted">
                 {sourceLabel}
               </Label>
               <div className="flex items-center gap-1">
@@ -305,10 +297,7 @@ export function PreetiUnicodeView() {
             className="flex min-h-0 flex-col bg-muted/10"
           >
             <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-4">
-              <Label
-                htmlFor="preeti-unicode-output"
-                className="text-xs font-medium text-muted-foreground"
-              >
+              <Label htmlFor="preeti-unicode-output" size="sm" tone="muted">
                 {targetLabel}
               </Label>
               <div className="flex items-center gap-1.5">

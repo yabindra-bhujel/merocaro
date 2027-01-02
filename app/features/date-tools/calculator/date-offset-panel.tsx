@@ -99,10 +99,7 @@ export function DateOffsetPanel({
         <div className="mx-auto grid max-w-5xl gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-stretch">
           <div className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4">
             <div className="flex h-6 items-center justify-between gap-2">
-              <Label
-                htmlFor="offset-base-date"
-                className="text-xs font-medium text-muted-foreground"
-              >
+              <Label htmlFor="offset-base-date" size="sm" tone="muted">
                 Start Date
               </Label>
               <div className="flex items-center gap-1.5">
@@ -153,7 +150,7 @@ export function DateOffsetPanel({
 
           <div className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4">
             <div className="flex h-6 items-center justify-between gap-2">
-              <Label htmlFor="offset-amount" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="offset-amount" size="sm" tone="muted">
                 Offset
               </Label>
               <SegmentedToggle

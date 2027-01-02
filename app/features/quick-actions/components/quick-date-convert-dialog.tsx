@@ -127,7 +127,7 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="quick-convert-ad" className="text-xs">
+            <Label htmlFor="quick-convert-ad" size="sm">
               AD date (YYYY-MM-DD)
             </Label>
             <div className="flex items-center gap-2">
@@ -157,7 +157,7 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="quick-convert-bs" className="text-xs">
+            <Label htmlFor="quick-convert-bs" size="sm">
               BS date (YYYY-MM-DD)
             </Label>
             <div className="flex items-center gap-2">

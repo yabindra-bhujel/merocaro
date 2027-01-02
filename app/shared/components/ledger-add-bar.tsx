@@ -42,7 +42,7 @@ export function LedgerAddField({ label, htmlFor, className, children }: LedgerAd
   return (
     <div className={cn("flex flex-col gap-1", className)}>
       {htmlFor ? (
-        <Label htmlFor={htmlFor} className="text-[11px] text-muted-foreground">
+        <Label htmlFor={htmlFor} size="xs" tone="muted">
           {label}
         </Label>
       ) : (
