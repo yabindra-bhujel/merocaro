@@ -7,6 +7,7 @@ interface UseCalendarShortcutsOptions {
   onToday: () => void;
   onPrevious: () => void;
   onNext: () => void;
+  disabled?: boolean;
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -23,8 +24,13 @@ export function useCalendarShortcuts({
   onToday,
   onPrevious,
   onNext,
+  disabled = false,
 }: UseCalendarShortcutsOptions) {
   useEffect(() => {
+    if (disabled) {
+      return;
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) {
         return;
@@ -55,5 +61,5 @@ export function useCalendarShortcuts({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onViewChange, onToday, onPrevious, onNext]);
+  }, [onViewChange, onToday, onPrevious, onNext, disabled]);
 }

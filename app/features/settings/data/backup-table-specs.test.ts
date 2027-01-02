@@ -17,6 +17,7 @@ describe("BACKUP_TABLE_SPECS", () => {
       "rent_charges",
       "business_documents",
       "invoice_sender_profile",
+      "calendar_personal_events",
     ]);
 
     for (const spec of BACKUP_TABLE_SPECS) {

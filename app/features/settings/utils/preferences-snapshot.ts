@@ -1,5 +1,6 @@
 import { CALENDAR_SYSTEM_STORAGE_KEY } from "~/lib/nepali-date";
 import {
+  CALENDAR_LAYERS_STORAGE_KEY,
   CALENDAR_VIEW_STORAGE_KEY,
   HIDDEN_NAV_STORAGE_KEY,
   notifyPreferencesChanged,
@@ -13,6 +14,7 @@ const ALLOWED_PREFERENCE_KEYS = [
   NUMBER_FORMAT_STORAGE_KEY,
   CALENDAR_SYSTEM_STORAGE_KEY,
   CALENDAR_VIEW_STORAGE_KEY,
+  CALENDAR_LAYERS_STORAGE_KEY,
 ] as const;
 
 export function readPreferencesSnapshot(): Record<string, string> {

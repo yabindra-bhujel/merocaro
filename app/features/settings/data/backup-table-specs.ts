@@ -30,6 +30,10 @@ import {
   RECURRING_COLUMNS_SQL,
   RECURRING_LOG_COLUMNS_SQL,
 } from "~/features/finance/budget/recurring/data/recurring-schema";
+import {
+  CALENDAR_EVENT_COLUMNS_SQL,
+  CREATE_CALENDAR_EVENTS_TABLE_SQL,
+} from "~/features/date-tools/calendar/data/calendar-event-schema";
 import { CREATE_NOTES_TABLE_SQL, NOTE_COLUMNS_SQL } from "~/features/notes/data/note-schema";
 import { splitSqlColumns, type BackupTableSpec } from "~/lib/db/backup";
 
@@ -97,5 +101,10 @@ export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
     name: "invoice_sender_profile",
     columns: splitSqlColumns(INVOICE_SENDER_PROFILE_COLUMNS_SQL),
     createSql: CREATE_INVOICE_SENDER_PROFILE_TABLE_SQL,
+  },
+  {
+    name: "calendar_personal_events",
+    columns: splitSqlColumns(CALENDAR_EVENT_COLUMNS_SQL),
+    createSql: CREATE_CALENDAR_EVENTS_TABLE_SQL,
   },
 ];
