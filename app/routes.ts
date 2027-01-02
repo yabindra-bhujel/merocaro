@@ -20,6 +20,8 @@ export default [
     route("rent", "routes/rent.tsx"),
     route("notes", "routes/notes.tsx"),
     route("notes/:noteId", "routes/note-detail.tsx"),
+    route("tools/preeti-unicode", "routes/tools-preeti-unicode.tsx"),
+    route("tools/number-to-words", "routes/tools-number-to-words.tsx"),
     route("settings", "routes/settings.tsx"),
     route("about", "routes/about.tsx"),
   ]),

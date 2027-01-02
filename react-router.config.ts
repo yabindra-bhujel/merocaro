@@ -20,6 +20,8 @@ export default {
     "/invoices",
     "/rent",
     "/notes",
+    "/tools/preeti-unicode",
+    "/tools/number-to-words",
     "/settings",
     "/about",
   ],
