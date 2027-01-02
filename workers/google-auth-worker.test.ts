@@ -13,6 +13,8 @@ function createEnv(overrides: Partial<Env> = {}): Env {
   };
 }
 
+const VALID_VERIFIER = "a".repeat(43);
+
 describe("google-auth-worker", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -26,7 +28,7 @@ describe("google-auth-worker", () => {
     expect(env.ASSETS.fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("exchanges auth code and sets HttpOnly Secure refresh_token cookie", async () => {
+  it("exchanges auth code and sets HttpOnly Secure SameSite=Strict refresh_token cookie", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -42,10 +44,14 @@ describe("google-auth-worker", () => {
     const res = await worker.fetch(
       new Request("https://merocaro.com/api/auth/google/exchange", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "https://merocaro.com",
+        },
         body: JSON.stringify({
           code: "auth-code",
           redirectUri: "https://merocaro.com/settings",
+          codeVerifier: VALID_VERIFIER,
         }),
       }),
       env,
@@ -58,6 +64,11 @@ describe("google-auth-worker", () => {
     expect(cookie).toContain("merocaro_gdrive_rt=ref-456");
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("Secure");
+    expect(cookie).toContain("SameSite=Strict");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(res.headers.get("Referrer-Policy")).toBe("no-referrer");
+    expect(res.headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
   });
 
   it("forwards PKCE code_verifier during exchange", async () => {
@@ -75,7 +86,7 @@ describe("google-auth-worker", () => {
         body: JSON.stringify({
           code: "auth-code",
           redirectUri: "https://merocaro.com/settings",
-          codeVerifier: "verifier-xyz",
+          codeVerifier: VALID_VERIFIER,
         }),
       }),
       env,
@@ -83,20 +94,58 @@ describe("google-auth-worker", () => {
 
     expect(res.status).toBe(200);
     const [, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-    expect(String(init.body)).toContain("code_verifier=verifier-xyz");
+    expect(String(init.body)).toContain(`code_verifier=${VALID_VERIFIER}`);
   });
 
-  it("rejects cross-origin POST requests", async () => {
+  it("rejects exchange when PKCE codeVerifier is missing or too short", async () => {
     const env = createEnv();
     const res = await worker.fetch(
+      new Request("https://merocaro.com/api/auth/google/exchange", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: "https://merocaro.com" },
+        body: JSON.stringify({
+          code: "auth-code",
+          redirectUri: "https://merocaro.com/settings",
+          codeVerifier: "too-short",
+        }),
+      }),
+      env,
+    );
+
+    expect(res.status).toBe(400);
+  });
+
+  it("rejects cross-origin, missing-Origin, and cross-site Sec-Fetch-Site POST requests", async () => {
+    const env = createEnv();
+
+    const crossOrigin = await worker.fetch(
       new Request("https://merocaro.com/api/auth/google/refresh", {
         method: "POST",
         headers: { Origin: "https://evil.example" },
       }),
       env,
     );
+    expect(crossOrigin.status).toBe(403);
 
-    expect(res.status).toBe(403);
+    const missingOrigin = await worker.fetch(
+      new Request("https://merocaro.com/api/auth/google/refresh", {
+        method: "POST",
+      }),
+      env,
+    );
+    expect(missingOrigin.status).toBe(403);
+
+    const crossSiteFetch = await worker.fetch(
+      new Request("https://merocaro.com/api/auth/google/refresh", {
+        method: "POST",
+        headers: {
+          Origin: "https://merocaro.com",
+          "Sec-Fetch-Site": "cross-site",
+        },
+      }),
+      env,
+    );
+    expect(crossSiteFetch.status).toBe(403);
   });
 
   it("rejects exchange when redirectUri path is not /settings", async () => {
@@ -104,10 +153,11 @@ describe("google-auth-worker", () => {
     const res = await worker.fetch(
       new Request("https://merocaro.com/api/auth/google/exchange", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Origin: "https://merocaro.com" },
         body: JSON.stringify({
           code: "auth-code",
           redirectUri: "https://merocaro.com/other",
+          codeVerifier: VALID_VERIFIER,
         }),
       }),
       env,
@@ -121,10 +171,11 @@ describe("google-auth-worker", () => {
     const res = await worker.fetch(
       new Request("https://merocaro.com/api/auth/google/exchange", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Origin: "https://merocaro.com" },
         body: JSON.stringify({
           code: "auth-code",
           redirectUri: "https://evil.example/settings",
+          codeVerifier: VALID_VERIFIER,
         }),
       }),
       env,
@@ -144,7 +195,10 @@ describe("google-auth-worker", () => {
     const res = await worker.fetch(
       new Request("https://merocaro.com/api/auth/google/refresh", {
         method: "POST",
-        headers: { Cookie: "merocaro_gdrive_rt=ref-456" },
+        headers: {
+          Origin: "https://merocaro.com",
+          Cookie: "merocaro_gdrive_rt=ref-456",
+        },
       }),
       env,
     );
@@ -153,30 +207,74 @@ describe("google-auth-worker", () => {
     expect(await res.json()).toEqual({ accessToken: "acc-new", expiresIn: 3600 });
   });
 
-  it("returns 401 when refresh cookie is missing", async () => {
+  it("returns 401 when refresh cookie is missing or malformed", async () => {
+    const env = createEnv();
+    const missing = await worker.fetch(
+      new Request("https://merocaro.com/api/auth/google/refresh", {
+        method: "POST",
+        headers: { Origin: "https://merocaro.com" },
+      }),
+      env,
+    );
+    expect(missing.status).toBe(401);
+
+    const malformed = await worker.fetch(
+      new Request("https://merocaro.com/api/auth/google/refresh", {
+        method: "POST",
+        headers: {
+          Origin: "https://merocaro.com",
+          Cookie: "merocaro_gdrive_rt=%E0%A4%A",
+        },
+      }),
+      env,
+    );
+    expect(malformed.status).toBe(401);
+  });
+
+  it("preserves refresh cookie and returns 502 on upstream Google 5xx errors", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ error: "temporarily_unavailable" }), { status: 503 }),
+    );
+
     const env = createEnv();
     const res = await worker.fetch(
       new Request("https://merocaro.com/api/auth/google/refresh", {
         method: "POST",
+        headers: {
+          Origin: "https://merocaro.com",
+          Cookie: "merocaro_gdrive_rt=ref-456",
+        },
       }),
       env,
     );
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(502);
+    expect(res.headers.get("Set-Cookie")).toBeNull();
   });
 
-  it("clears cookie on logout", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 200 }));
+  it("revokes refresh token in POST body (not query string) and clears cookie on logout", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response("", { status: 200 }));
     const env = createEnv();
     const res = await worker.fetch(
       new Request("https://merocaro.com/api/auth/google/logout", {
         method: "POST",
-        headers: { Cookie: "merocaro_gdrive_rt=ref-456" },
+        headers: {
+          Origin: "https://merocaro.com",
+          Cookie: "merocaro_gdrive_rt=ref-456",
+        },
       }),
       env,
     );
 
     expect(res.status).toBe(200);
     expect(res.headers.get("Set-Cookie")).toContain("Max-Age=0");
+    expect(res.headers.get("Set-Cookie")).toContain("SameSite=Strict");
+    const [revokeUrl, revokeInit] = fetchSpy.mock.calls[0] as [string, RequestInit];
+    expect(revokeUrl).toBe("https://oauth2.googleapis.com/revoke");
+    expect(revokeUrl).not.toContain("ref-456");
+    expect(revokeInit.method).toBe("POST");
+    expect(String(revokeInit.body)).toBe("token=ref-456");
   });
 });

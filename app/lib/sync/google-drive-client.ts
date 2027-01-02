@@ -168,6 +168,16 @@ function buildMultipartBody(
   ].join("\r\n");
 }
 
+function createMultipartBoundary(): string {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    return `merocaro_${hex}`;
+  }
+  return `merocaro_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
+}
+
 export async function uploadSyncFile(
   accessToken: string,
   contentJson: string,
@@ -175,7 +185,7 @@ export async function uploadSyncFile(
   existingFileId?: string | null,
   fetchImpl: FetchLike = defaultFetch(),
 ): Promise<DriveFileMeta> {
-  const boundary = "merocaro_drive_sync_boundary";
+  const boundary = createMultipartBoundary();
   const metadata = existingFileId
     ? { name: GOOGLE_DRIVE_SYNC_FILENAME }
     : { name: GOOGLE_DRIVE_SYNC_FILENAME, parents: [folderId] };

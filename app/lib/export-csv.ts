@@ -1,10 +1,16 @@
 import { downloadTextFile } from "~/lib/download";
 
+const FORMULA_TRIGGER_RE = /^[\t\r]|^[ \t]*[=+\-@]/;
+const PLAIN_NEGATIVE_NUMBER_RE = /^-\d+(?:\.\d+)?$/;
+
 export function escapeCsvCell(value: string | number | boolean | null | undefined): string {
   if (value === null || value === undefined) {
     return "";
   }
-  const text = String(value);
+  const raw = String(value);
+  // Prefix spreadsheet formula triggers with a single quote to mitigate CSV injection in Excel/Sheets.
+  const text =
+    FORMULA_TRIGGER_RE.test(raw) && !PLAIN_NEGATIVE_NUMBER_RE.test(raw) ? `'${raw}` : raw;
   if (/[",\n\r]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }

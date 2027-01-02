@@ -2,6 +2,7 @@ import type { SqlDatabase, SqlParam } from "./database";
 
 export const BACKUP_FORMAT = "merocaro-backup";
 export const BACKUP_VERSION = 1;
+export const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
 
 export interface BackupTableSpec {
   readonly name: string;
@@ -110,6 +111,10 @@ export function parseAndValidateBackup(
   rawJson: string,
   tableSpecs: readonly BackupTableSpec[],
 ): MerocaroBackup {
+  if (rawJson.length > MAX_BACKUP_BYTES) {
+    throw new Error("Backup file is too large.");
+  }
+
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawJson);
@@ -168,26 +173,36 @@ export async function importBackup(
   tableSpecs: readonly BackupTableSpec[],
   backup: MerocaroBackup,
 ): Promise<BackupImportSummary> {
+  for (const spec of tableSpecs) {
+    await database.exec(spec.createSql);
+  }
+
   let tablesRestored = 0;
   let rowsRestored = 0;
 
-  for (const spec of tableSpecs) {
-    await database.exec(spec.createSql);
-    const rows = backup.tables[spec.name];
-    if (!rows || rows.length === 0) {
-      continue;
-    }
+  await database.exec("BEGIN");
+  try {
+    for (const spec of tableSpecs) {
+      const rows = backup.tables[spec.name];
+      if (!rows || rows.length === 0) {
+        continue;
+      }
 
-    const columnsSql = spec.columns.join(", ");
-    const placeholders = spec.columns.map(() => "?").join(", ");
-    const insertSql = `INSERT OR REPLACE INTO ${spec.name} (${columnsSql}) VALUES (${placeholders})`;
+      const columnsSql = spec.columns.join(", ");
+      const placeholders = spec.columns.map(() => "?").join(", ");
+      const insertSql = `INSERT OR REPLACE INTO ${spec.name} (${columnsSql}) VALUES (${placeholders})`;
 
-    for (const row of rows) {
-      const bind = spec.columns.map((col) => row[col] ?? null);
-      await database.exec(insertSql, bind);
-      rowsRestored++;
+      for (const row of rows) {
+        const bind = spec.columns.map((col) => row[col] ?? null);
+        await database.exec(insertSql, bind);
+        rowsRestored++;
+      }
+      tablesRestored++;
     }
-    tablesRestored++;
+    await database.exec("COMMIT");
+  } catch (error) {
+    await database.exec("ROLLBACK").catch(() => {});
+    throw error;
   }
 
   return { tablesRestored, rowsRestored };

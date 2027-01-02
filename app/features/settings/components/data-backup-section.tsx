@@ -9,6 +9,7 @@ import {
   downloadBackupFile,
   exportBackup,
   importBackup,
+  MAX_BACKUP_BYTES,
   parseAndValidateBackup,
 } from "~/lib/db/backup";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
@@ -96,6 +97,9 @@ export function DataBackupSection() {
     setIsBusy(true);
     setBackupStatus(null);
     try {
+      if (file.size > MAX_BACKUP_BYTES) {
+        throw new Error("Backup file is too large (max 25 MB).");
+      }
       const text = await file.text();
       const backup = parseAndValidateBackup(text, BACKUP_TABLE_SPECS);
       const summary = await importBackup(getLocalDatabase(), BACKUP_TABLE_SPECS, backup);

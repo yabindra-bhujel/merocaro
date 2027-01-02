@@ -68,4 +68,20 @@ describe("NoteMarkdownPreview", () => {
     rerender(<NoteMarkdownPreview content="   " />);
     expect(screen.getByText("Nothing written yet.")).toBeVisible();
   });
+
+  it("only renders https images with no-referrer policy and blocks http/mailto images", () => {
+    const markdown = [
+      "![Safe](https://example.com/ok.png)",
+      "![Http](http://example.com/insecure.png)",
+      "![Mailto](mailto:test@example.com)",
+    ].join("\n\n");
+
+    render(<NoteMarkdownPreview content={markdown} />);
+
+    const safeImg = screen.getByRole("img", { name: "Safe" });
+    expect(safeImg).toHaveAttribute("src", "https://example.com/ok.png");
+    expect(safeImg).toHaveAttribute("referrerpolicy", "no-referrer");
+    expect(screen.queryByRole("img", { name: "Http" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Mailto" })).not.toBeInTheDocument();
+  });
 });
