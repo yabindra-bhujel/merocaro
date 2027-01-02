@@ -16,7 +16,8 @@ import type {
 import { buildCalendarOverlays, listVisibleRecurringPeriodKeys } from "../utils/calendar-overlays";
 import { getDisplayYear } from "../utils/nepali-calendar";
 import { readSavedCalendarLayers, saveCalendarLayers } from "../utils/view-preference";
-import { CalendarDayPanel } from "./calendar-day-panel";
+import { CalendarCashStrip } from "./calendar-cash-strip";
+import { CalendarDayPanel, type DayPanelTab } from "./calendar-day-panel";
 import { CalendarEventDialog } from "./calendar-event-dialog";
 import { CalendarGrid } from "./calendar-grid";
 import { CalendarStatusBar } from "./calendar-status-bar";
@@ -52,6 +53,7 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
   const [layers, setLayers] = useState<CalendarLayerVisibility>(() => readSavedCalendarLayers());
   const [isDesktopPanelOpen, setIsDesktopPanelOpen] = useState(true);
   const [isAgendaSheetOpen, setIsAgendaSheetOpen] = useState(false);
+  const [panelTab, setPanelTab] = useState<DayPanelTab>("day");
   const [eventDialogOpen, setEventDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -95,7 +97,7 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
     removePersonalEvent,
   } = useCalendarData(visiblePeriodKeys, repositories);
 
-  const { itemsByDate, summary } = useMemo(
+  const { itemsByDate, upcomingItems, monthMoneyItems, summary } = useMemo(
     () =>
       buildCalendarOverlays({
         cells: activeCells,
@@ -145,10 +147,20 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
   const handleMobileSelectDate = useCallback(
     (date: string) => {
       setSelectedDate(date);
+      setPanelTab("day");
       setIsAgendaSheetOpen(true);
     },
     [setSelectedDate],
   );
+
+  const handleOpenMonthCash = useCallback(() => {
+    setPanelTab("month");
+    if (isMobile) {
+      setIsAgendaSheetOpen(true);
+    } else {
+      setIsDesktopPanelOpen(true);
+    }
+  }, [isMobile]);
 
   const activeYear = getDisplayYear(anchorDate, calendarSystem);
   const showSidePanel = view !== "year" && isDesktopPanelOpen;
@@ -157,11 +169,15 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
     selectedDate,
     calendarSystem,
     items: selectedDayItems,
+    monthMoneyItems,
     showHolidays: layers.holidays,
     summary,
     numberFormat,
     canManageEvents,
     error: actionError ?? error,
+    activeTab: panelTab,
+    onActiveTabChange: setPanelTab,
+    onSelectDate: setSelectedDate,
     onAddEvent: handleOpenCreateEvent,
     onEditEvent: handleOpenEditEvent,
     onDeleteEvent: (id: string) => void handleDeleteEvent(id),
@@ -193,6 +209,15 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
         }}
       />
 
+      {view !== "year" ? (
+        <CalendarCashStrip
+          summary={summary}
+          numberFormat={numberFormat}
+          upcomingCount={upcomingItems.length}
+          onOpenMonthCash={handleOpenMonthCash}
+        />
+      ) : null}
+
       {view === "year" ? (
         <CalendarYearView
           year={activeYear}
@@ -223,6 +248,7 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
                 onSelectDate={setSelectedDate}
                 itemsByDate={itemsByDate}
                 showHolidays={layers.holidays}
+                numberFormat={numberFormat}
               />
             )}
           </div>

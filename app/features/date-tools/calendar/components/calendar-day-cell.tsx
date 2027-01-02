@@ -1,3 +1,4 @@
+import type { CurrencyNumberFormat } from "~/lib/currency";
 import { cn } from "~/lib/utils";
 
 import type {
@@ -6,6 +7,7 @@ import type {
   CalendarOverlayTone,
   CalendarSystem,
 } from "../types";
+import { formatCompactCash, summarizeDayCashFlow } from "../utils/calendar-overlays";
 import { getCellTone } from "../utils/day-tone";
 
 const MAX_VISIBLE_CHIPS = 2;
@@ -36,6 +38,7 @@ interface CalendarDayCellProps {
   onSelectDate: (date: string) => void;
   items?: readonly CalendarOverlayItem[];
   showHolidays?: boolean;
+  numberFormat?: CurrencyNumberFormat;
 }
 
 export function CalendarDayCell({
@@ -45,6 +48,7 @@ export function CalendarDayCell({
   onSelectDate,
   items = [],
   showHolidays = true,
+  numberFormat = "nepal",
 }: CalendarDayCellProps) {
   const activeHoliday = showHolidays ? cell.holiday : undefined;
   const tone = getCellTone(cell.weekday, activeHoliday, calendarSystem);
@@ -80,6 +84,8 @@ export function CalendarDayCell({
   const visibleChips = items.slice(0, MAX_VISIBLE_CHIPS);
   const overflowCount = Math.max(0, items.length - MAX_VISIBLE_CHIPS);
   const visibleDots = items.slice(0, MAX_VISIBLE_DOTS);
+  const dayCash = summarizeDayCashFlow(items);
+  const hasDayCash = dayCash.inflow > 0 || dayCash.outflow > 0;
 
   return (
     <button
@@ -149,6 +155,25 @@ export function CalendarDayCell({
             </div>
 
             <div className="hidden min-w-0 flex-col gap-0.5 sm:flex">
+              {hasDayCash ? (
+                <div
+                  className={cn(
+                    "flex flex-wrap items-center gap-x-1.5 px-0.5 font-mono text-[10px] font-semibold tabular-nums",
+                    !cell.inCurrentMonth && "opacity-55",
+                  )}
+                >
+                  {dayCash.inflow > 0 ? (
+                    <span className="text-emerald-700 dark:text-emerald-400">
+                      {formatCompactCash(dayCash.inflow, "in", numberFormat)}
+                    </span>
+                  ) : null}
+                  {dayCash.outflow > 0 ? (
+                    <span className="text-rose-700 dark:text-rose-400">
+                      {formatCompactCash(dayCash.outflow, "out", numberFormat)}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
               {visibleChips.map((item) => (
                 <span
                   key={item.id}

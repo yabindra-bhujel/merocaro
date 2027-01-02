@@ -64,13 +64,29 @@ export interface CalendarOverlayItem {
   personalEvent?: CalendarEvent;
 }
 
+export interface CalendarDayCashFlow {
+  inflow: number;
+  outflow: number;
+  net: number;
+}
+
 export interface CalendarMonthMoneySummary {
   recurringTotal: number;
+  recurringDueTotal: number;
   recurringCount: number;
   invoiceDueTotal: number;
   invoiceDueCount: number;
   invoiceOverdueCount: number;
   rentUnpaidTotal: number;
   rentDueCount: number;
+  rentOverdueCount: number;
+  expectedInTotal: number;
+  expectedOutTotal: number;
+  netCashFlow: number;
+  totalInflow: number;
+  totalOutflow: number;
+  totalNetCashFlow: number;
+  moneyItemCount: number;
+  overdueCount: number;
   personalCount: number;
 }

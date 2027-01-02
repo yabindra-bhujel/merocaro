@@ -187,12 +187,23 @@ describe("CalendarView", () => {
     const dec15Button = await screen.findByRole("button", { name: "2026-12-15, 3 items" });
     await user.click(dec15Button);
 
-    // Side panel displays all 3 money items and month summary
+    // Cash strip and side panel display net cash flow summary and This month tab
+    expect(screen.getByLabelText("Month cash flow summary")).toBeVisible();
     expect(screen.getByText("Month money overview")).toBeVisible();
-    expect(screen.getByText("1 overdue")).toBeVisible();
+    expect(screen.getAllByText("2 overdue").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Net flow")).toBeVisible();
     expect(screen.getAllByText("Himalaya Studio").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("Flat 3B").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Internet Bill")).toBeVisible();
+
+    // Switch to This month tab and jump back to a date on click
+    await user.click(screen.getByRole("button", { name: "This month (3)" }));
+    expect(screen.getByRole("list", { name: "This month money items" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Internet Bill/i }));
+    expect(screen.getByRole("button", { name: "Selected day" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
     // Add a personal event via toolbar button
     await user.click(screen.getByRole("button", { name: "Add personal event" }));
