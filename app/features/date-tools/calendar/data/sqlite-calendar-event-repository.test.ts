@@ -136,10 +136,21 @@ describe("createSqliteCalendarEventRepository", () => {
     expect(listed[0].id).toBe(created.id);
 
     await repo.removeEvent(created.id);
-    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM calendar_personal_events");
-    expect(fake.execCalls.at(-1)?.bind).toEqual([created.id]);
+    const deleteCall = fake.execCalls.find((call) =>
+      call.sql.includes("DELETE FROM calendar_personal_events"),
+    );
+    expect(deleteCall?.bind).toEqual([created.id]);
+    expect(fake.execCalls.at(-1)?.sql).toContain("INSERT OR REPLACE INTO sync_tombstones");
+    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([
+      "calendar_personal_events",
+      JSON.stringify([created.id]),
+    ]);
 
-    expect(fake.execCalls.filter((call) => call.sql.includes("CREATE TABLE"))).toHaveLength(1);
+    expect(
+      fake.execCalls.filter((call) =>
+        call.sql.includes("CREATE TABLE IF NOT EXISTS calendar_personal_events"),
+      ),
+    ).toHaveLength(1);
   });
 
   it("throws when updating a non-existent event", async () => {

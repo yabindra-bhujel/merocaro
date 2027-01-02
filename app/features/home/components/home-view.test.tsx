@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { CalendarEventRepository } from "~/features/date-tools/calendar/data/calendar-event-repository";
 import type { BudgetRepository } from "~/features/finance/budget/data/budget-repository";
 import type { HisabRepository } from "~/features/finance/budget/hisab/data/hisab-repository";
 import type { InvoiceRepository } from "~/features/billing/invoicing/data/invoice-repository";
@@ -224,5 +225,60 @@ describe("HomeView", () => {
 
     expect(await screen.findByText("Some workspace data could not be loaded")).toBeVisible();
     expect(screen.getByText("Rs. 600 left")).toBeVisible();
+  });
+
+  it("renders upcoming personal calendar events and hides them when Calendar is hidden", async () => {
+    const calendarEventRepository: CalendarEventRepository = {
+      listEvents: async () => [
+        {
+          id: "ev-1",
+          title: "Mom Birthday",
+          kind: "birthday",
+          calendarSystem: "ad",
+          year: 1970,
+          month: 1,
+          day: 4,
+          recurrence: "yearly",
+          note: "",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      createEvent: unused,
+      updateEvent: unused,
+      removeEvent: unused,
+    };
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <HomeView
+          invoiceRepository={createInvoiceRepository([])}
+          budgetRepository={createBudgetRepository()}
+          hisabRepository={createHisabRepository()}
+          calendarEventRepository={calendarEventRepository}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Mom Birthday")).toBeVisible();
+    expect(screen.getByText("Birthday")).toBeVisible();
+    expect(screen.getByRole("link", { name: /Mom Birthday/ })).toHaveAttribute("href", "/calendar");
+
+    unmount();
+
+    window.localStorage.setItem(HIDDEN_NAV_STORAGE_KEY, JSON.stringify(["calendar"]));
+    render(
+      <MemoryRouter>
+        <HomeView
+          invoiceRepository={createInvoiceRepository([])}
+          budgetRepository={createBudgetRepository()}
+          hisabRepository={createHisabRepository()}
+          calendarEventRepository={calendarEventRepository}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Rs. 600 left")).toBeVisible();
+    expect(screen.queryByText("Mom Birthday")).not.toBeInTheDocument();
   });
 });

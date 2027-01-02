@@ -1,5 +1,6 @@
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
+import { clearTombstone, recordTombstones, type TombstoneEntry } from "~/lib/db/tombstones";
 
 import { normalizeNonNegativeAmount } from "../../utils/budget-format";
 import type { RecurringItem, RecurringItemInput } from "../types";
@@ -87,8 +88,21 @@ export function createSqliteRecurringRepository(
 
     async removeItem(id: string): Promise<void> {
       await ensureSchema();
+      const appliedLogs = await database.query<{ period_key: string }>(
+        `SELECT period_key FROM budget_recurring_logs WHERE recurring_id = ?`,
+        [id],
+      );
       await database.exec(`DELETE FROM budget_recurring_items WHERE id = ?`, [id]);
       await database.exec(`DELETE FROM budget_recurring_logs WHERE recurring_id = ?`, [id]);
+
+      const tombstones: TombstoneEntry[] = [
+        { tableName: "budget_recurring_items", primaryKeyValues: [id] },
+        ...appliedLogs.map((row) => ({
+          tableName: "budget_recurring_logs",
+          primaryKeyValues: [id, row.period_key],
+        })),
+      ];
+      await recordTombstones(database, tombstones);
     },
 
     async listAppliedIds(periodKey: string): Promise<string[]> {
@@ -107,6 +121,7 @@ export function createSqliteRecurringRepository(
          VALUES (?, ?, ?)`,
         [recurringId, periodKey, new Date().toISOString()],
       );
+      await clearTombstone(database, "budget_recurring_logs", [recurringId, periodKey]);
     },
   };
 }

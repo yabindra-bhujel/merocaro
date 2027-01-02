@@ -1,5 +1,6 @@
 import { createSchemaInitializer, type SqlDatabase } from "~/lib/db/database";
 import { getLocalDatabase } from "~/lib/db/sqlite-client";
+import { recordTombstone, recordTombstones, type TombstoneEntry } from "~/lib/db/tombstones";
 
 import { normalizeNonNegativeAmount } from "~/lib/currency";
 import type {
@@ -173,11 +174,26 @@ export function createSqliteRentRepository(
 
     async removeTenancy(id: string): Promise<void> {
       await ensureSchema();
+      const chargeRows = await database.query<{ id: string }>(
+        `SELECT id FROM rent_charges WHERE tenancy_id = ?`,
+        [id],
+      );
+      const paymentRows = await database.query<{ id: string }>(
+        `SELECT id FROM rent_payments WHERE tenancy_id = ?`,
+        [id],
+      );
+      const tombstones: TombstoneEntry[] = [
+        ...chargeRows.map((row) => ({ tableName: "rent_charges", primaryKeyValues: [row.id] })),
+        ...paymentRows.map((row) => ({ tableName: "rent_payments", primaryKeyValues: [row.id] })),
+        { tableName: "rent_tenancies", primaryKeyValues: [id] },
+      ];
+
       await database.exec("BEGIN");
       try {
         await database.exec(`DELETE FROM rent_charges WHERE tenancy_id = ?`, [id]);
         await database.exec(`DELETE FROM rent_payments WHERE tenancy_id = ?`, [id]);
         await database.exec(`DELETE FROM rent_tenancies WHERE id = ?`, [id]);
+        await recordTombstones(database, tombstones);
         await database.exec("COMMIT");
       } catch (error) {
         await database.exec("ROLLBACK").catch(() => {});
@@ -242,6 +258,7 @@ export function createSqliteRentRepository(
     async removePayment(id: string): Promise<void> {
       await ensureSchema();
       await database.exec(`DELETE FROM rent_payments WHERE id = ?`, [id]);
+      await recordTombstone(database, "rent_payments", [id]);
     },
 
     async upsertCharge(input: RentChargeInput): Promise<RentCharge> {
@@ -317,6 +334,7 @@ export function createSqliteRentRepository(
     async removeCharge(id: string): Promise<void> {
       await ensureSchema();
       await database.exec(`DELETE FROM rent_charges WHERE id = ?`, [id]);
+      await recordTombstone(database, "rent_charges", [id]);
     },
   };
 }

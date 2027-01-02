@@ -116,22 +116,41 @@ describe("createSqliteRecurringRepository", () => {
     expect(listed[0].active).toBe(false);
 
     await repo.markApplied(created.id, "bs-2083-09");
-    expect(fake.execCalls.at(-1)?.sql).toContain("INSERT OR IGNORE INTO budget_recurring_logs");
-    expect(fake.execCalls.at(-1)?.bind?.slice(0, 2)).toEqual([created.id, "bs-2083-09"]);
+    const markCall = fake.execCalls.find((call) =>
+      call.sql.includes("INSERT OR IGNORE INTO budget_recurring_logs"),
+    );
+    expect(markCall?.bind?.slice(0, 2)).toEqual([created.id, "bs-2083-09"]);
+    expect(fake.execCalls.at(-1)?.sql).toContain("DELETE FROM sync_tombstones");
 
     fake.setQueryHandler(async () => [{ recurring_id: created.id }]);
     const appliedIds = await repo.listAppliedIds("bs-2083-09");
     expect(appliedIds).toEqual([created.id]);
     expect(fake.queryCalls.at(-1)?.bind).toEqual(["bs-2083-09"]);
 
+    fake.setQueryHandler(async () => [{ period_key: "bs-2083-09" }]);
     await repo.removeItem(created.id);
-    const deleteCalls = fake.execCalls.slice(-2);
-    expect(deleteCalls[0].sql).toContain("DELETE FROM budget_recurring_items");
-    expect(deleteCalls[0].bind).toEqual([created.id]);
-    expect(deleteCalls[1].sql).toContain("DELETE FROM budget_recurring_logs");
-    expect(deleteCalls[1].bind).toEqual([created.id]);
+    const deleteItemCall = fake.execCalls.find((call) =>
+      call.sql.includes("DELETE FROM budget_recurring_items"),
+    );
+    const deleteLogsCall = fake.execCalls.find((call) =>
+      call.sql.includes("DELETE FROM budget_recurring_logs"),
+    );
+    expect(deleteItemCall?.bind).toEqual([created.id]);
+    expect(deleteLogsCall?.bind).toEqual([created.id]);
 
-    expect(fake.execCalls.filter((call) => call.sql.includes("CREATE TABLE"))).toHaveLength(1);
+    const tombstoneInserts = fake.execCalls.filter((call) =>
+      call.sql.includes("INSERT OR REPLACE INTO sync_tombstones"),
+    );
+    expect(tombstoneInserts.map((c) => c.bind?.slice(0, 2))).toEqual([
+      ["budget_recurring_items", JSON.stringify([created.id])],
+      ["budget_recurring_logs", JSON.stringify([created.id, "bs-2083-09"])],
+    ]);
+
+    expect(
+      fake.execCalls.filter((call) =>
+        call.sql.includes("CREATE TABLE IF NOT EXISTS budget_recurring_items"),
+      ),
+    ).toHaveLength(1);
   });
 
   it("throws when toggling active status for a missing item", async () => {

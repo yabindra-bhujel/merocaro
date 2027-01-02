@@ -12,6 +12,7 @@ import {
   GOOGLE_DRIVE_SYNC_FILENAME,
   uploadSyncFile,
 } from "~/lib/sync/google-drive-client";
+import { notifyWorkspaceDataChanged } from "~/lib/workspace-events";
 
 import { BACKUP_TABLE_SPECS } from "../data/backup-table-specs";
 import { SYNC_TABLE_KEY_CONFIGS } from "../data/sync-table-configs";
@@ -83,9 +84,12 @@ async function performSync(token: string): Promise<GoogleDriveSyncOutcome> {
       SYNC_TABLE_KEY_CONFIGS,
     );
     mergedBackup = merged;
-    await importBackup(db, BACKUP_TABLE_SPECS, mergedBackup);
+    await importBackup(db, BACKUP_TABLE_SPECS, mergedBackup, { replaceExisting: true });
     restorePreferencesSnapshot(mergedBackup.preferences);
-    summaryText = `Synced ${summary.totalRows} records (${summary.addedFromRemote} added, ${summary.updatedFromRemote} updated from Drive).`;
+    notifyWorkspaceDataChanged();
+    const deletedPart =
+      summary.deletedFromRemote > 0 ? `, ${summary.deletedFromRemote} deleted` : "";
+    summaryText = `Synced ${summary.totalRows} records (${summary.addedFromRemote} added, ${summary.updatedFromRemote} updated${deletedPart} from Drive).`;
   } else {
     let localCount = 0;
     for (const rows of Object.values(localBackup.tables)) {

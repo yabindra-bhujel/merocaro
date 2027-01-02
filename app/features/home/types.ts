@@ -33,8 +33,8 @@ export interface HomeRentSnapshot {
   unpaidCount: number;
 }
 
-export type HomeUpcomingKind = "pay" | "receive";
-export type HomeUpcomingSource = "invoice" | "recurring" | "rent";
+export type HomeUpcomingKind = "pay" | "receive" | "event";
+export type HomeUpcomingSource = "invoice" | "recurring" | "rent" | "calendar";
 
 export interface HomeUpcomingItem {
   id: string;
@@ -42,7 +42,9 @@ export interface HomeUpcomingItem {
   title: string;
   kind: HomeUpcomingKind;
   source: HomeUpcomingSource;
-  amount: number;
+  amount?: number;
+  detail?: string;
+  badge?: string;
   to: string;
 }
 
