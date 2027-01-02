@@ -4,7 +4,7 @@ import remarkGfm from "remark-gfm";
 
 import { cn } from "~/lib/utils";
 
-import { getChecklistLineToIndexMap, isSafeLinkHref } from "../utils/note-helpers";
+import { getChecklistLineToIndexMap, isSafeImageSrc, isSafeLinkHref } from "../utils/note-helpers";
 
 interface NoteMarkdownPreviewProps {
   content: string;
@@ -195,11 +195,16 @@ export const NoteMarkdownPreview = memo(function NoteMarkdownPreview({
       th: ({ children }) => <th className="px-3 py-2">{children}</th>,
       td: ({ children }) => <td className="px-3 py-2 text-foreground">{children}</td>,
       img: ({ src, alt }) => {
-        if (!src || !isSafeLinkHref(src)) {
+        if (!src || !isSafeImageSrc(src)) {
           return null;
         }
         return (
-          <img src={src} alt={alt ?? ""} className="max-w-full rounded-lg border border-border" />
+          <img
+            src={src}
+            alt={alt ?? ""}
+            referrerPolicy="no-referrer"
+            className="max-w-full rounded-lg border border-border"
+          />
         );
       },
     }),

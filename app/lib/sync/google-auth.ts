@@ -3,36 +3,12 @@ import { GOOGLE_DRIVE_FILE_SCOPE } from "./google-drive-client";
 const GOOGLE_OAUTH_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const OAUTH_STATE_STORAGE_KEY = "merocaro.gdrive.oauthState";
 const OAUTH_VERIFIER_STORAGE_KEY = "merocaro.gdrive.pkceVerifier";
-const OAUTH_TOKEN_STORAGE_KEY = "merocaro.gdrive.sessionToken";
 const AUTH_EXCHANGE_ENDPOINT = "/api/auth/google/exchange";
 const AUTH_REFRESH_ENDPOINT = "/api/auth/google/refresh";
 const AUTH_LOGOUT_ENDPOINT = "/api/auth/google/logout";
 
 let cachedToken: string | null = null;
 let cachedExpiresAt = 0;
-
-function readSessionToken(): { token: string; expiresAt: number } | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  try {
-    const raw = window.sessionStorage.getItem(OAUTH_TOKEN_STORAGE_KEY);
-    if (!raw) {
-      return null;
-    }
-    const parsed = JSON.parse(raw) as { token?: unknown; expiresAt?: unknown };
-    if (typeof parsed.token !== "string" || typeof parsed.expiresAt !== "number") {
-      return null;
-    }
-    if (Date.now() >= parsed.expiresAt) {
-      window.sessionStorage.removeItem(OAUTH_TOKEN_STORAGE_KEY);
-      return null;
-    }
-    return { token: parsed.token, expiresAt: parsed.expiresAt };
-  } catch {
-    return null;
-  }
-}
 
 export function getGoogleClientId(): string {
   const value = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -55,45 +31,19 @@ export function getCachedGoogleAccessToken(): string | null {
     return cachedToken;
   }
 
-  const stored = readSessionToken();
-  if (!stored) {
-    cachedToken = null;
-    cachedExpiresAt = 0;
-    return null;
-  }
-
-  cachedToken = stored.token;
-  cachedExpiresAt = stored.expiresAt;
-  return cachedToken;
+  cachedToken = null;
+  cachedExpiresAt = 0;
+  return null;
 }
 
 export function setCachedGoogleAccessToken(token: string, expiresInSec = 3600): void {
   cachedToken = token;
   cachedExpiresAt = Date.now() + Math.max(60, expiresInSec - 60) * 1000;
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    window.sessionStorage.setItem(
-      OAUTH_TOKEN_STORAGE_KEY,
-      JSON.stringify({ token: cachedToken, expiresAt: cachedExpiresAt }),
-    );
-  } catch {
-    // Ignore storage write errors.
-  }
 }
 
 export function clearCachedGoogleAccessToken(): void {
   cachedToken = null;
   cachedExpiresAt = 0;
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    window.sessionStorage.removeItem(OAUTH_TOKEN_STORAGE_KEY);
-  } catch {
-    // Ignore storage removal errors.
-  }
 }
 
 function toBase64Url(bytes: Uint8Array): string {

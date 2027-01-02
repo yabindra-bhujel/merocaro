@@ -19,6 +19,7 @@ const GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 const REFRESH_COOKIE_NAME = "merocaro_gdrive_rt";
 const REFRESH_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 365;
 const ALLOWED_REDIRECT_PATH = "/settings";
+const PKCE_VERIFIER_RE = /^[A-Za-z0-9._~-]{43,128}$/;
 
 function jsonResponse(
   body: Record<string, unknown>,
@@ -28,6 +29,10 @@ function jsonResponse(
   const responseHeaders = new Headers(headers);
   responseHeaders.set("Content-Type", "application/json; charset=utf-8");
   responseHeaders.set("Cache-Control", "no-store");
+  responseHeaders.set("X-Content-Type-Options", "nosniff");
+  responseHeaders.set("X-Frame-Options", "DENY");
+  responseHeaders.set("Referrer-Policy", "no-referrer");
+  responseHeaders.set("Cross-Origin-Resource-Policy", "same-origin");
   return new Response(JSON.stringify(body), {
     status,
     headers: responseHeaders,
@@ -43,7 +48,11 @@ function readCookie(request: Request, name: string): string | null {
   for (const part of parts) {
     const [rawKey, ...rest] = part.trim().split("=");
     if (rawKey === name) {
-      return decodeURIComponent(rest.join("="));
+      try {
+        return decodeURIComponent(rest.join("="));
+      } catch {
+        return null;
+      }
     }
   }
   return null;
@@ -60,7 +69,7 @@ function buildRefreshCookie(
     "Path=/api/auth/google",
     `Max-Age=${maxAge}`,
     "HttpOnly",
-    "SameSite=Lax",
+    "SameSite=Strict",
   ];
   if (isHttps) {
     attributes.push("Secure");
@@ -69,9 +78,14 @@ function buildRefreshCookie(
 }
 
 function isAllowedOrigin(request: Request): boolean {
+  const secFetchSite = request.headers.get("Sec-Fetch-Site");
+  if (secFetchSite && secFetchSite !== "same-origin") {
+    return false;
+  }
+
   const origin = request.headers.get("Origin");
   if (!origin) {
-    return true;
+    return false;
   }
   try {
     return origin === new URL(request.url).origin;
@@ -88,6 +102,22 @@ function isValidRedirectUri(candidate: string, requestUrl: string): boolean {
     );
   } catch {
     return false;
+  }
+}
+
+async function postGoogleTokenForm(
+  form: URLSearchParams,
+): Promise<{ ok: boolean; status: number; payload: GoogleTokenEndpointResponse } | null> {
+  try {
+    const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+    });
+    const payload = (await tokenRes.json()) as GoogleTokenEndpointResponse;
+    return { ok: tokenRes.ok, status: tokenRes.status, payload };
+  } catch {
+    return null;
   }
 }
 
@@ -113,6 +143,9 @@ async function handleExchange(request: Request, env: Env): Promise<Response> {
   if (!code || !redirectUri) {
     return jsonResponse({ error: "Missing code or redirectUri." }, 400);
   }
+  if (!PKCE_VERIFIER_RE.test(codeVerifier)) {
+    return jsonResponse({ error: "Missing or invalid PKCE codeVerifier." }, 400);
+  }
   if (!isValidRedirectUri(redirectUri, request.url)) {
     return jsonResponse({ error: "Invalid redirectUri." }, 400);
   }
@@ -123,24 +156,19 @@ async function handleExchange(request: Request, env: Env): Promise<Response> {
     client_secret: env.GOOGLE_CLIENT_SECRET,
     redirect_uri: redirectUri,
     grant_type: "authorization_code",
+    code_verifier: codeVerifier,
   });
-  if (codeVerifier) {
-    form.set("code_verifier", codeVerifier);
+
+  const result = await postGoogleTokenForm(form);
+  if (!result) {
+    return jsonResponse({ error: "Google OAuth service is temporarily unavailable." }, 502);
+  }
+  if (!result.ok || !result.payload.access_token) {
+    const status = result.status >= 500 ? 502 : 400;
+    return jsonResponse({ error: "Failed to exchange Google authorization code." }, status);
   }
 
-  const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: form.toString(),
-  });
-  const payload = (await tokenRes.json()) as GoogleTokenEndpointResponse;
-  if (!tokenRes.ok || !payload.access_token) {
-    return jsonResponse(
-      { error: payload.error_description || payload.error || "Failed to exchange Google code." },
-      400,
-    );
-  }
-
+  const { payload } = result;
   const headers = new Headers();
   if (payload.refresh_token) {
     headers.append("Set-Cookie", buildRefreshCookie(request, payload.refresh_token));
@@ -174,23 +202,21 @@ async function handleRefresh(request: Request, env: Env): Promise<Response> {
     grant_type: "refresh_token",
   });
 
-  const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: form.toString(),
-  });
-  const payload = (await tokenRes.json()) as GoogleTokenEndpointResponse;
-
-  if (!tokenRes.ok || !payload.access_token) {
-    const clearHeaders = new Headers();
-    clearHeaders.append("Set-Cookie", buildRefreshCookie(request, "", 0));
-    return jsonResponse(
-      { error: payload.error_description || payload.error || "Session expired." },
-      401,
-      clearHeaders,
-    );
+  const result = await postGoogleTokenForm(form);
+  if (!result) {
+    return jsonResponse({ error: "Google OAuth service is temporarily unavailable." }, 502);
   }
 
+  if (!result.ok || !result.payload.access_token) {
+    if (result.status >= 500) {
+      return jsonResponse({ error: "Google OAuth service is temporarily unavailable." }, 502);
+    }
+    const clearHeaders = new Headers();
+    clearHeaders.append("Set-Cookie", buildRefreshCookie(request, "", 0));
+    return jsonResponse({ error: "Session expired." }, 401, clearHeaders);
+  }
+
+  const { payload } = result;
   const headers = new Headers();
   if (payload.refresh_token) {
     headers.append("Set-Cookie", buildRefreshCookie(request, payload.refresh_token));
@@ -210,8 +236,10 @@ async function handleLogout(request: Request): Promise<Response> {
   const refreshToken = readCookie(request, REFRESH_COOKIE_NAME);
   if (refreshToken) {
     try {
-      await fetch(`${GOOGLE_REVOKE_URL}?token=${encodeURIComponent(refreshToken)}`, {
+      await fetch(GOOGLE_REVOKE_URL, {
         method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ token: refreshToken }).toString(),
       });
     } catch {
       // Best-effort revoke.
