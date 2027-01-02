@@ -1,11 +1,12 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, PanelRight, Plus } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { useIsMobile } from "~/hooks/use-mobile";
 import { cn } from "~/lib/utils";
 
-import type { CalendarSystem, CalendarViewMode } from "../types";
+import type { CalendarLayerVisibility, CalendarSystem, CalendarViewMode } from "../types";
 import { formatCounterpartRangeLabel, formatHeadingForSystem } from "../utils/nepali-calendar";
+import { CalendarLayerFilter } from "./calendar-layer-filter";
 
 const DESKTOP_VIEW_OPTIONS: readonly {
   value: CalendarViewMode;
@@ -39,6 +40,13 @@ interface CalendarToolbarProps {
   onPrevious: () => void;
   onNext: () => void;
   onToday: () => void;
+  layers?: CalendarLayerVisibility;
+  onLayersChange?: (next: CalendarLayerVisibility) => void;
+  canAddEvent?: boolean;
+  onAddEvent?: () => void;
+  showPanelToggle?: boolean;
+  isPanelOpen?: boolean;
+  onTogglePanel?: () => void;
 }
 
 export function CalendarToolbar({
@@ -50,6 +58,13 @@ export function CalendarToolbar({
   onPrevious,
   onNext,
   onToday,
+  layers,
+  onLayersChange,
+  canAddEvent,
+  onAddEvent,
+  showPanelToggle,
+  isPanelOpen,
+  onTogglePanel,
 }: CalendarToolbarProps) {
   const isMobile = useIsMobile();
   const viewOptions = isMobile ? MOBILE_VIEW_OPTIONS : DESKTOP_VIEW_OPTIONS;
@@ -75,7 +90,7 @@ export function CalendarToolbar({
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
+            className="h-8 px-2 text-xs sm:h-8 sm:px-2.5"
             title="Today (T)"
             onClick={onToday}
           >
@@ -106,66 +121,103 @@ export function CalendarToolbar({
 
       <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
         {!isMobile && counterpartRange ? (
-          <span className="min-w-0 truncate text-xs text-muted-foreground tabular-nums">
+          <span className="hidden min-w-0 truncate text-xs text-muted-foreground tabular-nums xl:inline">
             {counterpartRange}
           </span>
         ) : null}
-        <div
-          role="group"
-          aria-label="Calendar system"
-          className="flex items-center rounded-md border border-border bg-muted/50 p-0.5"
-        >
-          {SYSTEM_OPTIONS.map((option) => {
-            const isActive = option.value === calendarSystem;
 
-            return (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={isActive}
-                title={
-                  option.value === "bs" ? "Nepali calendar (BS / NPT)" : "Gregorian calendar (AD)"
-                }
-                onClick={() => onCalendarSystemChange(option.value)}
-                className={cn(
-                  "rounded-sm px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                  isActive
-                    ? "bg-background font-medium text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {option.label}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-1.5">
+          {layers && onLayersChange ? (
+            <CalendarLayerFilter layers={layers} onChange={onLayersChange} />
+          ) : null}
+
+          {canAddEvent && onAddEvent ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onAddEvent}
+              aria-label="Add personal event"
+              className="h-8 gap-1 px-2 text-xs sm:px-2.5"
+            >
+              <Plus className="size-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Event</span>
+            </Button>
+          ) : null}
         </div>
 
-        <div
-          role="group"
-          aria-label="Calendar view"
-          className="flex items-center rounded-md border border-border bg-muted/50 p-0.5"
-        >
-          {viewOptions.map((option) => {
-            const isActive = option.value === view;
+        <div className="flex items-center gap-1.5">
+          <div
+            role="group"
+            aria-label="Calendar system"
+            className="flex items-center rounded-md border border-border bg-muted/50 p-0.5"
+          >
+            {SYSTEM_OPTIONS.map((option) => {
+              const isActive = option.value === calendarSystem;
 
-            return (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={isActive}
-                title={`${option.label} view (${option.shortcut})`}
-                onClick={() => onViewChange(option.value)}
-                className={cn(
-                  "rounded-sm px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                  isActive
-                    ? "bg-background font-medium text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {option.label}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={isActive}
+                  title={
+                    option.value === "bs" ? "Nepali calendar (BS / NPT)" : "Gregorian calendar (AD)"
+                  }
+                  onClick={() => onCalendarSystemChange(option.value)}
+                  className={cn(
+                    "rounded-sm px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+                    isActive
+                      ? "bg-background font-medium text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Calendar view"
+            className="flex items-center rounded-md border border-border bg-muted/50 p-0.5"
+          >
+            {viewOptions.map((option) => {
+              const isActive = option.value === view;
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={isActive}
+                  title={`${option.label} view (${option.shortcut})`}
+                  onClick={() => onViewChange(option.value)}
+                  className={cn(
+                    "rounded-sm px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+                    isActive
+                      ? "bg-background font-medium text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {showPanelToggle && onTogglePanel ? (
+            <Button
+              type="button"
+              variant={isPanelOpen ? "secondary" : "ghost"}
+              size="icon-sm"
+              aria-label="Toggle day details"
+              aria-pressed={isPanelOpen}
+              title="Day details"
+              onClick={onTogglePanel}
+            >
+              <PanelRight className="size-4" aria-hidden="true" />
+            </Button>
+          ) : null}
         </div>
       </div>
     </div>
