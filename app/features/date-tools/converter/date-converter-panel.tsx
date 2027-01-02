@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Check, Copy } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -6,6 +6,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { cn } from "~/lib/utils";
+import { CopyActionButton } from "~/shared/components/copy-action-button";
 
 import {
   type ConversionDirection,
@@ -31,7 +32,6 @@ export function DateConverterPanel({
     direction === "bs-to-ad" ? formatBsIso(todayIso) : todayIso,
   );
   const [batchInput, setBatchInput] = useState("");
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const prevDirectionRef = useRef(direction);
 
   const singleResult = useMemo(
@@ -59,18 +59,10 @@ export function DateConverterPanel({
   );
 
   const invalidBatchCount = batchRows.filter((row) => row.error).length;
-
-  const handleCopy = async (key: string, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      window.setTimeout(() => {
-        setCopiedKey((current) => (current === key ? null : current));
-      }, 1500);
-    } catch {
-      // Clipboard API can be unavailable in restricted contexts.
-    }
-  };
+  const batchCopyText = useMemo(
+    () => (batchRows.length > 0 ? formatBatchResults(batchRows) : ""),
+    [batchRows],
+  );
 
   const sourceLabel = direction === "bs-to-ad" ? "BS" : "AD";
   const targetLabel = direction === "bs-to-ad" ? "AD" : "BS";
@@ -84,10 +76,7 @@ export function DateConverterPanel({
             {/* Source input */}
             <div className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4">
               <div className="flex items-center justify-between gap-2">
-                <Label
-                  htmlFor="single-date-input"
-                  className="text-xs font-medium text-muted-foreground"
-                >
+                <Label htmlFor="single-date-input" size="sm" tone="muted">
                   {sourceLabel} Date
                 </Label>
                 <Button
@@ -105,12 +94,13 @@ export function DateConverterPanel({
 
               <Input
                 id="single-date-input"
+                size="xl"
+                numeric
                 type="text"
                 inputMode="numeric"
                 placeholder={direction === "bs-to-ad" ? "2083-09-15" : "2026-12-30"}
                 value={singleInput}
                 onChange={(event) => setSingleInput(event.target.value)}
-                className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
               />
 
               <p className="text-[11px] text-muted-foreground">
@@ -165,20 +155,13 @@ export function DateConverterPanel({
                   <div className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                     {singleResult.targetIso}
                   </div>
-                  <Button
-                    type="button"
+                  <CopyActionButton
+                    text={singleResult.targetIso}
+                    label="Copy"
                     variant="outline"
                     size="sm"
-                    className="h-7 shrink-0 gap-1.5 px-2.5 text-xs"
-                    onClick={() => handleCopy("single-iso", singleResult.targetIso)}
-                  >
-                    {copiedKey === "single-iso" ? (
-                      <Check className="size-3.5" aria-hidden="true" />
-                    ) : (
-                      <Copy className="size-3.5" aria-hidden="true" />
-                    )}
-                    {copiedKey === "single-iso" ? "Copied" : "Copy"}
-                  </Button>
+                    className="shrink-0 text-xs"
+                  />
                 </div>
               )}
 
@@ -225,27 +208,22 @@ export function DateConverterPanel({
                   Clear
                 </Button>
               ) : null}
-              <Button
-                type="button"
+              <CopyActionButton
+                text={batchCopyText}
+                label="Copy results"
                 variant="outline"
                 size="sm"
-                className="h-7 gap-1.5 px-2.5 text-xs"
                 disabled={batchRows.length === 0}
-                onClick={() => handleCopy("batch-results", formatBatchResults(batchRows))}
-              >
-                {copiedKey === "batch-results" ? (
-                  <Check className="size-3.5" aria-hidden="true" />
-                ) : (
-                  <Copy className="size-3.5" aria-hidden="true" />
-                )}
-                {copiedKey === "batch-results" ? "Copied" : "Copy results"}
-              </Button>
+                className="text-xs"
+              />
             </div>
           </div>
 
           <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
             <Textarea
               id="batch-date-input"
+              size="compact"
+              numeric
               rows={8}
               placeholder={
                 direction === "bs-to-ad"
@@ -254,7 +232,7 @@ export function DateConverterPanel({
               }
               value={batchInput}
               onChange={(event) => setBatchInput(event.target.value)}
-              className="min-h-48 resize-y font-mono leading-6 tabular-nums placeholder:text-muted-foreground/50 md:text-xs"
+              className="min-h-48 resize-y leading-6 placeholder:text-muted-foreground/50"
             />
 
             <div className="flex min-h-48 flex-col overflow-hidden rounded-lg border border-border bg-card">

@@ -11,6 +11,13 @@
 | `app/components/ui/` | Reusable shadcn/ui primitives (no DB/IO) | `lib/utils` |
 | `app/lib/` | Shared helpers (`db/`, `seo.ts`, `preferences.ts`, `nepali-date.ts`, `utils.ts`) | other `lib/` |
 
+## UI & Styling Rules
+
+- **Variants on primitives over repeated `className` overrides**: Define recurring control sizing, density, and numeric styles as typed CVA variants/props on `app/components/ui/` primitives (e.g., `Input`, `Textarea`, `Button`) rather than repeating raw utility combinations (`h-8`, `md:text-xs`, `font-mono tabular-nums`) at every call site.
+- **Promote repeated UI patterns (Rule of Three)**: When the same composite UI pattern (e.g., clearable search input, icon-prefixed input, amount field, ledger toolbar) appears in 3 or more places across features, extract it into `app/shared/components/` instead of duplicating it inside feature folders.
+- **Mobile-first form controls (no auto-zoom)**: Never apply unprefixed `< 16px` font-size utilities (`text-xs`, `text-sm`, `text-[13.5px]`, etc.) to editable `<input>`, `<textarea>`, or `<select>` controls. Keep mobile font-size `>= 16px` (`text-base` or larger) and scope compact desktop sizing behind `md:` (`md:text-xs`, `md:text-sm`). Never disable pinch-to-zoom (`maximum-scale=1` or `user-scalable=no`).
+- **Centralize cross-cutting invariants**: Put app-wide layout and mobile/touch safeguards (e.g., touch-screen minimum input font-size, mobile scroll rules, print rules) in `app/app.css` and protect them with automated regression tests rather than relying on per-file manual discipline.
+
 ## Code Conventions
 
 - **Type-only imports**: Always use `import type` for types.

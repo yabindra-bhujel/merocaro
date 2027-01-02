@@ -53,12 +53,12 @@ export function SalaryAmountField({
       </div>
       <Input
         id={id}
+        numeric
         inputMode="decimal"
         value={value}
         aria-invalid={isInvalid}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="font-mono tabular-nums"
       />
     </div>
   );

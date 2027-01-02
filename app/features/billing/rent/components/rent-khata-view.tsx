@@ -4,11 +4,13 @@ import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { TooltipProvider } from "~/components/ui/tooltip";
-import { formatAmountInput, formatCurrency, type CurrencyNumberFormat } from "~/lib/currency";
+import { formatCurrency, type CurrencyNumberFormat } from "~/lib/currency";
 import { formatShortEntryDate, parseBsDateToAdIso } from "~/lib/nepali-date";
 import { useIsMobile } from "~/hooks/use-mobile";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
 import { ButtonTooltip } from "~/shared/components/button-tooltip";
+import { FilterTabs, type FilterTabItem } from "~/shared/components/filter-tabs";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TD_CLASS,
@@ -144,7 +146,10 @@ export function RentKhataView({
   const [pendingDelete, setPendingDelete] = useState<RentPendingDelete | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const filterCounts = useMemo(() => computeFilterCounts(balances), [balances]);
+  const filterTabs = useMemo<FilterTabItem<RentFilter>[]>(() => {
+    const counts = computeFilterCounts(balances);
+    return FILTER_TABS.map((tab) => ({ ...tab, count: counts[tab.id] }));
+  }, [balances]);
 
   async function handleAdd(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -218,76 +223,56 @@ export function RentKhataView({
           <LedgerAddField label="Tenant" htmlFor="rent-party" className="min-w-32 flex-1">
             <Input
               id="rent-party"
+              size="compact"
               value={partyInput}
               onChange={(event) => setPartyInput(event.target.value)}
               placeholder="e.g., Sita"
               required
-              className="h-8 md:text-xs"
             />
           </LedgerAddField>
           <LedgerAddField label="Rent (NPR)" htmlFor="rent-monthly" className="w-28">
-            <Input
+            <AmountInput
               id="rent-monthly"
-              inputMode="decimal"
+              size="compact"
               value={rentInput}
-              onChange={(event) =>
-                setRentInput(formatAmountInput(event.target.value, numberFormat))
-              }
+              onValueChange={setRentInput}
+              numberFormat={numberFormat}
               placeholder="15,000"
               required
-              className="h-8 font-mono tabular-nums md:text-xs"
             />
           </LedgerAddField>
           <LedgerAddField
             label={`Start (${calendarSystem.toUpperCase()})`}
             htmlFor="rent-start"
-            className="w-28"
+            className="w-36 md:w-28"
           >
             <Input
               id="rent-start"
+              size="compact"
+              numeric
               value={startInput}
               onChange={(event) => setStartInput(event.target.value)}
               required
-              className="h-8 font-mono tabular-nums md:text-xs"
             />
           </LedgerAddField>
           <LedgerAddField label="Note" htmlFor="rent-note" className="min-w-28 flex-1">
             <Input
               id="rent-note"
+              size="compact"
               value={noteInput}
               onChange={(event) => setNoteInput(event.target.value)}
               placeholder="Optional"
-              className="h-8 md:text-xs"
             />
           </LedgerAddField>
         </LedgerAddBar>
 
-        <div
-          role="tablist"
-          aria-label="Rent khata filters"
-          className="flex shrink-0 items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-border px-4"
-        >
-          {FILTER_TABS.map((tab) => {
-            const isActive = filter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setFilter(tab.id)}
-                className={cn(
-                  "-mb-px inline-flex h-9 items-center border-b-2 px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                  isActive
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {tab.label} ({filterCounts[tab.id]})
-              </button>
-            );
-          })}
-        </div>
+        <FilterTabs
+          ariaLabel="Rent khata filters"
+          tabs={filterTabs}
+          value={filter}
+          onChange={setFilter}
+          className="shrink-0 border-b border-border px-4"
+        />
 
         {isMobile ? (
           visibleBalances.length === 0 ? (

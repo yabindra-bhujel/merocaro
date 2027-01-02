@@ -80,7 +80,7 @@ export function QuickNoteDialog({ open, onOpenChange, noteRepository }: QuickNot
 
         <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="quick-note-title" className="text-xs">
+            <Label htmlFor="quick-note-title" size="sm">
               Title
             </Label>
             <Input
@@ -93,7 +93,7 @@ export function QuickNoteDialog({ open, onOpenChange, noteRepository }: QuickNot
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="quick-note-content" className="text-xs">
+            <Label htmlFor="quick-note-content" size="sm">
               Body (optional)
             </Label>
             <Textarea

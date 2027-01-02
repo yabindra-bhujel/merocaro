@@ -5,13 +5,13 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { readSavedCalendarSystem } from "~/lib/nepali-date";
+import { CopyActionButton } from "~/shared/components/copy-action-button";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import type { EnglishWordCase, NumberWordGrouping, NumberWordStyle } from "../types";
 import { convertNumberToWords } from "../utils/number-to-words";
 import { ChequeWritingGuide } from "./cheque-writing-guide";
-import { CopyActionButton } from "./copy-action-button";
 import { PlaceValueSidebar } from "./place-value-sidebar";
 
 const STYLE_OPTIONS: readonly SegmentedOption<NumberWordStyle>[] = [
@@ -85,20 +85,19 @@ export function NumberToWordsView() {
 
       <div className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border bg-muted/15 px-4 py-3">
         <div className="min-w-48 flex-1 space-y-1 sm:max-w-72">
-          <Label
-            htmlFor="cheque-amount-input"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="cheque-amount-input" size="xs" tone="muted">
             Amount
           </Label>
           <Input
             id="cheque-amount-input"
+            size="lg"
+            numeric
             inputMode="decimal"
             value={rawAmount}
             aria-invalid={hasError && rawAmount.trim().length > 0}
             onChange={(event) => setRawAmount(event.target.value)}
             placeholder="e.g. 125000 or १२५०००"
-            className="h-9 bg-background font-mono font-medium tabular-nums md:text-sm"
+            className="bg-background font-medium"
           />
         </div>
 

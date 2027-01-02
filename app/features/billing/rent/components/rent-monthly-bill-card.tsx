@@ -71,12 +71,12 @@ export function RentMonthlyBillCard({
       <div className="flex flex-wrap items-end gap-2">
         <LedgerAddField label="Month" htmlFor="rent-period" className="w-36 sm:w-40">
           <Select value={periodInput} onValueChange={onPeriodChange}>
-            <SelectTrigger id="rent-period" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="rent-period" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {periods.map((period) => (
-                <SelectItem key={period} value={period} className="text-xs">
+                <SelectItem key={period} value={period}>
                   {formatRentPeriodLabel(period, calendarSystem)}
                 </SelectItem>
               ))}
@@ -86,22 +86,23 @@ export function RentMonthlyBillCard({
         <LedgerAddField
           label={`Date (${calendarSystem.toUpperCase()})`}
           htmlFor="rent-payment-date"
-          className="w-28"
+          className="w-36 md:w-28"
         >
           <Input
             id="rent-payment-date"
+            size="compact"
+            numeric
             value={dateInput}
             onChange={(event) => onDateChange(event.target.value)}
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
         <LedgerAddField label="Note" htmlFor="rent-payment-note" className="min-w-32 flex-1">
           <Input
             id="rent-payment-note"
+            size="compact"
             value={noteInput}
             onChange={(event) => onNoteChange(event.target.value)}
             placeholder="Cash, 42 units, garbage…"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </div>
@@ -157,19 +158,21 @@ export function RentMonthlyBillCard({
             </tr>
             <tr className="divide-x divide-border border-t border-border">
               <td className="px-3 py-1.5 text-right text-muted-foreground">
-                <Label htmlFor="rent-payment-amount" className="text-xs font-normal">
+                <Label htmlFor="rent-payment-amount" size="sm" className="font-normal">
                   Paid (NPR, optional)
                 </Label>
               </td>
               <td className="px-1.5 py-1">
                 <Input
                   id="rent-payment-amount"
+                  size="tight"
+                  numeric
                   inputMode="decimal"
                   value={amountInput}
                   disabled={liveRemaining <= 0}
                   onChange={(event) => onAmountChange(event.target.value)}
                   placeholder="0"
-                  className="h-8 rounded-sm text-right font-mono tabular-nums md:h-7 md:text-xs"
+                  className="rounded-sm text-right"
                 />
               </td>
             </tr>
@@ -202,18 +205,20 @@ function BillTableRow({
   return (
     <tr className="divide-x divide-border">
       <td className="px-3 py-1.5 text-muted-foreground">
-        <Label htmlFor={id} className="text-xs font-normal">
+        <Label htmlFor={id} size="sm" className="font-normal">
           {label}
         </Label>
       </td>
       <td className="px-1.5 py-1">
         <Input
           id={id}
+          size="tight"
+          numeric
           inputMode="decimal"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="0"
-          className="h-8 rounded-sm text-right font-mono tabular-nums md:h-7 md:text-xs"
+          className="rounded-sm text-right"
         />
       </td>
     </tr>
