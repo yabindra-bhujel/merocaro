@@ -5,7 +5,7 @@ export function meta() {
   return buildPageMeta({
     title: "BS to AD & AD to BS Date Converter · Free Nepali Tool",
     description:
-      "Convert Bikram Sambat (BS) to Gregorian (AD) and AD to BS dates accurately in your browser. Instant, free, and offline-ready Nepali date converter.",
+      "Convert Nepali BS to AD and AD to BS dates accurately in your browser. Instant, free, and offline-ready.",
     path: "/date-tools/converter",
     applicationCategory: "UtilitiesApplication",
   });

@@ -7,7 +7,7 @@ export const OG_IMAGE_WIDTH = "1200";
 export const OG_IMAGE_HEIGHT = "630";
 
 export const DEFAULT_DESCRIPTION =
-  "A clean, local-first workspace for Nepal — budgets, assets, rent khata, invoices, Markdown notes, finance calculators (salary tax, VAT/TDS, EMI, interest), and BS/AD date tools.";
+  "A clean, local-first workspace for Nepal — budgets, assets, rent khata, invoices, Markdown notes, salary tax, VAT/TDS, EMI, BS/AD date tools, Preeti/Unicode, and cheque words.";
 
 export interface SeoFaqItem {
   question: string;

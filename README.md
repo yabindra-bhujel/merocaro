@@ -18,6 +18,9 @@ A clean, local-first web workspace for Nepal date tools, finance calculators, bu
   - **Invoices** — A4 invoices, quotations, and proforma bills with QR & print/PDF export
   - **Rent** — Monthly rent khata with utility bills, unpaid balances, and one-click invoice creation
 - **Notes** — Two-screen Markdown notes & checklists with SQLite OPFS storage, `react-markdown` + `remark-gfm` preview, interactive checklists, and `.md` export
+- **Text Tools**
+  - **Preeti ↔ Unicode** — Bidirectional Preeti, Kantipur, and PCS Nepali to Nepali Unicode converter with swap, numeral options, and `.txt` export
+  - **Number to Words** — Nepal bank cheque words in English Lakh/Crore and Devanagari, place-value check, and cheque writing preview
 - **Settings** — Theme (Light / Dark / System), AD/BS calendar preference, number format (`1,00,000` / `100,000`), sidebar visibility toggles, persistent storage request (`navigator.storage.persist()`), and JSON backup export/import
 
 ## Tech Stack
@@ -88,6 +91,7 @@ app/
     finance/                 # Budget, assets, salary & tax, VAT & TDS, loan & interest
     billing/                 # Invoices & quotes, rent khata (SQLite OPFS)
     notes/                   # Markdown notes index, editor, GFM preview, SQLite repo
+    text-tools/              # Preeti ↔ Unicode converter and cheque Number to Words
     settings/                # Preferences, data backup/restore, version display
   lib/                       # Shared helpers (db/, currency.ts, export-csv.ts, seo.ts, preferences.ts, nepali-date.ts)
   shared/components/         # Shared domain-neutral UI components (ledger table/bar, tooltips, workspace frame)

@@ -22,6 +22,7 @@ describe("navigation config", () => {
       "billing",
       "notes",
       "date-tools",
+      "text-tools",
     ]);
     expect(WORKSPACE_NAV_ITEMS[0]?.children?.map((item) => item.id)).toEqual([
       "budget",
@@ -35,6 +36,10 @@ describe("navigation config", () => {
       "calendar",
       "date-converter",
       "date-calculator",
+    ]);
+    expect(WORKSPACE_NAV_ITEMS[4]?.children?.map((item) => item.id)).toEqual([
+      "preeti-unicode",
+      "number-to-words",
     ]);
     expect(SYSTEM_NAV_ITEMS.map((item) => item.id)).toEqual(["settings", "about"]);
     expect(HOME_NAV_ITEM).toMatchObject({ id: "home", to: "/" });
@@ -56,6 +61,8 @@ describe("navigation config", () => {
     expect(findNavItemByPath("/finance/emi/interest")?.id).toBe("loan-emi");
     expect(findNavItemByPath("/invoices")?.id).toBe("invoices");
     expect(findNavItemByPath("/invoices/abc")?.id).toBe("invoices");
+    expect(findNavItemByPath("/tools/preeti-unicode")?.id).toBe("preeti-unicode");
+    expect(findNavItemByPath("/tools/number-to-words")?.id).toBe("number-to-words");
     expect(findNavItemByPath("/settings")?.id).toBe("settings");
     expect(findNavItemByPath("/about")?.id).toBe("about");
     expect(findNavItemByPath("/unknown")).toBeUndefined();
@@ -86,7 +93,7 @@ describe("navigation config", () => {
 
     const hideParent = filterVisibleNavItems(
       WORKSPACE_NAV_ITEMS,
-      new Set(["date-tools", "billing", "notes"]),
+      new Set(["date-tools", "billing", "notes", "text-tools"]),
     );
     expect(hideParent.map((item) => item.id)).toEqual(["finance"]);
   });
@@ -105,9 +112,13 @@ describe("navigation config", () => {
       "Calendar",
       "Converter",
       "Age & Duration",
+      "Preeti ↔ Unicode",
+      "Number to Words",
     ]);
 
-    const hidden = listVisibleWorkspaceLeaves(new Set(["vat-tds", "notes", "date-tools"]));
+    const hidden = listVisibleWorkspaceLeaves(
+      new Set(["vat-tds", "notes", "date-tools", "text-tools"]),
+    );
     expect(hidden.map((item) => item.id)).toEqual([
       "budget",
       "assets",

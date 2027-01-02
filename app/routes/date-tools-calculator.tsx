@@ -3,9 +3,9 @@ import { buildPageMeta } from "~/lib/seo";
 
 export function meta() {
   return buildPageMeta({
-    title: "Age & Date Duration Calculator (BS / AD)",
+    title: "BS & AD Age and Date Duration Calculator",
     description:
-      "Calculate exact age and date duration between two dates across Gregorian (AD) and Nepali Bikram Sambat (BS) calendars.",
+      "Calculate exact age and duration between two dates across AD and Nepali BS calendars.",
     path: "/date-tools/calculator",
     applicationCategory: "UtilitiesApplication",
   });

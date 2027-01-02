@@ -17,6 +17,8 @@ const PUBLIC_PATHS = [
   "/invoices",
   "/rent",
   "/notes",
+  "/tools/preeti-unicode",
+  "/tools/number-to-words",
   "/about",
 ];
 
