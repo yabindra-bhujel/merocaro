@@ -10,6 +10,7 @@ import {
   Repeat,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, useInRouterContext } from "react-router";
@@ -154,6 +155,7 @@ interface CalendarDayPanelProps {
   onAddEvent: () => void;
   onEditEvent: (event: CalendarEvent) => void;
   onDeleteEvent: (id: string) => void;
+  onClose?: () => void;
 }
 
 function formatCounterpartDate(
@@ -181,6 +183,7 @@ export function CalendarDayPanel({
   onAddEvent,
   onEditEvent,
   onDeleteEvent,
+  onClose,
 }: CalendarDayPanelProps) {
   const holiday = showHolidays ? getNepalHoliday(selectedDate) : null;
   const heading = formatDayHeadingForSystem(selectedDate, calendarSystem);
@@ -188,8 +191,6 @@ export function CalendarDayPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <MonthMoneyOverview summary={summary} numberFormat={numberFormat} />
-
       <div className="flex items-start justify-between gap-2 border-b border-border px-4 py-3">
         <div className="min-w-0">
           <h2 className="truncate text-sm font-semibold text-foreground">{heading}</h2>
@@ -198,19 +199,36 @@ export function CalendarDayPanel({
           ) : null}
         </div>
 
-        {canManageEvents ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onAddEvent}
-            className="h-7 shrink-0 gap-1 px-2 text-xs"
-          >
-            <CalendarPlus className="size-3.5" aria-hidden="true" />
-            Add
-          </Button>
+        {canManageEvents || onClose ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {canManageEvents ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onAddEvent}
+                className="h-7 gap-1 px-2 text-xs"
+              >
+                <CalendarPlus className="size-3.5" aria-hidden="true" />
+                Add
+              </Button>
+            ) : null}
+            {onClose ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Close"
+                onClick={onClose}
+              >
+                <X className="size-4" aria-hidden="true" />
+              </Button>
+            ) : null}
+          </div>
         ) : null}
       </div>
+
+      <MonthMoneyOverview summary={summary} numberFormat={numberFormat} />
 
       <div className="scroll-region min-h-0 flex-1 space-y-2.5 p-4">
         {error ? <p className="text-xs text-destructive">{error}</p> : null}

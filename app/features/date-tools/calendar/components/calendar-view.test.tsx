@@ -207,4 +207,19 @@ describe("CalendarView", () => {
     await user.click(screen.getByLabelText("Invoices"));
     expect(screen.queryByText("Himalaya Studio")).not.toBeInTheDocument();
   });
+
+  it("renders inline Close button beside Add inside the agenda sheet without floating close overlay", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<CalendarView />);
+
+    await user.click(screen.getByRole("button", { name: "Agenda" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.querySelector('[data-slot="sheet-close"]')).toBeNull();
+
+    const closeButton = screen.getByRole("button", { name: "Close" });
+    expect(closeButton).toBeVisible();
+    await user.click(closeButton);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });
