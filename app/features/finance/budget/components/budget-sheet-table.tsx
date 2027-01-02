@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TH_CLASS,
@@ -27,7 +28,6 @@ import type {
 } from "../types";
 import {
   DEFAULT_BUDGET_CATEGORIES,
-  formatAmountInput,
   formatCurrency,
   parseAmountInput,
 } from "../utils/budget-format";
@@ -170,18 +170,17 @@ export function BudgetSheetTable({
         </LedgerAddField>
 
         <LedgerAddField label="Amount (NPR)" htmlFor="new-expense-amount" className="w-28">
-          <Input
+          <AmountInput
             id="new-expense-amount"
             size="compact"
-            numeric
             type="text"
             value={newAmount}
             aria-label="New entry amount"
-            inputMode="decimal"
+            numberFormat={numberFormat}
             placeholder="0"
             aria-invalid={amountError}
-            onChange={(e) => {
-              setNewAmount(formatAmountInput(e.target.value, numberFormat));
+            onValueChange={(value) => {
+              setNewAmount(value);
               if (amountError) setAmountError(false);
             }}
             className={cn(

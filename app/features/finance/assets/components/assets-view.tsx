@@ -20,14 +20,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import {
-  formatAmountInput,
-  formatCurrency,
-  formatSignedCurrency,
-  type CurrencyNumberFormat,
-} from "~/lib/currency";
+import { formatCurrency, formatSignedCurrency, type CurrencyNumberFormat } from "~/lib/currency";
 import { formatShortEntryDate } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
+import { FilterTabs, type FilterTabItem } from "~/shared/components/filter-tabs";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TD_CLASS,
@@ -304,9 +301,7 @@ export function AssetsView({
 
   const filterTabs = useMemo(() => {
     const countByCategory = new Map(totals.byCategory.map((item) => [item.category, item.count]));
-    const tabs: { id: AssetFilter; label: string; count: number }[] = [
-      { id: "all", label: "All", count: itemCount },
-    ];
+    const tabs: FilterTabItem<AssetFilter>[] = [{ id: "all", label: "All", count: itemCount }];
     for (const id of ASSET_CATEGORIES) {
       const count = countByCategory.get(id) ?? 0;
       if (count > 0) {
@@ -451,13 +446,12 @@ export function AssetsView({
         </LedgerAddField>
 
         <LedgerAddField label="Value (NPR)" htmlFor="asset-value" className="w-32">
-          <Input
+          <AmountInput
             id="asset-value"
             size="compact"
-            numeric
-            inputMode="decimal"
             value={valueInput}
-            onChange={(event) => setValueInput(formatAmountInput(event.target.value, numberFormat))}
+            onValueChange={setValueInput}
+            numberFormat={numberFormat}
             placeholder="50,000"
           />
         </LedgerAddField>
@@ -465,7 +459,7 @@ export function AssetsView({
         <LedgerAddField
           label={`As of (${calendarSystem.toUpperCase()})`}
           htmlFor="asset-date"
-          className="w-28"
+          className="w-36 md:w-28"
         >
           <Input
             id="asset-date"
@@ -487,32 +481,13 @@ export function AssetsView({
         </LedgerAddField>
       </LedgerAddBar>
 
-      <div
-        role="tablist"
-        aria-label="Asset category filters"
-        className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border px-4"
-      >
-        {filterTabs.map((tab) => {
-          const isActive = filter === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setFilter(tab.id)}
-              className={cn(
-                "-mb-px inline-flex h-9 items-center border-b-2 px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                isActive
-                  ? "border-foreground text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {tab.label} ({tab.count})
-            </button>
-          );
-        })}
-      </div>
+      <FilterTabs
+        ariaLabel="Asset category filters"
+        tabs={filterTabs}
+        value={filter}
+        onChange={setFilter}
+        className="shrink-0 border-b border-border px-4"
+      />
 
       <LedgerTable>
         <LedgerTableHead>

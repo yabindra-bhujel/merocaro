@@ -21,8 +21,9 @@ import {
 import type { BudgetRepository } from "~/features/finance/budget/data/budget-repository";
 import { createSqliteBudgetRepository } from "~/features/finance/budget/data/sqlite-budget-repository";
 import { DEFAULT_BUDGET_CATEGORIES } from "~/features/finance/budget/utils/budget-format";
-import { formatAmountInput, parseAmountInput, readSavedNumberFormat } from "~/lib/currency";
+import { parseAmountInput, readSavedNumberFormat } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
+import { AmountInput } from "~/shared/components/amount-input";
 
 interface QuickExpenseDialogProps {
   open: boolean;
@@ -129,14 +130,11 @@ export function QuickExpenseDialog({
               <Label htmlFor="quick-expense-amount" size="sm">
                 Amount (NPR)
               </Label>
-              <Input
+              <AmountInput
                 id="quick-expense-amount"
-                numeric
-                inputMode="decimal"
                 value={amountRaw}
-                onChange={(event) =>
-                  setAmountRaw(formatAmountInput(event.target.value, numberFormat))
-                }
+                onValueChange={setAmountRaw}
+                numberFormat={numberFormat}
                 placeholder="500"
               />
             </div>

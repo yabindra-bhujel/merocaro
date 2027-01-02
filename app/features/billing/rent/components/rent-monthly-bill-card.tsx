@@ -86,7 +86,7 @@ export function RentMonthlyBillCard({
         <LedgerAddField
           label={`Date (${calendarSystem.toUpperCase()})`}
           htmlFor="rent-payment-date"
-          className="w-28"
+          className="w-36 md:w-28"
         >
           <Input
             id="rent-payment-date"

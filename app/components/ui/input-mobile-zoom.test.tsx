@@ -60,7 +60,7 @@ function extractOpeningTag(source: string, start: number): string {
 function findSub16pxMobileControlViolations(appDir: string): string[] {
   const violations: string[] = [];
   const tagPattern =
-    /<(Input|Textarea|input|textarea|select|IconInput|SearchInput|SalaryAmountField)\b/g;
+    /<(Input|Textarea|input|textarea|select|AmountInput|IconInput|SearchInput|SalaryAmountField)\b/g;
   const textClassPattern = /(?:[a-z0-9-]+:)?text-(?:xs|sm|base|lg|xl|[2-9]xl|\[[^\]]+\])/g;
   const sub16pxPattern = /^text-(?:xs|sm|\[1[0-5](?:\.\d+)?px\])$/;
 

@@ -12,6 +12,7 @@ import {
 import { Sheet, SheetContent } from "~/components/ui/sheet";
 import { formatAmountInput, parseAmountInput, type CurrencyNumberFormat } from "~/lib/currency";
 import { formatShortEntryDate, parseBsDateToAdIso } from "~/lib/nepali-date";
+import { AmountInput } from "~/shared/components/amount-input";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 
 import type { BusinessDocument } from "../../invoicing/types";
@@ -547,20 +548,19 @@ function PaymentEditFields({
         </Select>
       </LedgerAddField>
       <LedgerAddField label="Amount (NPR)" htmlFor="rent-payment-amount" className="w-28">
-        <Input
+        <AmountInput
           id="rent-payment-amount"
           size="compact"
-          numeric
-          inputMode="decimal"
           value={amountInput}
-          onChange={(event) => onAmountChange(formatAmountInput(event.target.value, numberFormat))}
+          onValueChange={onAmountChange}
+          numberFormat={numberFormat}
           placeholder={String(monthlyRent)}
         />
       </LedgerAddField>
       <LedgerAddField
         label={`Date (${calendarSystem.toUpperCase()})`}
         htmlFor="rent-payment-date"
-        className="w-28"
+        className="w-36 md:w-28"
       >
         <Input
           id="rent-payment-date"

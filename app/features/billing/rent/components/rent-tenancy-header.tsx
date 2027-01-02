@@ -5,6 +5,7 @@ import { Input } from "~/components/ui/input";
 import { SheetDescription, SheetHeader, SheetTitle } from "~/components/ui/sheet";
 import { formatAmountInput, formatCurrency, type CurrencyNumberFormat } from "~/lib/currency";
 import { formatShortEntryDate } from "~/lib/nepali-date";
+import { AmountInput } from "~/shared/components/amount-input";
 import { ButtonTooltip } from "~/shared/components/button-tooltip";
 import { LedgerAddField } from "~/shared/components/ledger-add-bar";
 import type { useRentKhata } from "../hooks/use-rent-khata";
@@ -77,21 +78,18 @@ export function RentTenancyHeader({
               />
             </LedgerAddField>
             <LedgerAddField label="Rent (NPR)" htmlFor="rent-edit-monthly" className="w-28">
-              <Input
+              <AmountInput
                 id="rent-edit-monthly"
                 size="compact"
-                numeric
-                inputMode="decimal"
                 value={rentInput}
-                onChange={(event) =>
-                  setRentInput(formatAmountInput(event.target.value, numberFormat))
-                }
+                onValueChange={setRentInput}
+                numberFormat={numberFormat}
               />
             </LedgerAddField>
             <LedgerAddField
               label={`Start (${calendarSystem.toUpperCase()})`}
               htmlFor="rent-edit-start"
-              className="w-28"
+              className="w-36 md:w-28"
             >
               <Input
                 id="rent-edit-start"

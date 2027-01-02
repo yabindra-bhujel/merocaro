@@ -5,13 +5,13 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { readSavedCalendarSystem } from "~/lib/nepali-date";
+import { CopyActionButton } from "~/shared/components/copy-action-button";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import type { EnglishWordCase, NumberWordGrouping, NumberWordStyle } from "../types";
 import { convertNumberToWords } from "../utils/number-to-words";
 import { ChequeWritingGuide } from "./cheque-writing-guide";
-import { CopyActionButton } from "./copy-action-button";
 import { PlaceValueSidebar } from "./place-value-sidebar";
 
 const STYLE_OPTIONS: readonly SegmentedOption<NumberWordStyle>[] = [

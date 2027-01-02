@@ -1,4 +1,3 @@
-import { Check, Copy } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
@@ -20,6 +19,7 @@ import {
   toAdIso,
   toBsDate,
 } from "~/lib/nepali-date";
+import { CopyActionButton } from "~/shared/components/copy-action-button";
 
 interface QuickDateConvertDialogProps {
   open: boolean;
@@ -72,7 +72,6 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
 
   const [adValue, setAdValue] = useState(todayIso);
   const [bsValue, setBsValue] = useState(initialBs);
-  const [copiedField, setCopiedField] = useState<"ad" | "bs" | null>(null);
 
   const bsPreview = useMemo(() => convertAdToBsLabel(adValue), [adValue]);
   const adPreview = useMemo(() => convertBsToAdIso(bsValue), [bsValue]);
@@ -81,7 +80,6 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
     if (!next) {
       setAdValue(todayIso);
       setBsValue(initialBs);
-      setCopiedField(null);
     }
     onOpenChange(next);
   }
@@ -99,21 +97,6 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
     const converted = convertBsToAdIso(next);
     if (converted) {
       setAdValue(converted);
-    }
-  }
-
-  async function copyText(field: "ad" | "bs", text: string) {
-    if (typeof navigator === "undefined" || !navigator.clipboard) {
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedField(field);
-      window.setTimeout(() => {
-        setCopiedField((prev) => (prev === field ? null : prev));
-      }, 1500);
-    } catch {
-      // Ignore clipboard permission errors.
     }
   }
 
@@ -139,20 +122,13 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
                 placeholder="2027-01-02"
                 autoFocus
               />
-              <Button
-                type="button"
+              <CopyActionButton
+                text={adValue}
+                ariaLabel="Copy AD date"
                 variant="outline"
                 size="icon"
-                aria-label="Copy AD date"
                 disabled={!adPreview}
-                onClick={() => void copyText("ad", adValue)}
-              >
-                {copiedField === "ad" ? (
-                  <Check className="size-4" aria-hidden="true" />
-                ) : (
-                  <Copy className="size-4" aria-hidden="true" />
-                )}
-              </Button>
+              />
             </div>
           </div>
 
@@ -168,20 +144,13 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
                 onChange={(event) => handleBsChange(event.target.value)}
                 placeholder="2083-09-18"
               />
-              <Button
-                type="button"
+              <CopyActionButton
+                text={bsValue}
+                ariaLabel="Copy BS date"
                 variant="outline"
                 size="icon"
-                aria-label="Copy BS date"
                 disabled={!bsPreview}
-                onClick={() => void copyText("bs", bsValue)}
-              >
-                {copiedField === "bs" ? (
-                  <Check className="size-4" aria-hidden="true" />
-                ) : (
-                  <Copy className="size-4" aria-hidden="true" />
-                )}
-              </Button>
+              />
             </div>
             <p className="text-xs text-muted-foreground">
               {bsPreview ? bsPreview.label : "Enter a valid BS or AD date (YYYY-MM-DD)."}

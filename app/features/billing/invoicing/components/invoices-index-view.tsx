@@ -1,11 +1,12 @@
 import { ArrowRight, FileText, Plus, Trash2 } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import { formatCurrency } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
+import { FilterTabs, type FilterTabItem } from "~/shared/components/filter-tabs";
 import { SearchInput } from "~/shared/components/search-input";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
@@ -58,6 +59,18 @@ export function InvoicesIndexView({
 
   const [pendingDelete, setPendingDelete] = useState<BusinessDocument | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const filterTabs = useMemo<FilterTabItem<InvoiceFilter>[]>(
+    () =>
+      FILTER_TABS.map((tab) => ({
+        ...tab,
+        count:
+          tab.id === "all"
+            ? documents.length
+            : documents.filter((doc) => doc.type === tab.id).length,
+      })),
+    [documents],
+  );
 
   const todayIso = getLocalTodayIso();
 
@@ -112,42 +125,14 @@ export function InvoicesIndexView({
 
       {/* Underline tab bar + search toolbar (inspired by merocaro-receipt) */}
       <div className="flex shrink-0 flex-col gap-2 border-b border-border bg-background px-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="tablist"
-          aria-label="Document type tabs"
-          className="flex items-center gap-1 overflow-x-auto overflow-y-hidden"
-        >
-          {FILTER_TABS.map((tab) => {
-            const isActive = filter === tab.id;
-            const count =
-              tab.id === "all"
-                ? documents.length
-                : documents.filter((doc) => doc.type === tab.id).length;
-
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setFilter(tab.id)}
-                className={cn(
-                  "-mb-px inline-flex h-10 items-center gap-1.5 border-b-2 px-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring sm:px-3",
-                  isActive
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
-                )}
-              >
-                <span>{tab.label}</span>
-                {count > 0 ? (
-                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                    {count}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
+        <FilterTabs
+          ariaLabel="Document type tabs"
+          tabs={filterTabs}
+          value={filter}
+          onChange={setFilter}
+          size="md"
+          countFormat="badge"
+        />
 
         <div className="flex items-center gap-2 pb-2 lg:pb-0">
           <SearchInput

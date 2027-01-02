@@ -13,6 +13,7 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 import { downloadTextFile } from "~/lib/download";
 import { cn } from "~/lib/utils";
+import { CopyActionButton } from "~/shared/components/copy-action-button";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
@@ -24,7 +25,6 @@ import {
   preetiToUnicode,
   unicodeToPreeti,
 } from "../utils/preeti-unicode";
-import { CopyActionButton } from "./copy-action-button";
 
 const DIRECTION_OPTIONS: readonly SegmentedOption<PreetiDirection>[] = [
   { value: "preeti-to-unicode", label: "Preeti → Unicode" },

@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TD_CLASS,
@@ -24,7 +25,7 @@ import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { BudgetTabBar } from "../../components/budget-tab-bar";
 import { formatShortEntryDate } from "../../utils/budget-date";
-import { formatAmountInput, formatCurrency } from "../../utils/budget-format";
+import { formatCurrency } from "../../utils/budget-format";
 import { exportHisabEntriesCsv } from "../../../utils/budget-export";
 import { useHisab } from "../hooks/use-hisab";
 import type { HisabDirection } from "../types";
@@ -135,15 +136,12 @@ export function HisabView() {
         </LedgerAddField>
 
         <LedgerAddField label="Amount (NPR)" htmlFor="hisab-amount" className="w-28">
-          <Input
+          <AmountInput
             id="hisab-amount"
             size="compact"
-            numeric
-            inputMode="decimal"
             value={amountInput}
-            onChange={(event) =>
-              setAmountInput(formatAmountInput(event.target.value, numberFormat))
-            }
+            onValueChange={setAmountInput}
+            numberFormat={numberFormat}
             placeholder="500"
           />
         </LedgerAddField>
@@ -151,7 +149,7 @@ export function HisabView() {
         <LedgerAddField
           label={`Date (${calendarSystem.toUpperCase()})`}
           htmlFor="hisab-date"
-          className="w-28"
+          className="w-36 md:w-28"
         >
           <Input
             id="hisab-date"

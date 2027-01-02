@@ -1,10 +1,11 @@
-import { ArrowRight, Check, Copy } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import type { CalendarSystemPreference } from "~/lib/nepali-date";
+import { CopyActionButton } from "~/shared/components/copy-action-button";
 
 import { SegmentedToggle } from "../components/segmented-toggle";
 import {
@@ -53,7 +54,6 @@ export function DateOffsetPanel({
   const [offsetDirection, setOffsetDirection] = useState<OffsetDirection>("add");
   const [offsetAmount, setOffsetAmount] = useState("90");
   const [offsetUnit, setOffsetUnit] = useState<OffsetUnit>("days");
-  const [copied, setCopied] = useState(false);
 
   const offsetResult = useMemo(() => {
     if (!baseAdIso) {
@@ -82,16 +82,6 @@ export function DateOffsetPanel({
         ? `AD ${offsetResult.adIso} · ${offsetResult.adReadable}`
         : `BS ${offsetResult.bsIso} · ${offsetResult.bsReadable}`
       : null;
-
-  const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Clipboard API can be unavailable in restricted contexts.
-    }
-  };
 
   return (
     <div className="flex flex-col divide-y divide-border">
@@ -215,20 +205,13 @@ export function DateOffsetPanel({
                     <div className="font-mono text-3xl font-semibold tracking-tight text-foreground tabular-nums">
                       {primaryIso}
                     </div>
-                    <Button
-                      type="button"
+                    <CopyActionButton
+                      text={primaryIso ?? ""}
+                      label="Copy"
                       variant="outline"
                       size="sm"
-                      className="h-7 shrink-0 gap-1.5 px-2.5 text-xs"
-                      onClick={() => primaryIso && handleCopy(primaryIso)}
-                    >
-                      {copied ? (
-                        <Check className="size-3.5" aria-hidden="true" />
-                      ) : (
-                        <Copy className="size-3.5" aria-hidden="true" />
-                      )}
-                      {copied ? "Copied" : "Copy"}
-                    </Button>
+                      className="shrink-0 text-xs"
+                    />
                   </div>
 
                   <p className="text-[11px] text-muted-foreground tabular-nums">

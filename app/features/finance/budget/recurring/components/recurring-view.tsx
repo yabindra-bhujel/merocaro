@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TD_CLASS,
@@ -23,11 +24,7 @@ import {
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { BudgetTabBar } from "../../components/budget-tab-bar";
-import {
-  DEFAULT_BUDGET_CATEGORIES,
-  formatAmountInput,
-  formatCurrency,
-} from "../../utils/budget-format";
+import { DEFAULT_BUDGET_CATEGORIES, formatCurrency } from "../../utils/budget-format";
 import { useRecurring } from "../hooks/use-recurring";
 
 export function RecurringView() {
@@ -128,15 +125,12 @@ export function RecurringView() {
         </LedgerAddField>
 
         <LedgerAddField label="Amount (NPR)" htmlFor="recurring-amount" className="w-32">
-          <Input
+          <AmountInput
             id="recurring-amount"
             size="compact"
-            numeric
-            inputMode="decimal"
             value={amountInput}
-            onChange={(event) =>
-              setAmountInput(formatAmountInput(event.target.value, numberFormat))
-            }
+            onValueChange={setAmountInput}
+            numberFormat={numberFormat}
             placeholder="15000"
           />
         </LedgerAddField>
