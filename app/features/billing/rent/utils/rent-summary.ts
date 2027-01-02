@@ -94,7 +94,7 @@ function daysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }
 
-function dueDateForPeriod(
+export function dueDateForPeriod(
   period: string,
   dueDay: number,
   calendarSystem: RentCalendarSystem,

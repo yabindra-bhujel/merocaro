@@ -14,7 +14,7 @@ import {
 import { parseAmountInput, readSavedNumberFormat } from "~/lib/currency";
 import type { AssetRepository } from "../data/asset-repository";
 import { createSqliteAssetRepository } from "../data/sqlite-asset-repository";
-import type { Asset, AssetCategory } from "../types";
+import type { Asset, AssetCategory, AssetKind } from "../types";
 import {
   calculateAssetTotals,
   combineAssetNetWorth,
@@ -22,6 +22,7 @@ import {
 } from "../utils/asset-summary";
 
 export interface AddAssetDraft {
+  kind?: AssetKind;
   name: string;
   category: AssetCategory;
   valueRaw: string;
@@ -29,7 +30,7 @@ export interface AddAssetDraft {
   note: string;
 }
 
-export type AssetFilter = "all" | AssetCategory;
+export type AssetFilter = "all" | "liabilities" | AssetCategory;
 
 export interface UseAssetsOptions {
   assetRepository?: AssetRepository;
@@ -81,6 +82,7 @@ export function useAssets(options: UseAssetsOptions = {}) {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [hisab, setHisab] = useState<HisabTotals>(EMPTY_HISAB_TOTALS);
   const [hisabReceivables, setHisabReceivables] = useState<HisabEntry[]>([]);
+  const [hisabPayables, setHisabPayables] = useState<HisabEntry[]>([]);
   const [filter, setFilter] = useState<AssetFilter>("all");
   const [error, setError] = useState<string | null>(null);
 
@@ -112,8 +114,12 @@ export function useAssets(options: UseAssetsOptions = {}) {
         const receivables = hisabResult.value.filter(
           (entry) => !entry.settled && entry.direction === "lent",
         );
+        const payables = hisabResult.value.filter(
+          (entry) => !entry.settled && entry.direction === "borrowed",
+        );
         setHisab(calculateHisabTotals(hisabResult.value));
         setHisabReceivables(receivables);
+        setHisabPayables(payables);
       }
 
       if (assetResult.status === "rejected" && hisabResult.status === "rejected") {
@@ -152,25 +158,47 @@ export function useAssets(options: UseAssetsOptions = {}) {
   }, [assetRepository, hisabRepository]);
 
   const totals = useMemo(() => calculateAssetTotals(assets), [assets]);
+  const grossAssetsTotal = useMemo(
+    () => combineAssetNetWorth(totals.totalAssets, hisab.toReceive),
+    [totals.totalAssets, hisab.toReceive],
+  );
+  const totalLiabilitiesWithHisab = useMemo(
+    () => totals.totalLiabilities + hisab.toPay,
+    [totals.totalLiabilities, hisab.toPay],
+  );
   const combinedNetWorth = useMemo(
-    () => combineAssetNetWorth(totals.netWorth, hisab.toReceive),
-    [totals.netWorth, hisab.toReceive],
+    () =>
+      combineAssetNetWorth(
+        totals.totalAssets,
+        hisab.toReceive,
+        totals.totalLiabilities,
+        hisab.toPay,
+      ),
+    [totals.totalAssets, hisab.toReceive, totals.totalLiabilities, hisab.toPay],
   );
 
   const effectiveFilter = useMemo<AssetFilter>(() => {
     if (filter === "all") {
       return "all";
     }
+    if (filter === "liabilities") {
+      return totals.liabilityCount + hisabPayables.length > 0 ? "liabilities" : "all";
+    }
     return totals.byCategory.some((item) => item.category === filter && item.count > 0)
       ? filter
       : "all";
-  }, [filter, totals.byCategory]);
+  }, [filter, totals.byCategory, totals.liabilityCount, hisabPayables.length]);
 
   const visibleAssets = useMemo(() => {
     if (effectiveFilter === "all") {
       return assets;
     }
-    return assets.filter((asset) => asset.category === effectiveFilter);
+    if (effectiveFilter === "liabilities") {
+      return assets.filter((asset) => asset.kind === "liability");
+    }
+    return assets.filter(
+      (asset) => asset.kind !== "liability" && asset.category === effectiveFilter,
+    );
   }, [assets, effectiveFilter]);
 
   const visibleTotals = useMemo(() => calculateAssetTotals(visibleAssets), [visibleAssets]);
@@ -199,6 +227,7 @@ export function useAssets(options: UseAssetsOptions = {}) {
       try {
         setError(null);
         const created = await assetRepository.createAsset({
+          kind: draft.kind ?? "asset",
           name,
           category: draft.category,
           value,
@@ -236,10 +265,14 @@ export function useAssets(options: UseAssetsOptions = {}) {
     numberFormat,
     totals,
     visibleTotals,
+    grossAssetsTotal,
+    totalLiabilitiesWithHisab,
     combinedNetWorth,
     hisab,
     hisabReceivables,
+    hisabPayables,
     hisabReceiveCount: hisabReceivables.length,
+    hisabPayCount: hisabPayables.length,
     assets,
     visibleAssets,
     filter: effectiveFilter,

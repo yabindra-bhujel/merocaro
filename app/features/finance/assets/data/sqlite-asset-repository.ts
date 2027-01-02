@@ -10,12 +10,23 @@ import {
   type AssetRow,
   mapAssetRow,
   normalizeAssetCategory,
+  normalizeAssetKind,
 } from "./asset-schema";
+
+interface TableInfoRow extends Record<string, unknown> {
+  name: string;
+}
 
 export function createSqliteAssetRepository(
   database: SqlDatabase = getLocalDatabase(),
 ): AssetRepository {
-  const ensureSchema = createSchemaInitializer(() => database.exec(CREATE_ASSETS_TABLE_SQL));
+  const ensureSchema = createSchemaInitializer(async () => {
+    await database.exec(CREATE_ASSETS_TABLE_SQL);
+    const columns = await database.query<TableInfoRow>(`PRAGMA table_info(assets)`);
+    if (columns.length > 0 && !columns.some((col) => col.name === "kind")) {
+      await database.exec(`ALTER TABLE assets ADD COLUMN kind TEXT NOT NULL DEFAULT 'asset'`);
+    }
+  });
 
   return {
     async listAssets(): Promise<Asset[]> {
@@ -33,6 +44,7 @@ export function createSqliteAssetRepository(
       const now = new Date().toISOString();
       const asset: Asset = {
         id: crypto.randomUUID(),
+        kind: normalizeAssetKind(input.kind),
         name: input.name.trim(),
         category: normalizeAssetCategory(input.category),
         value: normalizeNonNegativeAmount(input.value),
@@ -44,9 +56,10 @@ export function createSqliteAssetRepository(
 
       await database.exec(
         `INSERT INTO assets (${ASSET_COLUMNS_SQL})
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           asset.id,
+          asset.kind,
           asset.name,
           asset.category,
           asset.value,

@@ -22,6 +22,7 @@ function createMemoryAssetRepository(initialAssets: Asset[] = []): AssetReposito
       const now = new Date(Date.UTC(2027, 0, 1, 0, 0, seq)).toISOString();
       const asset: Asset = {
         id: `a-${seq++}`,
+        kind: input.kind ?? "asset",
         name: input.name,
         category: input.category,
         value: input.value,
@@ -86,6 +87,7 @@ function createMemoryHisabRepository(initialEntries: HisabEntry[] = []): HisabRe
 function makeAsset(overrides: Partial<Asset> = {}): Asset {
   return {
     id: "a-1",
+    kind: "asset",
     name: "Cash on hand",
     category: "cash",
     value: 5000,
@@ -148,9 +150,18 @@ describe("useAssets", () => {
     expect(result.current.visibleTotals.netWorth).toBe(80000);
   });
 
-  it("adds unsettled Hisab receivables and excludes amounts to pay", async () => {
+  it("subtracts recorded liabilities and Hisab payables for True Net Worth", async () => {
     const { result } = renderAssetsHook(
-      [makeAsset({ value: 25000 })],
+      [
+        makeAsset({ value: 25000 }),
+        makeAsset({
+          id: "a-2",
+          kind: "liability",
+          name: "Car loan",
+          category: "loan",
+          value: 10000,
+        }),
+      ],
       [
         makeHisab({ id: "h-1", direction: "lent", amount: 700 }),
         makeHisab({ id: "h-2", person: "Ram", direction: "borrowed", amount: 200 }),
@@ -158,13 +169,15 @@ describe("useAssets", () => {
       ],
     );
 
-    await waitFor(() => expect(result.current.assets).toHaveLength(1));
-    expect(result.current.totals.netWorth).toBe(25000);
+    await waitFor(() => expect(result.current.assets).toHaveLength(2));
+    expect(result.current.totals.totalAssets).toBe(25000);
+    expect(result.current.totals.totalLiabilities).toBe(10000);
+    expect(result.current.totals.netWorth).toBe(15000);
     expect(result.current.hisab.toReceive).toBe(700);
     expect(result.current.hisab.toPay).toBe(200);
     expect(result.current.hisabReceiveCount).toBe(1);
-    expect(result.current.hisabReceivables.map((entry) => entry.person)).toEqual(["Sita"]);
-    expect(result.current.combinedNetWorth).toBe(25700);
+    expect(result.current.hisabPayCount).toBe(1);
+    expect(result.current.combinedNetWorth).toBe(15500);
   });
 
   it("reloads Hisab receivables when the window is focused", async () => {

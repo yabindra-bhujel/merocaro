@@ -22,6 +22,7 @@ function createMemoryAssetRepository(initial: Asset[] = []): AssetRepository {
       const now = `2027-01-01T00:00:0${seq}Z`;
       const asset: Asset = {
         id: `a-${seq++}`,
+        kind: input.kind ?? "asset",
         name: input.name,
         category: input.category,
         value: input.value,
@@ -123,7 +124,7 @@ describe("AssetsView", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderAssetsView(createMemoryAssetRepository(), createMemoryHisabRepository());
 
-    expect(await screen.findByText("No assets yet.")).toBeVisible();
+    expect(await screen.findByText("No assets or liabilities yet.")).toBeVisible();
     expect(screen.getByRole("heading", { name: "Assets" })).toBeVisible();
 
     await user.type(screen.getByLabelText("Name"), "Nabil savings");
@@ -143,15 +144,16 @@ describe("AssetsView", () => {
     expect(screen.getByText("Nabil savings")).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Delete Nabil savings" }));
-    expect(await screen.findByText("No assets yet.")).toBeVisible();
+    expect(await screen.findByText("No assets or liabilities yet.")).toBeVisible();
   });
 
-  it("shows open Hisab receivables on All and hides amounts to pay", async () => {
+  it("shows open Hisab receivables and payables in True net worth", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderAssetsView(
       createMemoryAssetRepository([
         {
           id: "a-1",
+          kind: "asset",
           name: "Nabil savings",
           category: "bank",
           value: 25000,
@@ -171,21 +173,19 @@ describe("AssetsView", () => {
     expect(await screen.findByText("Nabil savings")).toBeVisible();
     expect(screen.getByText("Sita")).toBeVisible();
     expect(screen.getByText("Hari")).toBeVisible();
+    expect(screen.getByText("Ram")).toBeVisible();
     expect(screen.getAllByText("To receive").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Ram")).not.toBeInTheDocument();
-    expect(screen.queryByText("To pay")).not.toBeInTheDocument();
+    expect(screen.getAllByText("To pay").length).toBeGreaterThan(0);
     expect(screen.getAllByText("+ Rs. 700").length).toBeGreaterThan(0);
     expect(screen.getAllByText("+ Rs. 300").length).toBeGreaterThan(0);
-    expect(screen.queryByText("-Rs. 200")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Rs. 26,000").length).toBeGreaterThan(0);
-    expect(screen.getByText("1 asset · 2 open Hisab")).toBeVisible();
-    expect(screen.getByText("96.15% of net worth")).toBeVisible();
-    expect(screen.queryByText("100.00% of net worth")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Rs. 25,800").length).toBeGreaterThan(0);
+    expect(screen.getByText("1 asset · 3 open Hisab")).toBeVisible();
     expect(screen.getByRole("link", { name: "Open Hisab for Sita" })).toHaveAttribute(
       "href",
       "/budget/hisab",
     );
-    expect(screen.getByRole("tab", { name: "All (3)" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: "All (4)" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Liabilities (1)" })).toBeVisible();
     expect(screen.getByTitle("Net worth allocation")).toBeVisible();
     expect(screen.getByRole("img", { name: /Bank 96.2%/ })).toBeVisible();
     expect(screen.queryByRole("tab", { name: /Other/ })).not.toBeInTheDocument();
@@ -202,8 +202,13 @@ describe("AssetsView", () => {
     await user.click(screen.getByRole("tab", { name: /^Bank/ }));
     expect(screen.queryByText("Sita")).not.toBeInTheDocument();
     expect(screen.queryByText("Hari")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ram")).not.toBeInTheDocument();
     expect(screen.getByText("Nabil savings")).toBeVisible();
     expect(screen.getByRole("tab", { name: "Bank (1)" })).toHaveAttribute("aria-selected", "true");
+
+    await user.click(screen.getByRole("tab", { name: "Liabilities (1)" }));
+    expect(screen.getByText("Ram")).toBeVisible();
+    expect(screen.queryByText("Nabil savings")).not.toBeInTheDocument();
   });
 
   it("supports filtering unknown 'other' rows, legend focus tooltips, validation errors, and CSV export", async () => {
@@ -214,6 +219,7 @@ describe("AssetsView", () => {
       createMemoryAssetRepository([
         {
           id: "a-other",
+          kind: "asset",
           name: "Vintage watch",
           category: "other",
           value: 40000,
@@ -224,6 +230,7 @@ describe("AssetsView", () => {
         },
         {
           id: "a-bank",
+          kind: "asset",
           name: "Nabil savings",
           category: "bank",
           value: 60000,

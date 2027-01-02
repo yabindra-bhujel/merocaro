@@ -48,7 +48,9 @@ import {
   ASSET_CATEGORIES,
   ASSET_CATEGORY_LABELS,
   ASSET_PICKER_CATEGORIES,
+  LIABILITY_CATEGORIES,
   type AssetCategory,
+  type AssetKind,
 } from "../types";
 import { exportAssetsCsv } from "../utils/asset-export";
 import {
@@ -57,18 +59,35 @@ import {
   sharePercent,
 } from "../utils/asset-summary";
 import { AllocationDonut } from "./allocation-donut";
-import { CATEGORY_BADGE, HISAB_BADGE, SLICE_BG } from "./asset-styles";
+import { CATEGORY_BADGE, HISAB_BADGE, HISAB_PAYABLE_BADGE, SLICE_BG } from "./asset-styles";
 
 function receivableClass(amount: number): string {
   return amount > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-foreground";
 }
 
-function assetsFooterLeft(count: number, filter: AssetFilter, receiveCount: number): string {
-  const assetsLabel = `${count} ${count === 1 ? "asset" : "assets"}`;
-  if (filter !== "all" || receiveCount <= 0) {
-    return assetsLabel;
+function liabilityClass(amount: number): string {
+  return amount > 0 ? "text-rose-600 dark:text-rose-400" : "text-foreground";
+}
+
+function assetsFooterLeft(
+  assetCount: number,
+  liabilityCount: number,
+  filter: AssetFilter,
+  hisabOpenCount: number,
+): string {
+  const parts: string[] = [];
+  if (filter === "liabilities") {
+    parts.push(`${liabilityCount} ${liabilityCount === 1 ? "liability" : "liabilities"}`);
+  } else {
+    parts.push(`${assetCount} ${assetCount === 1 ? "asset" : "assets"}`);
+    if (filter === "all" && liabilityCount > 0) {
+      parts.push(`${liabilityCount} ${liabilityCount === 1 ? "liability" : "liabilities"}`);
+    }
   }
-  return `${assetsLabel} · ${receiveCount} open Hisab`;
+  if ((filter === "all" || filter === "liabilities") && hisabOpenCount > 0) {
+    parts.push(`${hisabOpenCount} open Hisab`);
+  }
+  return parts.join(" · ");
 }
 
 function SummaryCell({
@@ -115,19 +134,20 @@ function AllocationMeter({ percent, barClassName }: { percent: number; barClassN
   );
 }
 
-function HisabReceivableRow({
+function HisabEntryRow({
   entry,
-  combinedNetWorth,
+  grossAssetsTotal,
   numberFormat,
   calendarSystem,
   striped,
 }: {
   entry: HisabEntry;
-  combinedNetWorth: number;
+  grossAssetsTotal: number;
   numberFormat: CurrencyNumberFormat;
   calendarSystem: BudgetCalendarSystem;
   striped: boolean;
 }) {
+  const isPayable = entry.direction === "borrowed";
   return (
     <tr
       className={cn(
@@ -148,29 +168,35 @@ function HisabReceivableRow({
         <span
           className={cn(
             "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
-            HISAB_BADGE,
+            isPayable ? HISAB_PAYABLE_BADGE : HISAB_BADGE,
           )}
         >
-          Hisab
+          {isPayable ? "Hisab payable" : "Hisab"}
         </span>
       </td>
       <td className={cn(LEDGER_TD_CLASS, "font-medium text-muted-foreground")}>
-        {entry.note || "To receive"}
+        {entry.note || (isPayable ? "To pay" : "To receive")}
       </td>
       <td
         className={cn(
           LEDGER_TD_CLASS,
           "text-right font-mono font-bold tabular-nums",
-          receivableClass(entry.amount),
+          isPayable ? liabilityClass(entry.amount) : receivableClass(entry.amount),
         )}
       >
-        {formatSignedCurrency(entry.amount, numberFormat)}
+        {formatSignedCurrency(isPayable ? -entry.amount : entry.amount, numberFormat)}
       </td>
       <td className={LEDGER_TD_CLASS}>
-        <AllocationMeter
-          percent={sharePercent(entry.amount, combinedNetWorth)}
-          barClassName="bg-teal-500"
-        />
+        {isPayable ? (
+          <span className="block text-right font-mono text-[11px] text-muted-foreground">
+            Liability
+          </span>
+        ) : (
+          <AllocationMeter
+            percent={sharePercent(entry.amount, grossAssetsTotal)}
+            barClassName="bg-teal-500"
+          />
+        )}
       </td>
       <td className={LEDGER_TD_CLASS}>
         <div className="flex items-center justify-end">
@@ -201,10 +227,14 @@ export function AssetsView({
     numberFormat,
     totals,
     visibleTotals,
+    grossAssetsTotal,
+    totalLiabilitiesWithHisab,
     combinedNetWorth,
     hisab,
     hisabReceivables,
+    hisabPayables,
     hisabReceiveCount,
+    hisabPayCount,
     assets,
     visibleAssets,
     filter,
@@ -214,15 +244,22 @@ export function AssetsView({
     removeAsset,
   } = useAssets({ assetRepository: repository, hisabRepository });
 
+  const [kind, setKind] = useState<AssetKind>("asset");
   const [nameInput, setNameInput] = useState("");
   const [category, setCategory] = useState<AssetCategory>("bank");
   const [valueInput, setValueInput] = useState("");
   const [dateInput, setDateInput] = useState(() => formatShortEntryDate(todayIso, calendarSystem));
   const [noteInput, setNoteInput] = useState("");
 
+  function handleKindChange(nextKind: AssetKind) {
+    setKind(nextKind);
+    setCategory(nextKind === "liability" ? "loan" : "bank");
+  }
+
   async function handleAdd(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const ok = await addAsset({
+      kind,
       name: nameInput,
       category,
       valueRaw: valueInput,
@@ -238,14 +275,32 @@ export function AssetsView({
   }
 
   const showHisabReceivable = filter === "all" && hisabReceivables.length > 0;
-  const tableEmpty = visibleAssets.length === 0 && !showHisabReceivable;
-  const footerValue = filter === "all" ? combinedNetWorth : visibleTotals.netWorth;
-  const itemCount = totals.count + hisabReceivables.length;
-  const ownedShare = sharePercent(totals.netWorth, combinedNetWorth);
+  const showHisabPayable =
+    (filter === "all" || filter === "liabilities") && hisabPayables.length > 0;
+  const visibleHisabRows = useMemo(() => {
+    const rows: HisabEntry[] = [];
+    if (showHisabReceivable) {
+      rows.push(...hisabReceivables);
+    }
+    if (showHisabPayable) {
+      rows.push(...hisabPayables);
+    }
+    return rows;
+  }, [showHisabReceivable, showHisabPayable, hisabReceivables, hisabPayables]);
+
+  const tableEmpty = visibleAssets.length === 0 && visibleHisabRows.length === 0;
+  const footerValue =
+    filter === "all"
+      ? combinedNetWorth
+      : filter === "liabilities"
+        ? -totalLiabilitiesWithHisab
+        : visibleTotals.totalAssets;
+  const itemCount = totals.count + hisabReceivables.length + hisabPayables.length;
   const allocation = useMemo(
-    () => calculateNetWorthAllocation(totals.byCategory, hisab.toReceive, combinedNetWorth),
-    [totals.byCategory, hisab.toReceive, combinedNetWorth],
+    () => calculateNetWorthAllocation(totals.byCategory, hisab.toReceive, grossAssetsTotal),
+    [totals.byCategory, hisab.toReceive, grossAssetsTotal],
   );
+  const pickerCategories = kind === "liability" ? LIABILITY_CATEGORIES : ASSET_PICKER_CATEGORIES;
 
   const filterTabs = useMemo(() => {
     const countByCategory = new Map(totals.byCategory.map((item) => [item.category, item.count]));
@@ -258,8 +313,12 @@ export function AssetsView({
         tabs.push({ id, label: ASSET_CATEGORY_LABELS[id], count });
       }
     }
+    const totalLiabilityCount = totals.liabilityCount + hisabPayCount;
+    if (totalLiabilityCount > 0) {
+      tabs.push({ id: "liabilities", label: "Liabilities", count: totalLiabilityCount });
+    }
     return tabs;
-  }, [totals.byCategory, itemCount]);
+  }, [totals.byCategory, totals.liabilityCount, hisabPayCount, itemCount]);
 
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
@@ -291,43 +350,58 @@ export function AssetsView({
       <div className="grid shrink-0 grid-cols-2 divide-x divide-y divide-border border-b border-border bg-muted/15 sm:grid-cols-4 sm:divide-y-0">
         <SummaryCell
           icon={Wallet}
-          label="Net worth"
+          label="True net worth"
           value={formatCurrency(combinedNetWorth, numberFormat)}
-          valueClassName="text-foreground"
+          valueClassName={
+            combinedNetWorth < 0 ? "text-rose-600 dark:text-rose-400" : "text-foreground"
+          }
+          detail={
+            totalLiabilitiesWithHisab > 0
+              ? `${formatCurrency(grossAssetsTotal, numberFormat)} − ${formatCurrency(totalLiabilitiesWithHisab, numberFormat)}`
+              : undefined
+          }
         />
         <SummaryCell
           icon={Package}
-          label="Owned"
-          value={formatCurrency(totals.netWorth, numberFormat)}
+          label="Assets"
+          value={formatCurrency(totals.totalAssets, numberFormat)}
           valueClassName="text-foreground"
-          detail={
-            combinedNetWorth > 0 ? `${formatSharePercent(ownedShare, 2)} of net worth` : undefined
-          }
+          detail={`${totals.assetCount} ${totals.assetCount === 1 ? "holding" : "holdings"}`}
         />
         <SummaryCell
           icon={Scale}
           label={
             <Link to="/budget/hisab" className="hover:text-foreground hover:underline">
-              Hisab / Receivables
+              Hisab / Net
             </Link>
           }
-          value={formatSignedCurrency(hisab.toReceive, numberFormat)}
-          valueClassName={receivableClass(hisab.toReceive)}
+          value={formatSignedCurrency(hisab.net, numberFormat)}
+          valueClassName={
+            hisab.net > 0
+              ? "text-emerald-700 dark:text-emerald-400"
+              : hisab.net < 0
+                ? "text-rose-600 dark:text-rose-400"
+                : "text-foreground"
+          }
           detail={
-            hisabReceiveCount > 0
-              ? `${hisabReceiveCount} open ${hisabReceiveCount === 1 ? "entry" : "entries"}`
-              : "No open receivables"
+            hisabReceiveCount + hisabPayCount > 0
+              ? `${hisabReceiveCount} to receive · ${hisabPayCount} to pay`
+              : "No open balances"
           }
         />
         <SummaryCell
           icon={Layers}
-          label="Holdings"
-          value={`${totals.count} ${totals.count === 1 ? "asset" : "assets"}`}
-          valueClassName="text-foreground"
+          label="Liabilities"
+          value={
+            totalLiabilitiesWithHisab > 0
+              ? formatSignedCurrency(-totalLiabilitiesWithHisab, numberFormat)
+              : formatCurrency(0, numberFormat)
+          }
+          valueClassName={liabilityClass(totalLiabilitiesWithHisab)}
           detail={
-            hisabReceiveCount > 0
-              ? `${hisabReceiveCount} active Hisab ${hisabReceiveCount === 1 ? "entry" : "entries"}`
-              : undefined
+            totals.liabilityCount + hisabPayCount > 0
+              ? `${totals.liabilityCount} recorded${hisabPayCount > 0 ? ` · ${hisabPayCount} Hisab` : ""}`
+              : "No liabilities"
           }
         />
       </div>
@@ -339,12 +413,28 @@ export function AssetsView({
       />
 
       <LedgerAddBar onSubmit={(event) => void handleAdd(event)}>
+        <LedgerAddField label="Type" htmlFor="asset-kind" className="w-28">
+          <Select value={kind} onValueChange={(value) => handleKindChange(value as AssetKind)}>
+            <SelectTrigger id="asset-kind" size="sm" className="h-8 w-full text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="start">
+              <SelectItem value="asset" className="text-xs">
+                Asset
+              </SelectItem>
+              <SelectItem value="liability" className="text-xs">
+                Liability
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </LedgerAddField>
+
         <LedgerAddField label="Name" htmlFor="asset-name" className="min-w-36 flex-1">
           <Input
             id="asset-name"
             value={nameInput}
             onChange={(event) => setNameInput(event.target.value)}
-            placeholder="e.g., Nabil savings"
+            placeholder={kind === "liability" ? "e.g., Home loan" : "e.g., Nabil savings"}
             className="h-8 text-xs"
           />
         </LedgerAddField>
@@ -355,7 +445,7 @@ export function AssetsView({
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper" align="start">
-              {ASSET_PICKER_CATEGORIES.map((item) => (
+              {pickerCategories.map((item) => (
                 <SelectItem key={item} value={item} className="text-xs">
                   {ASSET_CATEGORY_LABELS[item]}
                 </SelectItem>
@@ -440,92 +530,112 @@ export function AssetsView({
         </LedgerTableHead>
         <tbody>
           {tableEmpty ? (
-            <LedgerTableEmpty colSpan={7} message="No assets yet." />
+            <LedgerTableEmpty colSpan={7} message="No assets or liabilities yet." />
           ) : (
             <>
-              {showHisabReceivable
-                ? hisabReceivables.map((entry, index) => (
-                    <HisabReceivableRow
-                      key={entry.id}
-                      entry={entry}
-                      combinedNetWorth={combinedNetWorth}
-                      numberFormat={numberFormat}
-                      calendarSystem={calendarSystem}
-                      striped={index % 2 === 1}
-                    />
-                  ))
-                : null}
-              {visibleAssets.map((asset, index) => (
-                <tr
-                  key={asset.id}
-                  className={cn(
-                    "border-b border-border transition-colors hover:bg-muted/40",
-                    ((showHisabReceivable ? hisabReceivables.length : 0) + index) % 2 === 1 &&
-                      "bg-muted/15",
-                  )}
-                >
-                  <td
+              {visibleHisabRows.map((entry, index) => (
+                <HisabEntryRow
+                  key={entry.id}
+                  entry={entry}
+                  grossAssetsTotal={grossAssetsTotal}
+                  numberFormat={numberFormat}
+                  calendarSystem={calendarSystem}
+                  striped={index % 2 === 1}
+                />
+              ))}
+              {visibleAssets.map((asset, index) => {
+                const isLiability = asset.kind === "liability";
+                return (
+                  <tr
+                    key={asset.id}
                     className={cn(
-                      LEDGER_TD_CLASS,
-                      "px-4 font-mono font-medium text-muted-foreground tabular-nums",
+                      "border-b border-border transition-colors hover:bg-muted/40",
+                      (visibleHisabRows.length + index) % 2 === 1 && "bg-muted/15",
                     )}
                   >
-                    {formatShortEntryDate(asset.date, calendarSystem)}
-                  </td>
-                  <td className={cn(LEDGER_TD_CLASS, "font-semibold text-foreground")}>
-                    {asset.name}
-                  </td>
-                  <td className={LEDGER_TD_CLASS}>
-                    <span
+                    <td
                       className={cn(
-                        "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
-                        CATEGORY_BADGE[asset.category],
+                        LEDGER_TD_CLASS,
+                        "px-4 font-mono font-medium text-muted-foreground tabular-nums",
                       )}
                     >
-                      {ASSET_CATEGORY_LABELS[asset.category]}
-                    </span>
-                  </td>
-                  <td className={cn(LEDGER_TD_CLASS, "font-medium text-muted-foreground")}>
-                    {asset.note || "—"}
-                  </td>
-                  <td
-                    className={cn(
-                      LEDGER_TD_CLASS,
-                      "text-right font-mono font-bold text-foreground tabular-nums",
-                    )}
-                  >
-                    {formatCurrency(asset.value, numberFormat)}
-                  </td>
-                  <td className={LEDGER_TD_CLASS}>
-                    <AllocationMeter
-                      percent={sharePercent(asset.value, combinedNetWorth)}
-                      barClassName={SLICE_BG[asset.category] ?? "bg-muted-foreground"}
-                    />
-                  </td>
-                  <td className={LEDGER_TD_CLASS}>
-                    <div className="flex items-center justify-end">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Delete ${asset.name}`}
-                        title="Delete"
-                        onClick={() => void removeAsset(asset.id)}
+                      {formatShortEntryDate(asset.date, calendarSystem)}
+                    </td>
+                    <td className={cn(LEDGER_TD_CLASS, "font-semibold text-foreground")}>
+                      {asset.name}
+                    </td>
+                    <td className={LEDGER_TD_CLASS}>
+                      <span
+                        className={cn(
+                          "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
+                          CATEGORY_BADGE[asset.category],
+                        )}
                       >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {ASSET_CATEGORY_LABELS[asset.category]}
+                      </span>
+                    </td>
+                    <td className={cn(LEDGER_TD_CLASS, "font-medium text-muted-foreground")}>
+                      {asset.note || "—"}
+                    </td>
+                    <td
+                      className={cn(
+                        LEDGER_TD_CLASS,
+                        "text-right font-mono font-bold tabular-nums",
+                        isLiability ? liabilityClass(asset.value) : "text-foreground",
+                      )}
+                    >
+                      {isLiability
+                        ? formatSignedCurrency(-asset.value, numberFormat)
+                        : formatCurrency(asset.value, numberFormat)}
+                    </td>
+                    <td className={LEDGER_TD_CLASS}>
+                      {isLiability ? (
+                        <span className="block text-right font-mono text-[11px] text-muted-foreground">
+                          Liability
+                        </span>
+                      ) : (
+                        <AllocationMeter
+                          percent={sharePercent(asset.value, grossAssetsTotal)}
+                          barClassName={SLICE_BG[asset.category] ?? "bg-muted-foreground"}
+                        />
+                      )}
+                    </td>
+                    <td className={LEDGER_TD_CLASS}>
+                      <div className="flex items-center justify-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Delete ${asset.name}`}
+                          title="Delete"
+                          onClick={() => void removeAsset(asset.id)}
+                        >
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </>
           )}
         </tbody>
       </LedgerTable>
 
       <LedgerTableFooter
-        left={assetsFooterLeft(visibleAssets.length, filter, hisabReceiveCount)}
-        label={filter === "all" ? "Net worth" : ASSET_CATEGORY_LABELS[filter]}
+        left={assetsFooterLeft(
+          visibleTotals.assetCount,
+          visibleTotals.liabilityCount,
+          filter,
+          visibleHisabRows.length,
+        )}
+        label={
+          filter === "all"
+            ? "True net worth"
+            : filter === "liabilities"
+              ? "Total liabilities"
+              : ASSET_CATEGORY_LABELS[filter]
+        }
         value={formatCurrency(footerValue, numberFormat)}
       />
     </WorkspaceFrame>

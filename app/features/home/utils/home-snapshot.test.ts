@@ -161,4 +161,116 @@ describe("home snapshot", () => {
 
     expect(withVat.invoices.outstanding).toBe(1130);
   });
+
+  it("summarizes assets true net worth, rent khata unpaid, and 7-day upcoming items", () => {
+    const snapshot = buildHomeSnapshot({
+      todayIso: "2027-01-01",
+      calendarSystem: "ad",
+      documents: [
+        stubDoc({
+          id: "due-soon",
+          docNumber: "INV-010",
+          status: "sent",
+          dueDate: "2027-01-04",
+          to: { ...EMPTY_INVOICE_PARTY, name: "Ktm Labs" },
+          items: [{ id: "i", description: "Work", quantity: 1, unit: "job", unitPrice: 5000 }],
+        }),
+        stubDoc({
+          id: "due-later",
+          docNumber: "INV-011",
+          status: "sent",
+          dueDate: "2027-01-20",
+          items: [{ id: "i", description: "Work", quantity: 1, unit: "job", unitPrice: 9000 }],
+        }),
+      ],
+      budgetEntries: [],
+      budgetLimits: {},
+      hisabEntries: [
+        stubHisab({ id: "h-lent", direction: "lent", amount: 1000 }),
+        stubHisab({ id: "h-borrowed", direction: "borrowed", amount: 400 }),
+      ],
+      assets: [
+        {
+          id: "a-1",
+          kind: "asset",
+          name: "Bank",
+          category: "bank",
+          value: 50000,
+          date: "2027-01-01",
+          note: "",
+          createdAt: "2027-01-01T00:00:00.000Z",
+          updatedAt: "2027-01-01T00:00:00.000Z",
+        },
+        {
+          id: "l-1",
+          kind: "liability",
+          name: "Loan",
+          category: "loan",
+          value: 15000,
+          date: "2027-01-01",
+          note: "",
+          createdAt: "2027-01-01T00:00:00.000Z",
+          updatedAt: "2027-01-01T00:00:00.000Z",
+        },
+      ],
+      rentTenancies: [
+        {
+          id: "t-1",
+          partyName: "Room 2A",
+          monthlyRent: 12000,
+          startDate: "2026-12-01",
+          dueDay: 5,
+          note: "",
+          status: "active",
+          endedOn: null,
+          createdAt: "2026-12-01T00:00:00.000Z",
+          updatedAt: "2026-12-01T00:00:00.000Z",
+        },
+      ],
+      rentPayments: [
+        {
+          id: "p-1",
+          tenancyId: "t-1",
+          period: "2026-12",
+          amount: 12000,
+          date: "2026-12-05",
+          note: "",
+          createdAt: "2026-12-05T00:00:00.000Z",
+          updatedAt: "2026-12-05T00:00:00.000Z",
+        },
+      ],
+      rentCharges: [],
+      recurringItems: [
+        {
+          id: "r-1",
+          title: "Internet",
+          category: "Bills",
+          amount: 1500,
+          dayOfMonth: 3,
+          note: "",
+          active: true,
+          createdAt: "2026-12-01T00:00:00.000Z",
+          updatedAt: "2026-12-01T00:00:00.000Z",
+        },
+      ],
+      appliedRecurringIds: [],
+      nextAppliedRecurringIds: [],
+    });
+
+    expect(snapshot.assets).toEqual({
+      netWorth: 35600,
+      totalAssets: 51000,
+      totalLiabilities: 15400,
+      assetCount: 1,
+      liabilityCount: 1,
+    });
+    expect(snapshot.rent.activeCount).toBe(1);
+    expect(snapshot.upcoming.items.map((item) => item.id)).toEqual([
+      "recurring-r-1-ad-2027-01",
+      "invoice-due-soon",
+      "rent-t-1-2027-01",
+    ]);
+    expect(snapshot.upcoming.totalToPay).toBe(1500);
+    expect(snapshot.upcoming.totalToReceive).toBe(17000);
+  });
 });
