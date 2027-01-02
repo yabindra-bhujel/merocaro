@@ -1,12 +1,13 @@
-import { ArrowRight, FileText, Plus, Search, Trash2, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { ArrowRight, FileText, Plus, Trash2 } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { formatCurrency } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
+import { FilterTabs, type FilterTabItem } from "~/shared/components/filter-tabs";
+import { SearchInput } from "~/shared/components/search-input";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import type { InvoiceRepository } from "../data/invoice-repository";
@@ -58,6 +59,18 @@ export function InvoicesIndexView({
 
   const [pendingDelete, setPendingDelete] = useState<BusinessDocument | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const filterTabs = useMemo<FilterTabItem<InvoiceFilter>[]>(
+    () =>
+      FILTER_TABS.map((tab) => ({
+        ...tab,
+        count:
+          tab.id === "all"
+            ? documents.length
+            : documents.filter((doc) => doc.type === tab.id).length,
+      })),
+    [documents],
+  );
 
   const todayIso = getLocalTodayIso();
 
@@ -112,68 +125,24 @@ export function InvoicesIndexView({
 
       {/* Underline tab bar + search toolbar (inspired by merocaro-receipt) */}
       <div className="flex shrink-0 flex-col gap-2 border-b border-border bg-background px-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="tablist"
-          aria-label="Document type tabs"
-          className="flex items-center gap-1 overflow-x-auto overflow-y-hidden"
-        >
-          {FILTER_TABS.map((tab) => {
-            const isActive = filter === tab.id;
-            const count =
-              tab.id === "all"
-                ? documents.length
-                : documents.filter((doc) => doc.type === tab.id).length;
-
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setFilter(tab.id)}
-                className={cn(
-                  "-mb-px inline-flex h-10 items-center gap-1.5 border-b-2 px-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring sm:px-3",
-                  isActive
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
-                )}
-              >
-                <span>{tab.label}</span>
-                {count > 0 ? (
-                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                    {count}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
+        <FilterTabs
+          ariaLabel="Document type tabs"
+          tabs={filterTabs}
+          value={filter}
+          onChange={setFilter}
+          size="md"
+          countFormat="badge"
+        />
 
         <div className="flex items-center gap-2 pb-2 lg:pb-0">
-          <div className="relative w-full sm:w-64">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search number, client, item…"
-              aria-label="Search documents"
-              className="h-8 bg-background pr-8 pl-8 md:text-xs"
-            />
-            {query ? (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-                className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
+          <SearchInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search number, client, item…"
+            aria-label="Search documents"
+            wrapperClassName="w-full sm:w-64"
+            className="bg-background"
+          />
           {query ? (
             <Button
               type="button"

@@ -1,22 +1,11 @@
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import {
-  Clock,
-  FileUp,
-  Layers,
-  ListTodo,
-  NotebookPen,
-  Pin,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Clock, FileUp, Layers, ListTodo, NotebookPen, Pin, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import type { CalendarSystemPreference } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
+import { SearchInput } from "~/shared/components/search-input";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
@@ -298,30 +287,15 @@ export function NotesIndexView() {
         </div>
 
         <div className="flex w-full items-center gap-2 sm:w-auto">
-          <div className="relative flex min-w-0 flex-1 items-center sm:w-56 sm:flex-none">
-            <Search
-              className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search notes…"
-              aria-label="Search notes"
-              className="h-8 bg-background pr-7 pl-8 md:h-7 md:text-xs"
-            />
-            {query ? (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-                className="absolute right-1.5 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <X className="size-3" aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
+          <SearchInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search notes…"
+            aria-label="Search notes"
+            size="tight"
+            wrapperClassName="min-w-0 flex-1 sm:w-56 sm:flex-none"
+            className="bg-background"
+          />
 
           <Button
             type="button"

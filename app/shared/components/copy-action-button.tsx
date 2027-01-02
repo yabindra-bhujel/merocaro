@@ -52,14 +52,19 @@ async function writeClipboardText(text: string): Promise<boolean> {
   return legacyCopyText(text);
 }
 
-function renderCopyIcon(status: CopyState) {
+function renderCopyIcon(status: CopyState, iconSizeClass: string) {
   if (status === "copied") {
-    return <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />;
+    return (
+      <Check
+        className={cn(iconSizeClass, "text-emerald-600 dark:text-emerald-400")}
+        aria-hidden="true"
+      />
+    );
   }
   if (status === "failed") {
-    return <AlertCircle className="size-3.5 text-destructive" aria-hidden="true" />;
+    return <AlertCircle className={cn(iconSizeClass, "text-destructive")} aria-hidden="true" />;
   }
-  return <Copy className="size-3.5" aria-hidden="true" />;
+  return <Copy className={iconSizeClass} aria-hidden="true" />;
 }
 
 function resolveCopyLabel(status: CopyState, defaultLabel: string): string {
@@ -77,7 +82,8 @@ interface CopyActionButtonProps {
   label?: string;
   ariaLabel?: string;
   variant?: "default" | "outline" | "ghost" | "secondary";
-  size?: "xs" | "sm" | "icon-xs" | "icon-sm";
+  size?: "xs" | "sm" | "icon" | "icon-xs" | "icon-sm";
+  disabled?: boolean;
   className?: string;
 }
 
@@ -87,6 +93,7 @@ export function CopyActionButton({
   ariaLabel,
   variant = "outline",
   size = "xs",
+  disabled = false,
   className,
 }: CopyActionButtonProps) {
   const [status, setStatus] = useState<CopyState>("idle");
@@ -101,11 +108,13 @@ export function CopyActionButton({
     };
   }, []);
 
-  const isIconOnly = size === "icon-xs" || size === "icon-sm";
+  const isIconOnly = size === "icon" || size === "icon-xs" || size === "icon-sm";
+  const iconSizeClass = size === "icon" ? "size-4" : "size-3.5";
   const hasText = text.trim().length > 0;
+  const isDisabled = disabled || !hasText;
 
   async function handleCopy() {
-    if (!hasText) {
+    if (isDisabled) {
       return;
     }
     if (timerRef.current !== null) {
@@ -129,14 +138,14 @@ export function CopyActionButton({
         type="button"
         variant={variant}
         size={size}
-        disabled={!hasText}
-        aria-label={isIconOnly ? (ariaLabel ?? label) : undefined}
+        disabled={isDisabled}
+        aria-label={isIconOnly ? (ariaLabel ?? label) : ariaLabel}
         data-copied={status === "copied" ? "" : undefined}
         data-failed={status === "failed" ? "" : undefined}
         onClick={handleCopy}
         className={cn("min-h-6 min-w-6 gap-1.5", className)}
       >
-        {renderCopyIcon(status)}
+        {renderCopyIcon(status, iconSizeClass)}
         {!isIconOnly ? <span>{resolveCopyLabel(status, label)}</span> : null}
       </Button>
       <span className="sr-only" role="status" aria-live="polite">
