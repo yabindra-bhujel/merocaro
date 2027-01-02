@@ -125,7 +125,8 @@ export function CalendarWeekList({
                           <span className="truncate">{item.title}</span>
                           {typeof item.amount === "number" ? (
                             <span className="shrink-0 opacity-85 tabular-nums">
-                              · {formatCurrency(item.amount, numberFormat)}
+                              · {item.flow === "in" ? "+" : item.flow === "out" ? "-" : ""}
+                              {formatCurrency(item.amount, numberFormat)}
                             </span>
                           ) : null}
                         </span>

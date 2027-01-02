@@ -12,7 +12,7 @@ import {
 import { resolveRecurringDateAdIso } from "~/features/finance/budget/recurring/utils/recurring-date";
 import type { RecurringItem } from "~/features/finance/budget/recurring/types";
 import { formatPeriodKey } from "~/features/finance/budget/utils/budget-date";
-import { roundRupees } from "~/lib/currency";
+import { roundRupees, type CurrencyNumberFormat } from "~/lib/currency";
 import {
   formatIsoParts,
   getBsDaysInMonth,
@@ -22,6 +22,7 @@ import {
 } from "~/lib/nepali-date";
 
 import type {
+  CalendarDayCashFlow,
   CalendarDayCell,
   CalendarEvent,
   CalendarLayerVisibility,
@@ -43,6 +44,8 @@ export interface CalendarOverlaySources {
 
 export interface CalendarOverlaysResult {
   itemsByDate: Readonly<Record<string, readonly CalendarOverlayItem[]>>;
+  upcomingItems: readonly CalendarOverlayItem[];
+  monthMoneyItems: readonly CalendarOverlayItem[];
   summary: CalendarMonthMoneySummary;
 }
 
@@ -494,17 +497,104 @@ function sortDayItems(items: CalendarOverlayItem[]): CalendarOverlayItem[] {
   });
 }
 
+function isOpenMoneyItem(item: CalendarOverlayItem): boolean {
+  return item.flow !== undefined && item.statusLabel !== "Paid" && item.statusLabel !== "Logged";
+}
+
+function compareByDateAndTone(left: CalendarOverlayItem, right: CalendarOverlayItem): number {
+  if (left.date !== right.date) {
+    return left.date.localeCompare(right.date);
+  }
+  const toneDiff = TONE_SORT_WEIGHT[left.tone] - TONE_SORT_WEIGHT[right.tone];
+  if (toneDiff !== 0) {
+    return toneDiff;
+  }
+  return left.title.localeCompare(right.title);
+}
+
+function collectMonthMoneyItems(
+  items: readonly CalendarOverlayItem[],
+  inCurrentMonthDates: ReadonlySet<string>,
+): CalendarOverlayItem[] {
+  return items
+    .filter((item) => inCurrentMonthDates.has(item.date) && item.flow !== undefined)
+    .sort(compareByDateAndTone);
+}
+
+function collectUpcomingItems(
+  monthMoneyItems: readonly CalendarOverlayItem[],
+): CalendarOverlayItem[] {
+  return monthMoneyItems.filter(isOpenMoneyItem);
+}
+
+export function summarizeDayCashFlow(items: readonly CalendarOverlayItem[]): CalendarDayCashFlow {
+  let inflow = 0;
+  let outflow = 0;
+
+  for (const item of items) {
+    if (typeof item.amount !== "number" || item.amount <= 0 || !item.flow) {
+      continue;
+    }
+    if (item.flow === "in") {
+      inflow = roundRupees(inflow + item.amount);
+    } else {
+      outflow = roundRupees(outflow + item.amount);
+    }
+  }
+
+  return {
+    inflow,
+    outflow,
+    net: roundRupees(inflow - outflow),
+  };
+}
+
+function formatCompactMagnitude(amount: number, format: CurrencyNumberFormat): string {
+  const abs = Math.abs(amount);
+  const trim = (value: number) => Number(value.toFixed(1)).toString();
+
+  if (format === "nepal") {
+    if (abs >= 10_000_000) {
+      return `${trim(abs / 10_000_000)}Cr`;
+    }
+    if (abs >= 100_000) {
+      return `${trim(abs / 100_000)}L`;
+    }
+  } else if (abs >= 1_000_000) {
+    return `${trim(abs / 1_000_000)}M`;
+  }
+
+  if (abs >= 1_000) {
+    return `${trim(abs / 1_000)}k`;
+  }
+  return String(Math.round(abs));
+}
+
+export function formatCompactCash(
+  amount: number,
+  flow: "in" | "out",
+  format: CurrencyNumberFormat,
+): string {
+  const prefix = flow === "in" ? "+" : "-";
+  return `${prefix}${formatCompactMagnitude(amount, format)}`;
+}
+
 function computeSummary(
   items: readonly CalendarOverlayItem[],
   inCurrentMonthDates: ReadonlySet<string>,
 ): CalendarMonthMoneySummary {
   let recurringTotal = 0;
+  let recurringDueTotal = 0;
   let recurringCount = 0;
   let invoiceDueTotal = 0;
   let invoiceDueCount = 0;
   let invoiceOverdueCount = 0;
   let rentUnpaidTotal = 0;
   let rentDueCount = 0;
+  let rentOverdueCount = 0;
+  let totalInflow = 0;
+  let totalOutflow = 0;
+  let moneyItemCount = 0;
   let personalCount = 0;
 
   for (const item of items) {
@@ -512,9 +602,20 @@ function computeSummary(
       continue;
     }
 
+    if (item.flow === "in") {
+      moneyItemCount += 1;
+      totalInflow = roundRupees(totalInflow + (item.amount ?? 0));
+    } else if (item.flow === "out") {
+      moneyItemCount += 1;
+      totalOutflow = roundRupees(totalOutflow + (item.amount ?? 0));
+    }
+
     if (item.layer === "recurring") {
       recurringCount += 1;
       recurringTotal = roundRupees(recurringTotal + (item.amount ?? 0));
+      if (item.statusLabel !== "Logged") {
+        recurringDueTotal = roundRupees(recurringDueTotal + (item.amount ?? 0));
+      }
     } else if (item.layer === "invoices") {
       if (item.statusLabel !== "Paid") {
         invoiceDueCount += 1;
@@ -528,19 +629,35 @@ function computeSummary(
         rentDueCount += 1;
         rentUnpaidTotal = roundRupees(rentUnpaidTotal + (item.amount ?? 0));
       }
+      if (item.statusLabel === "Overdue") {
+        rentOverdueCount += 1;
+      }
     } else if (item.layer === "personal") {
       personalCount += 1;
     }
   }
 
+  const expectedInTotal = roundRupees(invoiceDueTotal + rentUnpaidTotal);
+  const expectedOutTotal = recurringDueTotal;
+
   return {
     recurringTotal,
+    recurringDueTotal,
     recurringCount,
     invoiceDueTotal,
     invoiceDueCount,
     invoiceOverdueCount,
     rentUnpaidTotal,
     rentDueCount,
+    rentOverdueCount,
+    expectedInTotal,
+    expectedOutTotal,
+    netCashFlow: roundRupees(expectedInTotal - expectedOutTotal),
+    totalInflow,
+    totalOutflow,
+    totalNetCashFlow: roundRupees(totalInflow - totalOutflow),
+    moneyItemCount,
+    overdueCount: invoiceOverdueCount + rentOverdueCount,
     personalCount,
   };
 }
@@ -609,8 +726,12 @@ export function buildCalendarOverlays(input: {
     sortDayItems(grouped[key]);
   }
 
+  const monthMoneyItems = collectMonthMoneyItems(allItems, inCurrentMonthDates);
+
   return {
     itemsByDate: grouped,
+    upcomingItems: collectUpcomingItems(monthMoneyItems),
+    monthMoneyItems,
     summary: computeSummary(allItems, inCurrentMonthDates),
   };
 }

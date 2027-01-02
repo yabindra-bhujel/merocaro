@@ -5,7 +5,12 @@ import type { RentCharge, RentPayment, RentTenancy } from "~/features/billing/re
 import type { RecurringItem } from "~/features/finance/budget/recurring/types";
 
 import type { CalendarEvent } from "../types";
-import { buildCalendarOverlays, type CalendarOverlaySources } from "./calendar-overlays";
+import {
+  buildCalendarOverlays,
+  formatCompactCash,
+  summarizeDayCashFlow,
+  type CalendarOverlaySources,
+} from "./calendar-overlays";
 import { buildMonthGrid } from "./date-grid";
 import { buildBsMonthGrid } from "./nepali-calendar";
 import { DEFAULT_CALENDAR_LAYERS } from "./view-preference";
@@ -186,12 +191,22 @@ describe("buildCalendarOverlays", () => {
     // Summary reflects current month only
     expect(result.summary).toEqual({
       recurringTotal: 1500,
+      recurringDueTotal: 0,
       recurringCount: 1,
       invoiceDueTotal: 12000,
       invoiceDueCount: 1,
       invoiceOverdueCount: 1,
       rentUnpaidTotal: 5700,
       rentDueCount: 1,
+      rentOverdueCount: 0,
+      expectedInTotal: 17700,
+      expectedOutTotal: 0,
+      netCashFlow: 17700,
+      totalInflow: 29700,
+      totalOutflow: 1500,
+      totalNetCashFlow: 28200,
+      moneyItemCount: 4,
+      overdueCount: 1,
       personalCount: 0,
     });
   });
@@ -289,6 +304,81 @@ describe("buildCalendarOverlays", () => {
     });
 
     expect(Object.keys(result.itemsByDate)).toHaveLength(0);
+    expect(result.upcomingItems).toHaveLength(0);
     expect(result.summary.invoiceDueCount).toBe(0);
+    expect(result.summary.netCashFlow).toBe(0);
+  });
+
+  it("computes net cash flow, upcoming open money items in date order, and compact day cash helpers", () => {
+    const cells = buildMonthGrid({ year: 2026, month: 12 }, "2026-12-12");
+    const recurringItems: RecurringItem[] = [
+      {
+        id: "rec-due",
+        title: "Internet",
+        category: "Bills",
+        amount: 1500,
+        dayOfMonth: 18,
+        active: true,
+        note: "",
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        id: "rec-logged",
+        title: "Gym",
+        category: "Health",
+        amount: 2000,
+        dayOfMonth: 5,
+        active: true,
+        note: "",
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+
+    const result = buildCalendarOverlays({
+      cells,
+      calendarSystem: "ad",
+      todayIso: "2026-12-12",
+      layers: DEFAULT_CALENDAR_LAYERS,
+      sources: {
+        ...EMPTY_SOURCES,
+        recurringItems,
+        recurringAppliedByPeriod: { "ad-2026-12": new Set(["rec-logged"]) },
+        documents: [
+          stubInvoice({ id: "inv-due", dueDate: "2026-12-10", status: "sent" }),
+          stubInvoice({ id: "inv-paid", dueDate: "2026-12-08", status: "paid" }),
+        ],
+      },
+    });
+
+    expect(result.summary.expectedInTotal).toBe(12000);
+    expect(result.summary.expectedOutTotal).toBe(1500);
+    expect(result.summary.netCashFlow).toBe(10500);
+    expect(result.summary.totalInflow).toBe(24000);
+    expect(result.summary.totalOutflow).toBe(3500);
+    expect(result.summary.totalNetCashFlow).toBe(20500);
+    expect(result.summary.moneyItemCount).toBe(4);
+    expect(result.summary.overdueCount).toBe(1);
+    expect(result.upcomingItems.map((item) => item.id)).toEqual([
+      "invoice:inv-due",
+      "recurring:rec-due:ad-2026-12",
+    ]);
+    expect(result.monthMoneyItems.map((item) => item.id)).toEqual([
+      "recurring:rec-logged:ad-2026-12",
+      "invoice:inv-paid",
+      "invoice:inv-due",
+      "recurring:rec-due:ad-2026-12",
+    ]);
+
+    const dayCash = summarizeDayCashFlow([
+      ...(result.itemsByDate["2026-12-10"] ?? []),
+      ...(result.itemsByDate["2026-12-18"] ?? []),
+    ]);
+    expect(dayCash).toEqual({ inflow: 12000, outflow: 1500, net: 10500 });
+    expect(formatCompactCash(12000, "in", "nepal")).toBe("+12k");
+    expect(formatCompactCash(1500, "out", "nepal")).toBe("-1.5k");
+    expect(formatCompactCash(150000, "in", "nepal")).toBe("+1.5L");
+    expect(formatCompactCash(150000, "in", "intl")).toBe("+150k");
   });
 });

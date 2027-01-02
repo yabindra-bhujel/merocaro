@@ -1,3 +1,4 @@
+import type { CurrencyNumberFormat } from "~/lib/currency";
 import { cn } from "~/lib/utils";
 
 import type { CalendarDayCell as DayCellData, CalendarOverlayItem, CalendarSystem } from "../types";
@@ -12,6 +13,7 @@ interface CalendarGridProps {
   onSelectDate: (date: string) => void;
   itemsByDate?: Readonly<Record<string, readonly CalendarOverlayItem[]>>;
   showHolidays?: boolean;
+  numberFormat?: CurrencyNumberFormat;
 }
 
 export function CalendarGrid({
@@ -21,6 +23,7 @@ export function CalendarGrid({
   onSelectDate,
   itemsByDate,
   showHolidays = true,
+  numberFormat = "nepal",
 }: CalendarGridProps) {
   const isWeekGrid = cells.length === 7;
 
@@ -62,6 +65,7 @@ export function CalendarGrid({
             onSelectDate={onSelectDate}
             items={itemsByDate?.[cell.date]}
             showHolidays={showHolidays}
+            numberFormat={numberFormat}
           />
         ))}
       </div>
