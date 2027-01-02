@@ -3,7 +3,7 @@ import { buildPageMeta } from "~/lib/seo";
 
 export function meta() {
   return buildPageMeta({
-    title: "Budget Tracker · Monthly Expenses (NPR)",
+    title: "Budget Tracker · Monthly Expenses",
     description:
       "Track monthly expenses and budgets locally in your browser with Nepal BS/AD calendar support and zero server sign-up.",
     path: "/budget",
