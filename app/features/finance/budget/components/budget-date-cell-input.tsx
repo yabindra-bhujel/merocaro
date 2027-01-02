@@ -58,7 +58,7 @@ export function BudgetDateCellInput({
     };
 
     if (isField) {
-      return <Input {...adProps} className="h-8 font-mono text-xs tabular-nums" />;
+      return <Input {...adProps} className="h-8 font-mono tabular-nums md:text-xs" />;
     }
 
     return <input {...adProps} className={cn(CELL_INPUT_CLASS, "font-mono tabular-nums")} />;
@@ -102,7 +102,7 @@ export function BudgetDateCellInput({
   };
 
   if (isField) {
-    return <Input {...bsProps} className="h-8 font-mono text-xs tabular-nums" />;
+    return <Input {...bsProps} className="h-8 font-mono tabular-nums md:text-xs" />;
   }
 
   return (

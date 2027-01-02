@@ -235,7 +235,7 @@ export function NoteEditor({
                     onChange={(e) => setSwitcherQuery(e.target.value)}
                     placeholder="Jump to note…"
                     aria-label="Jump to note"
-                    className="h-8 pl-7 text-xs md:text-xs"
+                    className="h-8 pl-7 md:text-xs"
                   />
                 </div>
               </div>
@@ -424,7 +424,7 @@ export function NoteEditor({
                   aria-label="Note content"
                   placeholder="Write in Markdown…"
                   onChange={(e) => onChangeDraft(note.id, { content: e.target.value })}
-                  className="min-h-64 w-full flex-1 resize-none bg-transparent font-mono text-[13.5px] leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none sm:min-h-80"
+                  className="min-h-64 w-full flex-1 resize-none bg-transparent font-mono text-base leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none sm:min-h-80 md:text-[13.5px]"
                 />
               </div>
             </div>
@@ -501,7 +501,7 @@ export function NoteEditor({
                   aria-label="Note content"
                   placeholder="Start writing in Markdown… (try ## Heading or - [ ] Task)"
                   onChange={(e) => onChangeDraft(note.id, { content: e.target.value })}
-                  className="min-h-48 w-full resize-none bg-transparent font-mono text-[13.5px] leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none md:min-h-[calc(100dvh-16rem)]"
+                  className="min-h-48 w-full resize-none bg-transparent font-mono text-base leading-7 text-foreground placeholder:font-sans placeholder:text-muted-foreground/50 focus:outline-none md:min-h-[calc(100dvh-16rem)] md:text-[13.5px]"
                 />
               ) : null}
 

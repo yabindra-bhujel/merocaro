@@ -286,7 +286,7 @@ export function PreetiUnicodeView() {
               className={cn(
                 "min-h-56 flex-1 resize-none rounded-none border-0 bg-transparent px-4 py-3.5 shadow-none focus-visible:ring-0",
                 isPreetiToUnicode
-                  ? "font-mono text-sm leading-relaxed"
+                  ? "font-mono leading-relaxed md:text-sm"
                   : "text-base leading-relaxed",
               )}
             />
@@ -346,7 +346,7 @@ export function PreetiUnicodeView() {
                 "min-h-56 flex-1 resize-none rounded-none border-0 bg-transparent px-4 py-3.5 shadow-none focus-visible:ring-0",
                 isPreetiToUnicode
                   ? "text-base leading-relaxed"
-                  : "font-mono text-sm leading-relaxed",
+                  : "font-mono leading-relaxed md:text-sm",
               )}
             />
 

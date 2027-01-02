@@ -139,7 +139,7 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
             aria-invalid={isInvalidAmountInput(form.principalRaw)}
             onChange={(e) => updateField("principalRaw", e.target.value)}
             placeholder="0"
-            className="h-8 bg-background font-mono text-xs tabular-nums"
+            className="h-8 bg-background font-mono tabular-nums md:text-xs"
           />
         </div>
 
@@ -154,7 +154,7 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
             aria-invalid={isRateInvalid}
             onChange={(e) => updateField("rateRaw", e.target.value)}
             placeholder="10.5"
-            className="h-8 bg-background font-mono text-xs tabular-nums"
+            className="h-8 bg-background font-mono tabular-nums md:text-xs"
           />
         </div>
 
@@ -173,7 +173,7 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
               aria-invalid={isTenureInvalid}
               onChange={(e) => updateField("tenureRaw", e.target.value)}
               placeholder="10"
-              className="h-8 w-24 bg-background font-mono text-xs tabular-nums"
+              className="h-8 w-24 bg-background font-mono tabular-nums md:text-xs"
             />
             <SegmentedControl
               label="Tenure unit"

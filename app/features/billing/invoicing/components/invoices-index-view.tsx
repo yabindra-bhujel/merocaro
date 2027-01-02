@@ -161,7 +161,7 @@ export function InvoicesIndexView({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search number, client, item…"
               aria-label="Search documents"
-              className="h-8 bg-background pr-8 pl-8 text-xs md:text-xs"
+              className="h-8 bg-background pr-8 pl-8 md:text-xs"
             />
             {query ? (
               <button

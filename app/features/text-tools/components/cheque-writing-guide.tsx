@@ -107,7 +107,7 @@ export function ChequeWritingGuide({
               value={payeeName}
               onChange={(event) => onPayeeNameChange(event.target.value)}
               placeholder={isEnglish ? "Self / Name" : "स्वयं / नाम"}
-              className="h-7 w-40 bg-background text-xs"
+              className="h-8 w-40 bg-background md:h-7 md:text-xs"
             />
           </div>
 

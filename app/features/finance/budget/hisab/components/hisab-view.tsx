@@ -115,7 +115,7 @@ export function HisabView() {
             value={personInput}
             onChange={(event) => setPersonInput(event.target.value)}
             placeholder="e.g., Ramesh"
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -147,7 +147,7 @@ export function HisabView() {
               setAmountInput(formatAmountInput(event.target.value, numberFormat))
             }
             placeholder="500"
-            className="h-8 font-mono text-xs tabular-nums"
+            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
@@ -160,7 +160,7 @@ export function HisabView() {
             id="hisab-date"
             value={dateInput}
             onChange={(event) => setDateInput(event.target.value)}
-            className="h-8 font-mono text-xs tabular-nums"
+            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
@@ -170,7 +170,7 @@ export function HisabView() {
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Dinner split…"
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

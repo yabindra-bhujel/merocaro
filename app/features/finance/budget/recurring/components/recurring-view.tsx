@@ -108,7 +108,7 @@ export function RecurringView() {
             value={titleInput}
             onChange={(event) => setTitleInput(event.target.value)}
             placeholder="e.g., Room Rent, Internet"
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -136,7 +136,7 @@ export function RecurringView() {
               setAmountInput(formatAmountInput(event.target.value, numberFormat))
             }
             placeholder="15000"
-            className="h-8 font-mono text-xs tabular-nums"
+            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
@@ -146,7 +146,7 @@ export function RecurringView() {
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Optional note…"
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

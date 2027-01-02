@@ -73,7 +73,7 @@ export function RentTenancyHeader({
                 id="rent-edit-party"
                 value={partyInput}
                 onChange={(event) => setPartyInput(event.target.value)}
-                className="h-8 text-xs"
+                className="h-8 md:text-xs"
               />
             </LedgerAddField>
             <LedgerAddField label="Rent (NPR)" htmlFor="rent-edit-monthly" className="w-28">
@@ -84,7 +84,7 @@ export function RentTenancyHeader({
                 onChange={(event) =>
                   setRentInput(formatAmountInput(event.target.value, numberFormat))
                 }
-                className="h-8 font-mono text-xs tabular-nums"
+                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </LedgerAddField>
             <LedgerAddField
@@ -96,7 +96,7 @@ export function RentTenancyHeader({
                 id="rent-edit-start"
                 value={startInput}
                 onChange={(event) => setStartInput(event.target.value)}
-                className="h-8 font-mono text-xs tabular-nums"
+                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </LedgerAddField>
             <LedgerAddField label="Note" htmlFor="rent-edit-note" className="min-w-28 flex-1">
@@ -104,7 +104,7 @@ export function RentTenancyHeader({
                 id="rent-edit-note"
                 value={noteInput}
                 onChange={(event) => setNoteInput(event.target.value)}
-                className="h-8 text-xs"
+                className="h-8 md:text-xs"
               />
             </LedgerAddField>
           </div>

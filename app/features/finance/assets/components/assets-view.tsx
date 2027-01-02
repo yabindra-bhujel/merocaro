@@ -435,7 +435,7 @@ export function AssetsView({
             value={nameInput}
             onChange={(event) => setNameInput(event.target.value)}
             placeholder={kind === "liability" ? "e.g., Home loan" : "e.g., Nabil savings"}
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -461,7 +461,7 @@ export function AssetsView({
             value={valueInput}
             onChange={(event) => setValueInput(formatAmountInput(event.target.value, numberFormat))}
             placeholder="50,000"
-            className="h-8 font-mono text-xs tabular-nums"
+            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
@@ -474,7 +474,7 @@ export function AssetsView({
             id="asset-date"
             value={dateInput}
             onChange={(event) => setDateInput(event.target.value)}
-            className="h-8 font-mono text-xs tabular-nums"
+            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
@@ -484,7 +484,7 @@ export function AssetsView({
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Optional"
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

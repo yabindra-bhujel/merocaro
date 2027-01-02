@@ -89,7 +89,7 @@ export function BudgetToolbar({
           onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
           placeholder="Search…"
           aria-label="Search entries"
-          className="h-7 w-full pr-6 pl-7 text-xs md:text-xs"
+          className="h-8 w-full pr-6 pl-7 md:h-7 md:text-xs"
         />
         {filters.query ? (
           <button

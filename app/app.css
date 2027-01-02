@@ -143,6 +143,18 @@
     appearance: none;
     display: none;
   }
+
+  /* Keep editable form controls at >= 16px (1rem) on mobile & touch screens so iOS Safari / mobile WebKit does not auto-zoom on focus. */
+  @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+    input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]),
+    textarea,
+    select {
+      --text-xs: 1rem;
+      --text-xs--line-height: calc(1.5 / 1);
+      --text-sm: 1rem;
+      --text-sm--line-height: calc(1.5 / 1);
+    }
+  }
 }
 
 .scroll-region {

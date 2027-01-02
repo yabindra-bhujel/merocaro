@@ -145,7 +145,7 @@ export function BudgetSheetTable({
             aria-label="New entry item"
             placeholder="e.g., Lunch, Groceries"
             onChange={(e) => setNewTitle(e.target.value)}
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -183,7 +183,7 @@ export function BudgetSheetTable({
               if (amountError) setAmountError(false);
             }}
             className={cn(
-              "h-8 text-right font-mono text-xs tabular-nums",
+              "h-8 text-right font-mono tabular-nums md:text-xs",
               amountError && "border-destructive ring-1 ring-destructive",
             )}
           />
@@ -197,7 +197,7 @@ export function BudgetSheetTable({
             aria-label="New entry note"
             placeholder="Optional note…"
             onChange={(e) => setNewNote(e.target.value)}
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

@@ -249,7 +249,7 @@ export function InvoiceBusinessProfileSection({
                 placeholder="Your business / full name"
                 value={profile.from.name}
                 onChange={(e) => updateFrom("name", e.target.value)}
-                className="text-xs"
+                className="md:text-xs"
               />
               <IconInput
                 icon={MapPin}
@@ -257,7 +257,7 @@ export function InvoiceBusinessProfileSection({
                 placeholder="Address (e.g., Lalitpur, Nepal)"
                 value={profile.from.address}
                 onChange={(e) => updateFrom("address", e.target.value)}
-                className="text-xs"
+                className="md:text-xs"
               />
               <IconInput
                 icon={Hash}
@@ -265,7 +265,7 @@ export function InvoiceBusinessProfileSection({
                 placeholder="PAN / VAT No."
                 value={profile.from.panVat}
                 onChange={(e) => updateFrom("panVat", e.target.value)}
-                className="font-mono text-xs"
+                className="font-mono md:text-xs"
               />
               <IconInput
                 icon={Phone}
@@ -273,7 +273,7 @@ export function InvoiceBusinessProfileSection({
                 placeholder="Phone"
                 value={profile.from.phone}
                 onChange={(e) => updateFrom("phone", e.target.value)}
-                className="text-xs"
+                className="md:text-xs"
               />
             </div>
             <IconInput
@@ -283,7 +283,7 @@ export function InvoiceBusinessProfileSection({
               type="email"
               value={profile.from.email}
               onChange={(e) => updateFrom("email", e.target.value)}
-              className="text-xs"
+              className="md:text-xs"
             />
           </div>
 
@@ -301,7 +301,7 @@ export function InvoiceBusinessProfileSection({
               placeholder={"Bank: Nabil Bank\nA/C Name: ...\nA/C No: ..."}
               value={profile.paymentInfo}
               onChange={(e) => scheduleSave({ ...profileRef.current, paymentInfo: e.target.value })}
-              className="text-xs"
+              className="md:text-xs"
             />
           </div>
 

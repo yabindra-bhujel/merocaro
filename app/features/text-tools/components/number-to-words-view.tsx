@@ -98,7 +98,7 @@ export function NumberToWordsView() {
             aria-invalid={hasError && rawAmount.trim().length > 0}
             onChange={(event) => setRawAmount(event.target.value)}
             placeholder="e.g. 125000 or १२५०००"
-            className="h-9 bg-background font-mono text-sm font-medium tabular-nums"
+            className="h-9 bg-background font-mono font-medium tabular-nums md:text-sm"
           />
         </div>
 

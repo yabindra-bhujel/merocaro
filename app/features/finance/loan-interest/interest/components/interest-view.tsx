@@ -98,7 +98,7 @@ export function InterestView() {
             aria-invalid={isInvalidAmountInput(form.principalRaw)}
             onChange={(e) => updateField("principalRaw", e.target.value)}
             placeholder="0"
-            className="h-8 bg-background font-mono text-xs tabular-nums"
+            className="h-8 bg-background font-mono tabular-nums md:text-xs"
           />
         </div>
 
@@ -123,7 +123,7 @@ export function InterestView() {
               aria-invalid={isInvalidAmountInput(form.rateRaw)}
               onChange={(e) => updateField("rateRaw", e.target.value)}
               placeholder="12"
-              className="h-8 w-20 bg-background font-mono text-xs tabular-nums"
+              className="h-8 w-20 bg-background font-mono tabular-nums md:text-xs"
             />
             <SegmentedControl
               label="Rate unit"
@@ -200,7 +200,7 @@ export function InterestView() {
                 value={form.yearsRaw}
                 aria-invalid={isInvalidAmountInput(form.yearsRaw)}
                 onChange={(e) => updateField("yearsRaw", e.target.value)}
-                className="h-8 font-mono text-xs tabular-nums"
+                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
             <div className="w-20 space-y-1">
@@ -216,7 +216,7 @@ export function InterestView() {
                 value={form.monthsRaw}
                 aria-invalid={isInvalidAmountInput(form.monthsRaw)}
                 onChange={(e) => updateField("monthsRaw", e.target.value)}
-                className="h-8 font-mono text-xs tabular-nums"
+                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
             <div className="w-20 space-y-1">
@@ -232,7 +232,7 @@ export function InterestView() {
                 value={form.daysRaw}
                 aria-invalid={isInvalidAmountInput(form.daysRaw)}
                 onChange={(e) => updateField("daysRaw", e.target.value)}
-                className="h-8 font-mono text-xs tabular-nums"
+                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
           </div>
@@ -250,7 +250,7 @@ export function InterestView() {
                 value={form.startDateRaw}
                 onChange={(e) => updateField("startDateRaw", e.target.value)}
                 placeholder="YYYY-MM-DD"
-                className="h-8 font-mono text-xs tabular-nums"
+                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
             <div className="w-36 space-y-1">
@@ -265,7 +265,7 @@ export function InterestView() {
                 value={form.endDateRaw}
                 onChange={(e) => updateField("endDateRaw", e.target.value)}
                 placeholder="YYYY-MM-DD"
-                className="h-8 font-mono text-xs tabular-nums"
+                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
             {dateError ? (
