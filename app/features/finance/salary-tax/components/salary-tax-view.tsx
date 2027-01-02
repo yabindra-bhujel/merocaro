@@ -139,12 +139,12 @@ export function SalaryTaxView() {
             </div>
             <Input
               id="salary-amount"
+              numeric
               inputMode="decimal"
               value={form.salaryRaw}
               aria-invalid={isInvalidAmountInput(form.salaryRaw)}
               onChange={(e) => updateField("salaryRaw", e.target.value)}
               placeholder="0"
-              className="font-mono tabular-nums"
             />
           </div>
 

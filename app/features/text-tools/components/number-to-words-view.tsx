@@ -93,12 +93,14 @@ export function NumberToWordsView() {
           </Label>
           <Input
             id="cheque-amount-input"
+            size="lg"
+            numeric
             inputMode="decimal"
             value={rawAmount}
             aria-invalid={hasError && rawAmount.trim().length > 0}
             onChange={(event) => setRawAmount(event.target.value)}
             placeholder="e.g. 125000 or १२५०००"
-            className="h-9 bg-background font-mono font-medium tabular-nums md:text-sm"
+            className="bg-background font-medium"
           />
         </div>
 

@@ -133,10 +133,10 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
             <div className="flex items-center gap-2">
               <Input
                 id="quick-convert-ad"
+                numeric
                 value={adValue}
                 onChange={(event) => handleAdChange(event.target.value)}
                 placeholder="2027-01-02"
-                className="font-mono tabular-nums"
                 autoFocus
               />
               <Button
@@ -163,10 +163,10 @@ export function QuickDateConvertDialog({ open, onOpenChange }: QuickDateConvertD
             <div className="flex items-center gap-2">
               <Input
                 id="quick-convert-bs"
+                numeric
                 value={bsValue}
                 onChange={(event) => handleBsChange(event.target.value)}
                 placeholder="2083-09-18"
-                className="font-mono tabular-nums"
               />
               <Button
                 type="button"

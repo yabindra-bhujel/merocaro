@@ -127,12 +127,13 @@ export function DateOffsetPanel({
             </div>
             <Input
               id="offset-base-date"
+              size="xl"
+              numeric
               type="text"
               inputMode="numeric"
               placeholder={baseSystem === "bs" ? "2083-09-16" : "2026-12-31"}
               value={baseInput}
               onChange={(event) => onBaseInputChange(event.target.value)}
-              className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
             />
             <p className="text-[11px] text-muted-foreground tabular-nums">
               {baseAdIso
@@ -166,13 +167,14 @@ export function DateOffsetPanel({
             <div className="flex items-center gap-2">
               <Input
                 id="offset-amount"
+                size="xl"
+                numeric
                 type="number"
                 min={0}
                 step={1}
                 inputMode="numeric"
                 value={offsetAmount}
                 onChange={(event) => setOffsetAmount(event.target.value)}
-                className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
               />
               <SegmentedToggle
                 ariaLabel="Offset unit"

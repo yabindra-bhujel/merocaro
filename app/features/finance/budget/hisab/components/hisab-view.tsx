@@ -112,10 +112,10 @@ export function HisabView() {
         <LedgerAddField label="Person" htmlFor="hisab-person" className="min-w-36 flex-1">
           <Input
             id="hisab-person"
+            size="compact"
             value={personInput}
             onChange={(event) => setPersonInput(event.target.value)}
             placeholder="e.g., Ramesh"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -141,13 +141,14 @@ export function HisabView() {
         <LedgerAddField label="Amount (NPR)" htmlFor="hisab-amount" className="w-28">
           <Input
             id="hisab-amount"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={amountInput}
             onChange={(event) =>
               setAmountInput(formatAmountInput(event.target.value, numberFormat))
             }
             placeholder="500"
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
@@ -158,19 +159,20 @@ export function HisabView() {
         >
           <Input
             id="hisab-date"
+            size="compact"
+            numeric
             value={dateInput}
             onChange={(event) => setDateInput(event.target.value)}
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField label="Note" htmlFor="hisab-note" className="min-w-36 flex-1">
           <Input
             id="hisab-note"
+            size="compact"
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Dinner split…"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

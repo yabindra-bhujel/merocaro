@@ -105,10 +105,10 @@ export function RecurringView() {
         <LedgerAddField label="Item" htmlFor="recurring-title" className="min-w-44 flex-1">
           <Input
             id="recurring-title"
+            size="compact"
             value={titleInput}
             onChange={(event) => setTitleInput(event.target.value)}
             placeholder="e.g., Room Rent, Internet"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -130,23 +130,24 @@ export function RecurringView() {
         <LedgerAddField label="Amount (NPR)" htmlFor="recurring-amount" className="w-32">
           <Input
             id="recurring-amount"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={amountInput}
             onChange={(event) =>
               setAmountInput(formatAmountInput(event.target.value, numberFormat))
             }
             placeholder="15000"
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField label="Note" htmlFor="recurring-note" className="min-w-36 flex-1">
           <Input
             id="recurring-note"
+            size="compact"
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Optional note…"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

@@ -12,7 +12,6 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import type { InvoiceSenderProfileRepository } from "~/features/billing/invoicing/data/invoice-sender-profile-repository";
@@ -24,27 +23,12 @@ import { createSqliteInvoiceSenderProfileRepository } from "~/features/billing/i
 import type { InvoiceParty } from "~/features/billing/invoicing/types";
 import { isValidQrDataUrl } from "~/features/billing/invoicing/utils/invoice-math";
 import { cn } from "~/lib/utils";
+import { IconInput } from "~/shared/components/icon-input";
 
 const MAX_QR_FILE_BYTES = 350_000;
 const SAVE_DEBOUNCE_MS = 350;
 
 type ProfileSaveState = "idle" | "saving" | "saved";
-
-interface IconInputProps extends React.ComponentProps<typeof Input> {
-  icon: typeof Hash;
-}
-
-function IconInput({ icon: Icon, className, ...props }: IconInputProps) {
-  return (
-    <div className="relative">
-      <Icon
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input className={cn("pl-8", className)} {...props} />
-    </div>
-  );
-}
 
 interface InvoiceBusinessProfileSectionProps {
   repository?: InvoiceSenderProfileRepository;
@@ -245,45 +229,46 @@ export function InvoiceBusinessProfileSection({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <IconInput
                 icon={Building2}
+                size="compact"
                 aria-label="Business name"
                 placeholder="Your business / full name"
                 value={profile.from.name}
                 onChange={(e) => updateFrom("name", e.target.value)}
-                className="md:text-xs"
               />
               <IconInput
                 icon={MapPin}
+                size="compact"
                 aria-label="Business address"
                 placeholder="Address (e.g., Lalitpur, Nepal)"
                 value={profile.from.address}
                 onChange={(e) => updateFrom("address", e.target.value)}
-                className="md:text-xs"
               />
               <IconInput
                 icon={Hash}
+                size="compact"
+                numeric
                 aria-label="PAN or VAT number"
                 placeholder="PAN / VAT No."
                 value={profile.from.panVat}
                 onChange={(e) => updateFrom("panVat", e.target.value)}
-                className="font-mono md:text-xs"
               />
               <IconInput
                 icon={Phone}
+                size="compact"
                 aria-label="Phone"
                 placeholder="Phone"
                 value={profile.from.phone}
                 onChange={(e) => updateFrom("phone", e.target.value)}
-                className="md:text-xs"
               />
             </div>
             <IconInput
               icon={Mail}
+              size="compact"
               aria-label="Email"
               placeholder="Email"
               type="email"
               value={profile.from.email}
               onChange={(e) => updateFrom("email", e.target.value)}
-              className="md:text-xs"
             />
           </div>
 
@@ -297,11 +282,11 @@ export function InvoiceBusinessProfileSection({
             </Label>
             <Textarea
               id="settings-payment-info"
+              size="compact"
               rows={3}
               placeholder={"Bank: Nabil Bank\nA/C Name: ...\nA/C No: ..."}
               value={profile.paymentInfo}
               onChange={(e) => scheduleSave({ ...profileRef.current, paymentInfo: e.target.value })}
-              className="md:text-xs"
             />
           </div>
 

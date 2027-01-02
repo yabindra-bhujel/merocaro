@@ -1,7 +1,6 @@
-import { ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -9,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { SearchInput } from "~/shared/components/search-input";
 
 import type { BudgetCalendarSystem, BudgetFilters, BudgetPeriod } from "../types";
 import { formatPeriodLabel } from "../utils/budget-date";
@@ -78,30 +78,14 @@ export function BudgetToolbar({
         </Button>
       ) : null}
 
-      <div className="relative flex min-w-36 flex-1 items-center sm:w-40 sm:flex-none">
-        <Search
-          className="pointer-events-none absolute left-2 size-3.5 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          value={filters.query}
-          onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
-          placeholder="Search…"
-          aria-label="Search entries"
-          className="h-8 w-full pr-6 pl-7 md:h-7 md:text-xs"
-        />
-        {filters.query ? (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={() => onFiltersChange({ ...filters, query: "" })}
-            className="absolute right-1.5 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <X className="size-3" aria-hidden="true" />
-          </button>
-        ) : null}
-      </div>
+      <SearchInput
+        value={filters.query}
+        onValueChange={(query) => onFiltersChange({ ...filters, query })}
+        placeholder="Search…"
+        aria-label="Search entries"
+        size="tight"
+        wrapperClassName="min-w-36 flex-1 sm:w-40 sm:flex-none"
+      />
 
       <Select
         value={filters.category}

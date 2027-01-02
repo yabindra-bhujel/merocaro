@@ -1,12 +1,12 @@
-import { ArrowRight, FileText, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowRight, FileText, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { formatCurrency } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
+import { SearchInput } from "~/shared/components/search-input";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import type { InvoiceRepository } from "../data/invoice-repository";
@@ -150,30 +150,14 @@ export function InvoicesIndexView({
         </div>
 
         <div className="flex items-center gap-2 pb-2 lg:pb-0">
-          <div className="relative w-full sm:w-64">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search number, client, item…"
-              aria-label="Search documents"
-              className="h-8 bg-background pr-8 pl-8 md:text-xs"
-            />
-            {query ? (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-                className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
+          <SearchInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search number, client, item…"
+            aria-label="Search documents"
+            wrapperClassName="w-full sm:w-64"
+            className="bg-background"
+          />
           {query ? (
             <Button
               type="button"

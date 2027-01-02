@@ -90,18 +90,19 @@ export function RentMonthlyBillCard({
         >
           <Input
             id="rent-payment-date"
+            size="compact"
+            numeric
             value={dateInput}
             onChange={(event) => onDateChange(event.target.value)}
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
         <LedgerAddField label="Note" htmlFor="rent-payment-note" className="min-w-32 flex-1">
           <Input
             id="rent-payment-note"
+            size="compact"
             value={noteInput}
             onChange={(event) => onNoteChange(event.target.value)}
             placeholder="Cash, 42 units, garbage…"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </div>
@@ -164,12 +165,14 @@ export function RentMonthlyBillCard({
               <td className="px-1.5 py-1">
                 <Input
                   id="rent-payment-amount"
+                  size="tight"
+                  numeric
                   inputMode="decimal"
                   value={amountInput}
                   disabled={liveRemaining <= 0}
                   onChange={(event) => onAmountChange(event.target.value)}
                   placeholder="0"
-                  className="h-8 rounded-sm text-right font-mono tabular-nums md:h-7 md:text-xs"
+                  className="rounded-sm text-right"
                 />
               </td>
             </tr>
@@ -209,11 +212,13 @@ function BillTableRow({
       <td className="px-1.5 py-1">
         <Input
           id={id}
+          size="tight"
+          numeric
           inputMode="decimal"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="0"
-          className="h-8 rounded-sm text-right font-mono tabular-nums md:h-7 md:text-xs"
+          className="rounded-sm text-right"
         />
       </td>
     </tr>

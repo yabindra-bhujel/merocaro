@@ -96,12 +96,14 @@ export function VatTdsView() {
           </Label>
           <Input
             id="vat-tds-amount"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={form.amountRaw}
             aria-invalid={isInvalidAmountInput(form.amountRaw)}
             onChange={(e) => updateField("amountRaw", e.target.value)}
             placeholder="0"
-            className="h-8 bg-background font-mono tabular-nums md:text-xs"
+            className="bg-background"
           />
         </div>
 
@@ -144,12 +146,14 @@ export function VatTdsView() {
             </Label>
             <Input
               id="custom-tds-rate"
+              size="compact"
+              numeric
               inputMode="decimal"
               value={form.customTdsRateRaw}
               aria-invalid={isCustomRateInvalid}
               onChange={(e) => updateField("customTdsRateRaw", e.target.value)}
               placeholder="0–100"
-              className="h-8 bg-background font-mono tabular-nums md:text-xs"
+              className="bg-background"
             />
           </div>
         ) : null}

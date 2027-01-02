@@ -131,13 +131,13 @@ export function QuickExpenseDialog({
               </Label>
               <Input
                 id="quick-expense-amount"
+                numeric
                 inputMode="decimal"
                 value={amountRaw}
                 onChange={(event) =>
                   setAmountRaw(formatAmountInput(event.target.value, numberFormat))
                 }
                 placeholder="500"
-                className="font-mono tabular-nums"
               />
             </div>
 
@@ -166,10 +166,10 @@ export function QuickExpenseDialog({
             </Label>
             <Input
               id="quick-expense-date"
+              numeric
               type="date"
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className="font-mono tabular-nums"
             />
           </div>
 

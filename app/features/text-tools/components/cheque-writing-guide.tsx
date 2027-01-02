@@ -104,10 +104,11 @@ export function ChequeWritingGuide({
             </Label>
             <Input
               id="cheque-payee-input"
+              size="tight"
               value={payeeName}
               onChange={(event) => onPayeeNameChange(event.target.value)}
               placeholder={isEnglish ? "Self / Name" : "स्वयं / नाम"}
-              className="h-8 w-40 bg-background md:h-7 md:text-xs"
+              className="w-40 bg-background"
             />
           </div>
 

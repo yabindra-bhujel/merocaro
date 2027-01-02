@@ -93,12 +93,14 @@ export function InterestView() {
           </Label>
           <Input
             id="interest-principal"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={form.principalRaw}
             aria-invalid={isInvalidAmountInput(form.principalRaw)}
             onChange={(e) => updateField("principalRaw", e.target.value)}
             placeholder="0"
-            className="h-8 bg-background font-mono tabular-nums md:text-xs"
+            className="bg-background"
           />
         </div>
 
@@ -118,12 +120,14 @@ export function InterestView() {
           <div className="flex items-center gap-2">
             <Input
               id="interest-rate"
+              size="compact"
+              numeric
               inputMode="decimal"
               value={form.rateRaw}
               aria-invalid={isInvalidAmountInput(form.rateRaw)}
               onChange={(e) => updateField("rateRaw", e.target.value)}
               placeholder="12"
-              className="h-8 w-20 bg-background font-mono tabular-nums md:text-xs"
+              className="w-20 bg-background"
             />
             <SegmentedControl
               label="Rate unit"
@@ -196,11 +200,12 @@ export function InterestView() {
               </Label>
               <Input
                 id="interest-years"
+                size="compact"
+                numeric
                 inputMode="numeric"
                 value={form.yearsRaw}
                 aria-invalid={isInvalidAmountInput(form.yearsRaw)}
                 onChange={(e) => updateField("yearsRaw", e.target.value)}
-                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
             <div className="w-20 space-y-1">
@@ -212,11 +217,12 @@ export function InterestView() {
               </Label>
               <Input
                 id="interest-months"
+                size="compact"
+                numeric
                 inputMode="numeric"
                 value={form.monthsRaw}
                 aria-invalid={isInvalidAmountInput(form.monthsRaw)}
                 onChange={(e) => updateField("monthsRaw", e.target.value)}
-                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
             <div className="w-20 space-y-1">
@@ -228,11 +234,12 @@ export function InterestView() {
               </Label>
               <Input
                 id="interest-days"
+                size="compact"
+                numeric
                 inputMode="numeric"
                 value={form.daysRaw}
                 aria-invalid={isInvalidAmountInput(form.daysRaw)}
                 onChange={(e) => updateField("daysRaw", e.target.value)}
-                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
           </div>
@@ -247,10 +254,11 @@ export function InterestView() {
               </Label>
               <Input
                 id="interest-start-date"
+                size="compact"
+                numeric
                 value={form.startDateRaw}
                 onChange={(e) => updateField("startDateRaw", e.target.value)}
                 placeholder="YYYY-MM-DD"
-                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
             <div className="w-36 space-y-1">
@@ -262,10 +270,11 @@ export function InterestView() {
               </Label>
               <Input
                 id="interest-end-date"
+                size="compact"
+                numeric
                 value={form.endDateRaw}
                 onChange={(e) => updateField("endDateRaw", e.target.value)}
                 placeholder="YYYY-MM-DD"
-                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </div>
             {dateError ? (

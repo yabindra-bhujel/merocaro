@@ -105,12 +105,13 @@ export function DateConverterPanel({
 
               <Input
                 id="single-date-input"
+                size="xl"
+                numeric
                 type="text"
                 inputMode="numeric"
                 placeholder={direction === "bs-to-ad" ? "2083-09-15" : "2026-12-30"}
                 value={singleInput}
                 onChange={(event) => setSingleInput(event.target.value)}
-                className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
               />
 
               <p className="text-[11px] text-muted-foreground">
@@ -246,6 +247,8 @@ export function DateConverterPanel({
           <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
             <Textarea
               id="batch-date-input"
+              size="compact"
+              numeric
               rows={8}
               placeholder={
                 direction === "bs-to-ad"
@@ -254,7 +257,7 @@ export function DateConverterPanel({
               }
               value={batchInput}
               onChange={(event) => setBatchInput(event.target.value)}
-              className="min-h-48 resize-y font-mono leading-6 tabular-nums placeholder:text-muted-foreground/50 md:text-xs"
+              className="min-h-48 resize-y leading-6 placeholder:text-muted-foreground/50"
             />
 
             <div className="flex min-h-48 flex-col overflow-hidden rounded-lg border border-border bg-card">

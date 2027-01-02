@@ -549,11 +549,12 @@ function PaymentEditFields({
       <LedgerAddField label="Amount (NPR)" htmlFor="rent-payment-amount" className="w-28">
         <Input
           id="rent-payment-amount"
+          size="compact"
+          numeric
           inputMode="decimal"
           value={amountInput}
           onChange={(event) => onAmountChange(formatAmountInput(event.target.value, numberFormat))}
           placeholder={String(monthlyRent)}
-          className="h-8 font-mono tabular-nums md:text-xs"
         />
       </LedgerAddField>
       <LedgerAddField
@@ -563,18 +564,19 @@ function PaymentEditFields({
       >
         <Input
           id="rent-payment-date"
+          size="compact"
+          numeric
           value={dateInput}
           onChange={(event) => onDateChange(event.target.value)}
-          className="h-8 font-mono tabular-nums md:text-xs"
         />
       </LedgerAddField>
       <LedgerAddField label="Note" htmlFor="rent-payment-note" className="min-w-36 flex-1">
         <Input
           id="rent-payment-note"
+          size="compact"
           value={noteInput}
           onChange={(event) => onNoteChange(event.target.value)}
           placeholder="Cash, bank transfer…"
-          className="h-8 md:text-xs"
         />
       </LedgerAddField>
     </>

@@ -432,10 +432,10 @@ export function AssetsView({
         <LedgerAddField label="Name" htmlFor="asset-name" className="min-w-36 flex-1">
           <Input
             id="asset-name"
+            size="compact"
             value={nameInput}
             onChange={(event) => setNameInput(event.target.value)}
             placeholder={kind === "liability" ? "e.g., Home loan" : "e.g., Nabil savings"}
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -457,11 +457,12 @@ export function AssetsView({
         <LedgerAddField label="Value (NPR)" htmlFor="asset-value" className="w-32">
           <Input
             id="asset-value"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={valueInput}
             onChange={(event) => setValueInput(formatAmountInput(event.target.value, numberFormat))}
             placeholder="50,000"
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
@@ -472,19 +473,20 @@ export function AssetsView({
         >
           <Input
             id="asset-date"
+            size="compact"
+            numeric
             value={dateInput}
             onChange={(event) => setDateInput(event.target.value)}
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField label="Note" htmlFor="asset-note" className="min-w-36 flex-1">
           <Input
             id="asset-note"
+            size="compact"
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Optional"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

@@ -126,12 +126,13 @@ export function DateCalculatorPanel({ todayIso, defaultSystem, mode }: DateCalcu
               </div>
               <Input
                 id="calc-first-date"
+                size="xl"
+                numeric
                 type="text"
                 inputMode="numeric"
                 placeholder={firstSystem === "bs" ? "2055-01-01" : "1998-04-14"}
                 value={firstInput}
                 onChange={(event) => setFirstInput(event.target.value)}
-                className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
               />
               <p className="text-[11px] text-muted-foreground tabular-nums">
                 {firstAdIso
@@ -179,12 +180,13 @@ export function DateCalculatorPanel({ todayIso, defaultSystem, mode }: DateCalcu
               </div>
               <Input
                 id="calc-second-date"
+                size="xl"
+                numeric
                 type="text"
                 inputMode="numeric"
                 placeholder={secondSystem === "bs" ? "2083-09-15" : "2026-12-30"}
                 value={secondInput}
                 onChange={(event) => setSecondInput(event.target.value)}
-                className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
               />
               <p className="text-[11px] text-muted-foreground tabular-nums">
                 {secondAdIso

@@ -134,12 +134,14 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
           </Label>
           <Input
             id="emi-principal"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={form.principalRaw}
             aria-invalid={isInvalidAmountInput(form.principalRaw)}
             onChange={(e) => updateField("principalRaw", e.target.value)}
             placeholder="0"
-            className="h-8 bg-background font-mono tabular-nums md:text-xs"
+            className="bg-background"
           />
         </div>
 
@@ -149,12 +151,14 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
           </Label>
           <Input
             id="emi-rate"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={form.rateRaw}
             aria-invalid={isRateInvalid}
             onChange={(e) => updateField("rateRaw", e.target.value)}
             placeholder="10.5"
-            className="h-8 bg-background font-mono tabular-nums md:text-xs"
+            className="bg-background"
           />
         </div>
 
@@ -168,12 +172,14 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
           <div className="flex items-center gap-2">
             <Input
               id="emi-tenure"
+              size="compact"
+              numeric
               inputMode="decimal"
               value={form.tenureRaw}
               aria-invalid={isTenureInvalid}
               onChange={(e) => updateField("tenureRaw", e.target.value)}
               placeholder="10"
-              className="h-8 w-24 bg-background font-mono tabular-nums md:text-xs"
+              className="w-24 bg-background"
             />
             <SegmentedControl
               label="Tenure unit"

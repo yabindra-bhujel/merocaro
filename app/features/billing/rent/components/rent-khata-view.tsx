@@ -218,16 +218,18 @@ export function RentKhataView({
           <LedgerAddField label="Tenant" htmlFor="rent-party" className="min-w-32 flex-1">
             <Input
               id="rent-party"
+              size="compact"
               value={partyInput}
               onChange={(event) => setPartyInput(event.target.value)}
               placeholder="e.g., Sita"
               required
-              className="h-8 md:text-xs"
             />
           </LedgerAddField>
           <LedgerAddField label="Rent (NPR)" htmlFor="rent-monthly" className="w-28">
             <Input
               id="rent-monthly"
+              size="compact"
+              numeric
               inputMode="decimal"
               value={rentInput}
               onChange={(event) =>
@@ -235,7 +237,6 @@ export function RentKhataView({
               }
               placeholder="15,000"
               required
-              className="h-8 font-mono tabular-nums md:text-xs"
             />
           </LedgerAddField>
           <LedgerAddField
@@ -245,19 +246,20 @@ export function RentKhataView({
           >
             <Input
               id="rent-start"
+              size="compact"
+              numeric
               value={startInput}
               onChange={(event) => setStartInput(event.target.value)}
               required
-              className="h-8 font-mono tabular-nums md:text-xs"
             />
           </LedgerAddField>
           <LedgerAddField label="Note" htmlFor="rent-note" className="min-w-28 flex-1">
             <Input
               id="rent-note"
+              size="compact"
               value={noteInput}
               onChange={(event) => setNoteInput(event.target.value)}
               placeholder="Optional"
-              className="h-8 md:text-xs"
             />
           </LedgerAddField>
         </LedgerAddBar>

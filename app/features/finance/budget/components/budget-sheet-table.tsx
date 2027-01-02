@@ -140,12 +140,12 @@ export function BudgetSheetTable({
           <Input
             ref={addInputRef}
             id="new-expense-item"
+            size="compact"
             type="text"
             value={newTitle}
             aria-label="New entry item"
             placeholder="e.g., Lunch, Groceries"
             onChange={(e) => setNewTitle(e.target.value)}
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -172,6 +172,8 @@ export function BudgetSheetTable({
         <LedgerAddField label="Amount (NPR)" htmlFor="new-expense-amount" className="w-28">
           <Input
             id="new-expense-amount"
+            size="compact"
+            numeric
             type="text"
             value={newAmount}
             aria-label="New entry amount"
@@ -183,7 +185,7 @@ export function BudgetSheetTable({
               if (amountError) setAmountError(false);
             }}
             className={cn(
-              "h-8 text-right font-mono tabular-nums md:text-xs",
+              "text-right",
               amountError && "border-destructive ring-1 ring-destructive",
             )}
           />
@@ -192,12 +194,12 @@ export function BudgetSheetTable({
         <LedgerAddField label="Note" htmlFor="new-expense-note" className="min-w-36 flex-1">
           <Input
             id="new-expense-note"
+            size="compact"
             type="text"
             value={newNote}
             aria-label="New entry note"
             placeholder="Optional note…"
             onChange={(e) => setNewNote(e.target.value)}
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>
