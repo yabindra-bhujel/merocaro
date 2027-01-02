@@ -1,12 +1,4 @@
-import { Button } from "~/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
+import { ConfirmDeleteDialog } from "~/shared/components/confirm-delete-dialog";
 
 import type { BudgetEntry, BudgetNumberFormat } from "../types";
 import { formatCurrency } from "../utils/budget-format";
@@ -27,44 +19,17 @@ export function BudgetDeleteDialog({
   onConfirm,
 }: BudgetDeleteDialogProps) {
   return (
-    <Dialog
+    <ConfirmDeleteDialog
       open={entry !== null}
-      onOpenChange={(open) => {
-        if (!open && !isDeleting) {
-          onCancel();
-        }
-      }}
-    >
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Delete entry?</DialogTitle>
-          <DialogDescription>
-            {entry
-              ? `Remove "${entry.title}" (${formatCurrency(entry.amount, numberFormat)}) from this month.`
-              : "This entry will be removed."}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isDeleting}
-            onClick={onCancel}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            disabled={isDeleting}
-            onClick={onConfirm}
-          >
-            Delete
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      title="Delete entry?"
+      description={
+        entry
+          ? `Remove "${entry.title}" (${formatCurrency(entry.amount, numberFormat)}) from this month.`
+          : "This entry will be removed."
+      }
+      isDeleting={isDeleting}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+    />
   );
 }

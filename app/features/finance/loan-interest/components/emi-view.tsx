@@ -126,54 +126,54 @@ export function EmiView({ assetRepository }: { assetRepository?: AssetRepository
       {/* Top inline input bar */}
       <div className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border bg-muted/15 px-4 py-3 sm:gap-4">
         <div className="min-w-40 flex-1 space-y-1 sm:w-48 sm:flex-none">
-          <Label
-            htmlFor="emi-principal"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="emi-principal" size="xs" tone="muted">
             Loan Amount (NPR)
           </Label>
           <Input
             id="emi-principal"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={form.principalRaw}
             aria-invalid={isInvalidAmountInput(form.principalRaw)}
             onChange={(e) => updateField("principalRaw", e.target.value)}
             placeholder="0"
-            className="h-8 bg-background font-mono tabular-nums md:text-xs"
+            className="bg-background"
           />
         </div>
 
         <div className="w-36 space-y-1">
-          <Label htmlFor="emi-rate" className="block text-[11px] font-medium text-muted-foreground">
+          <Label htmlFor="emi-rate" size="xs" tone="muted">
             Interest Rate (% / yr)
           </Label>
           <Input
             id="emi-rate"
+            size="compact"
+            numeric
             inputMode="decimal"
             value={form.rateRaw}
             aria-invalid={isRateInvalid}
             onChange={(e) => updateField("rateRaw", e.target.value)}
             placeholder="10.5"
-            className="h-8 bg-background font-mono tabular-nums md:text-xs"
+            className="bg-background"
           />
         </div>
 
         <div className="space-y-1">
-          <Label
-            htmlFor="emi-tenure"
-            className="block text-[11px] font-medium text-muted-foreground"
-          >
+          <Label htmlFor="emi-tenure" size="xs" tone="muted">
             Tenure
           </Label>
           <div className="flex items-center gap-2">
             <Input
               id="emi-tenure"
+              size="compact"
+              numeric
               inputMode="decimal"
               value={form.tenureRaw}
               aria-invalid={isTenureInvalid}
               onChange={(e) => updateField("tenureRaw", e.target.value)}
               placeholder="10"
-              className="h-8 w-24 bg-background font-mono tabular-nums md:text-xs"
+              className="w-24 bg-background"
             />
             <SegmentedControl
               label="Tenure unit"

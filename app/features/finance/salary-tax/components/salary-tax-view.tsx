@@ -126,7 +126,7 @@ export function SalaryTaxView() {
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="salary-amount" className="whitespace-nowrap text-xs font-medium">
+              <Label htmlFor="salary-amount" size="sm" className="whitespace-nowrap">
                 Salary (NPR)
               </Label>
               <SegmentedControl
@@ -139,12 +139,12 @@ export function SalaryTaxView() {
             </div>
             <Input
               id="salary-amount"
+              numeric
               inputMode="decimal"
               value={form.salaryRaw}
               aria-invalid={isInvalidAmountInput(form.salaryRaw)}
               onChange={(e) => updateField("salaryRaw", e.target.value)}
               placeholder="0"
-              className="font-mono tabular-nums"
             />
           </div>
 
@@ -230,10 +230,7 @@ export function SalaryTaxView() {
 
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-1.5">
-                      <Label
-                        htmlFor="remote-area"
-                        className="whitespace-nowrap text-xs font-medium"
-                      >
+                      <Label htmlFor="remote-area" size="sm" className="whitespace-nowrap">
                         Remote Area
                       </Label>
                       <InfoHint label="Remote Area Allowance">
@@ -246,12 +243,12 @@ export function SalaryTaxView() {
                         updateField("remoteAreaCategory", value as RemoteAreaCategory)
                       }
                     >
-                      <SelectTrigger id="remote-area" className="h-8 w-full text-xs">
+                      <SelectTrigger id="remote-area" size="compact" className="w-full">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent position="popper" align="start">
+                      <SelectContent position="popper" align="start" size="compact">
                         {REMOTE_AREA_KEYS.map((key) => (
-                          <SelectItem key={key} value={key} className="text-xs">
+                          <SelectItem key={key} value={key}>
                             {key === "none"
                               ? "None"
                               : `Category ${key} (${formatAmount(deductions.remoteAreaDeductions[key], numberFormat)})`}

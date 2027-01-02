@@ -20,14 +20,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import {
-  formatAmountInput,
-  formatCurrency,
-  formatSignedCurrency,
-  type CurrencyNumberFormat,
-} from "~/lib/currency";
+import { formatCurrency, formatSignedCurrency, type CurrencyNumberFormat } from "~/lib/currency";
 import { formatShortEntryDate } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
+import { FilterTabs, type FilterTabItem } from "~/shared/components/filter-tabs";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TD_CLASS,
@@ -304,9 +301,7 @@ export function AssetsView({
 
   const filterTabs = useMemo(() => {
     const countByCategory = new Map(totals.byCategory.map((item) => [item.category, item.count]));
-    const tabs: { id: AssetFilter; label: string; count: number }[] = [
-      { id: "all", label: "All", count: itemCount },
-    ];
+    const tabs: FilterTabItem<AssetFilter>[] = [{ id: "all", label: "All", count: itemCount }];
     for (const id of ASSET_CATEGORIES) {
       const count = countByCategory.get(id) ?? 0;
       if (count > 0) {
@@ -415,16 +410,12 @@ export function AssetsView({
       <LedgerAddBar onSubmit={(event) => void handleAdd(event)}>
         <LedgerAddField label="Type" htmlFor="asset-kind" className="w-28">
           <Select value={kind} onValueChange={(value) => handleKindChange(value as AssetKind)}>
-            <SelectTrigger id="asset-kind" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="asset-kind" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
-              <SelectItem value="asset" className="text-xs">
-                Asset
-              </SelectItem>
-              <SelectItem value="liability" className="text-xs">
-                Liability
-              </SelectItem>
+            <SelectContent position="popper" align="start" size="compact">
+              <SelectItem value="asset">Asset</SelectItem>
+              <SelectItem value="liability">Liability</SelectItem>
             </SelectContent>
           </Select>
         </LedgerAddField>
@@ -432,21 +423,21 @@ export function AssetsView({
         <LedgerAddField label="Name" htmlFor="asset-name" className="min-w-36 flex-1">
           <Input
             id="asset-name"
+            size="compact"
             value={nameInput}
             onChange={(event) => setNameInput(event.target.value)}
             placeholder={kind === "liability" ? "e.g., Home loan" : "e.g., Nabil savings"}
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField label="Category" htmlFor="asset-category" className="w-36">
           <Select value={category} onValueChange={(value) => setCategory(value as AssetCategory)}>
-            <SelectTrigger id="asset-category" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="asset-category" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {pickerCategories.map((item) => (
-                <SelectItem key={item} value={item} className="text-xs">
+                <SelectItem key={item} value={item}>
                   {ASSET_CATEGORY_LABELS[item]}
                 </SelectItem>
               ))}
@@ -455,66 +446,48 @@ export function AssetsView({
         </LedgerAddField>
 
         <LedgerAddField label="Value (NPR)" htmlFor="asset-value" className="w-32">
-          <Input
+          <AmountInput
             id="asset-value"
-            inputMode="decimal"
+            size="compact"
             value={valueInput}
-            onChange={(event) => setValueInput(formatAmountInput(event.target.value, numberFormat))}
+            onValueChange={setValueInput}
+            numberFormat={numberFormat}
             placeholder="50,000"
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField
           label={`As of (${calendarSystem.toUpperCase()})`}
           htmlFor="asset-date"
-          className="w-28"
+          className="w-36 md:w-28"
         >
           <Input
             id="asset-date"
+            size="compact"
+            numeric
             value={dateInput}
             onChange={(event) => setDateInput(event.target.value)}
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField label="Note" htmlFor="asset-note" className="min-w-36 flex-1">
           <Input
             id="asset-note"
+            size="compact"
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Optional"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>
 
-      <div
-        role="tablist"
-        aria-label="Asset category filters"
-        className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border px-4"
-      >
-        {filterTabs.map((tab) => {
-          const isActive = filter === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setFilter(tab.id)}
-              className={cn(
-                "-mb-px inline-flex h-9 items-center border-b-2 px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                isActive
-                  ? "border-foreground text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {tab.label} ({tab.count})
-            </button>
-          );
-        })}
-      </div>
+      <FilterTabs
+        ariaLabel="Asset category filters"
+        tabs={filterTabs}
+        value={filter}
+        onChange={setFilter}
+        className="shrink-0 border-b border-border px-4"
+      />
 
       <LedgerTable>
         <LedgerTableHead>

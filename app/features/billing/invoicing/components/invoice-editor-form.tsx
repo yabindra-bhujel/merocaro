@@ -36,7 +36,7 @@ import {
   type CurrencyNumberFormat,
 } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
-import { cn } from "~/lib/utils";
+import { IconInput } from "~/shared/components/icon-input";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 
 import {
@@ -83,22 +83,6 @@ interface InvoiceEditorFormProps {
   numberFormat: CurrencyNumberFormat;
   onChange: (patch: Partial<BusinessDocUpdateInput>) => void;
   onReopenDraft?: () => void;
-}
-
-interface IconInputProps extends React.ComponentProps<typeof Input> {
-  icon: typeof Hash;
-}
-
-function IconInput({ icon: Icon, className, ...props }: IconInputProps) {
-  return (
-    <div className="relative">
-      <Icon
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input className={cn("pl-8", className)} {...props} />
-    </div>
-  );
 }
 
 export function InvoiceEditorForm({
@@ -255,12 +239,14 @@ export function InvoiceEditorForm({
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label htmlFor="doc-number" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-number" size="sm" tone="muted">
                 Document Number
               </Label>
               <IconInput
                 id="doc-number"
                 icon={Hash}
+                size="compact"
+                numeric
                 value={doc.docNumber}
                 onChange={(e) => onChange({ docNumber: e.target.value })}
                 placeholder={
@@ -270,12 +256,12 @@ export function InvoiceEditorForm({
                       ? "PRO-8384-001"
                       : "INV-8384-001"
                 }
-                className="rounded-sm font-mono md:text-xs"
+                className="rounded-sm"
               />
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="doc-type" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-type" size="sm" tone="muted">
                 Document Type
               </Label>
               <Select
@@ -283,12 +269,12 @@ export function InvoiceEditorForm({
                 disabled={!typeEditable}
                 onValueChange={(value) => handleTypeChange(value as BusinessDocType)}
               >
-                <SelectTrigger id="doc-type" className="h-8 w-full rounded-sm text-xs">
+                <SelectTrigger id="doc-type" size="compact" className="w-full rounded-sm">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent size="compact">
                   {TYPE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value} className="text-xs">
+                    <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>
                   ))}
@@ -297,15 +283,17 @@ export function InvoiceEditorForm({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="doc-issue-date" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-issue-date" size="sm" tone="muted">
                 Issue Date (AD)
               </Label>
               <Input
                 id="doc-issue-date"
                 type="date"
+                size="compact"
+                numeric
                 value={doc.issueDate}
                 onChange={(e) => onChange({ issueDate: e.target.value })}
-                className="rounded-sm font-mono md:text-xs"
+                className="rounded-sm"
               />
               {issueBs ? (
                 <p className="font-mono text-[11px] text-muted-foreground">BS: {issueBs}</p>
@@ -313,15 +301,17 @@ export function InvoiceEditorForm({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="doc-due-date" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-due-date" size="sm" tone="muted">
                 {policy.secondaryDateLabel} (AD)
               </Label>
               <Input
                 id="doc-due-date"
                 type="date"
+                size="compact"
+                numeric
                 value={doc.dueDate}
                 onChange={(e) => onChange({ dueDate: e.target.value })}
-                className="rounded-sm font-mono md:text-xs"
+                className="rounded-sm"
               />
               {dueBs ? (
                 <p className="font-mono text-[11px] text-muted-foreground">BS: {dueBs}</p>
@@ -338,45 +328,51 @@ export function InvoiceEditorForm({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <IconInput
                 icon={Building2}
+                size="compact"
                 aria-label="Sender name"
                 placeholder="Your business / full name"
                 value={doc.from.name}
                 onChange={(e) => updateParty("from", "name", e.target.value)}
-                className="rounded-sm md:text-xs"
+                className="rounded-sm"
               />
               <IconInput
                 icon={MapPin}
+                size="compact"
                 aria-label="Sender address"
                 placeholder="Address (e.g., Lalitpur, Nepal)"
                 value={doc.from.address}
                 onChange={(e) => updateParty("from", "address", e.target.value)}
-                className="rounded-sm md:text-xs"
+                className="rounded-sm"
               />
               <IconInput
                 icon={Hash}
+                size="compact"
+                numeric
                 aria-label="Sender PAN or VAT number"
                 placeholder="PAN / VAT No."
                 value={doc.from.panVat}
                 onChange={(e) => updateParty("from", "panVat", e.target.value)}
-                className="rounded-sm font-mono md:text-xs"
+                className="rounded-sm"
               />
               <IconInput
                 icon={Phone}
+                size="compact"
                 aria-label="Sender phone"
                 placeholder="Phone"
                 value={doc.from.phone}
                 onChange={(e) => updateParty("from", "phone", e.target.value)}
-                className="rounded-sm md:text-xs"
+                className="rounded-sm"
               />
             </div>
             <IconInput
               icon={Mail}
+              size="compact"
               aria-label="Sender email"
               placeholder="Email"
               type="email"
               value={doc.from.email}
               onChange={(e) => updateParty("from", "email", e.target.value)}
-              className="rounded-sm md:text-xs"
+              className="rounded-sm"
             />
           </div>
         </section>
@@ -416,45 +412,51 @@ export function InvoiceEditorForm({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <IconInput
                 icon={User}
+                size="compact"
                 aria-label="Client name"
                 placeholder="Client / company name"
                 value={doc.to.name}
                 onChange={(e) => updateParty("to", "name", e.target.value)}
-                className="rounded-sm md:text-xs"
+                className="rounded-sm"
               />
               <IconInput
                 icon={MapPin}
+                size="compact"
                 aria-label="Client address"
                 placeholder="Address"
                 value={doc.to.address}
                 onChange={(e) => updateParty("to", "address", e.target.value)}
-                className="rounded-sm md:text-xs"
+                className="rounded-sm"
               />
               <IconInput
                 icon={Hash}
+                size="compact"
+                numeric
                 aria-label="Client PAN or VAT number"
                 placeholder="PAN / VAT No."
                 value={doc.to.panVat}
                 onChange={(e) => updateParty("to", "panVat", e.target.value)}
-                className="rounded-sm font-mono md:text-xs"
+                className="rounded-sm"
               />
               <IconInput
                 icon={Phone}
+                size="compact"
                 aria-label="Client phone"
                 placeholder="Phone"
                 value={doc.to.phone}
                 onChange={(e) => updateParty("to", "phone", e.target.value)}
-                className="rounded-sm md:text-xs"
+                className="rounded-sm"
               />
             </div>
             <IconInput
               icon={Mail}
+              size="compact"
               aria-label="Client email"
               placeholder="Email"
               type="email"
               value={doc.to.email}
               onChange={(e) => updateParty("to", "email", e.target.value)}
-              className="rounded-sm md:text-xs"
+              className="rounded-sm"
             />
           </div>
         </section>
@@ -497,16 +499,19 @@ export function InvoiceEditorForm({
                       <td className="px-2 py-1.5">
                         <Textarea
                           aria-label={`Item ${index + 1} description`}
+                          size="compact"
                           rows={1}
                           placeholder="Service or product"
                           value={item.description}
                           onChange={(e) => updateItem(item.id, { description: e.target.value })}
-                          className="min-h-8 resize-y rounded-sm py-1.5 leading-snug md:text-xs"
+                          className="min-h-8 resize-y rounded-sm py-1.5 leading-snug"
                         />
                       </td>
                       <td className="px-1.5 py-1.5">
                         <Input
                           aria-label={`Item ${index + 1} quantity`}
+                          size="compact"
+                          numeric
                           type="number"
                           min={0}
                           step="any"
@@ -517,21 +522,24 @@ export function InvoiceEditorForm({
                               quantity: Math.max(0, Number.parseFloat(e.target.value) || 0),
                             })
                           }
-                          className="h-8 rounded-sm text-right font-mono tabular-nums md:text-xs [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                          className="rounded-sm text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         />
                       </td>
                       <td className="px-1.5 py-1.5">
                         <Input
                           aria-label={`Item ${index + 1} unit`}
+                          size="compact"
                           placeholder="unit"
                           value={item.unit}
                           onChange={(e) => updateItem(item.id, { unit: e.target.value })}
-                          className="h-8 rounded-sm md:text-xs"
+                          className="rounded-sm"
                         />
                       </td>
                       <td className="px-1.5 py-1.5">
                         <Input
                           aria-label={`Item ${index + 1} rate`}
+                          size="compact"
+                          numeric
                           type="number"
                           min={0}
                           step="any"
@@ -542,7 +550,7 @@ export function InvoiceEditorForm({
                               unitPrice: Math.max(0, Number.parseFloat(e.target.value) || 0),
                             })
                           }
-                          className="h-8 rounded-sm text-right font-mono tabular-nums md:text-xs [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                          className="rounded-sm text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         />
                       </td>
                       <td className="px-3 pt-3 pb-1.5 text-right font-mono text-xs font-semibold text-foreground tabular-nums">
@@ -577,13 +585,15 @@ export function InvoiceEditorForm({
                 </tr>
                 <tr className="divide-x divide-border border-t border-border">
                   <td colSpan={4} className="px-3 py-1.5 text-right text-muted-foreground">
-                    <Label htmlFor="doc-discount" className="text-xs font-normal">
+                    <Label htmlFor="doc-discount" size="sm" className="font-normal">
                       Discount (NPR)
                     </Label>
                   </td>
                   <td className="px-1.5 py-1">
                     <Input
                       id="doc-discount"
+                      size="tight"
+                      numeric
                       type="number"
                       min={0}
                       step="any"
@@ -594,7 +604,7 @@ export function InvoiceEditorForm({
                           discountAmount: Math.max(0, Number.parseFloat(e.target.value) || 0),
                         })
                       }
-                      className="h-8 rounded-sm text-right font-mono tabular-nums md:h-7 md:text-xs"
+                      className="rounded-sm text-right"
                     />
                   </td>
                   <td />
@@ -642,16 +652,17 @@ export function InvoiceEditorForm({
 
           {policy.showPaymentDetails ? (
             <div className="space-y-1">
-              <Label htmlFor="doc-payment" className="text-xs font-medium text-muted-foreground">
+              <Label htmlFor="doc-payment" size="sm" tone="muted">
                 Payment Details (Bank / eSewa / Khalti)
               </Label>
               <Textarea
                 id="doc-payment"
+                size="compact"
                 rows={3}
                 placeholder={"Bank: Nabil Bank\nA/C Name: ...\nA/C No: ..."}
                 value={doc.paymentInfo}
                 onChange={(e) => onChange({ paymentInfo: e.target.value })}
-                className="rounded-sm md:text-xs"
+                className="rounded-sm"
               />
             </div>
           ) : null}
@@ -716,16 +727,17 @@ export function InvoiceEditorForm({
           ) : null}
 
           <div className="space-y-1">
-            <Label htmlFor="doc-notes" className="text-xs font-medium text-muted-foreground">
+            <Label htmlFor="doc-notes" size="sm" tone="muted">
               Notes &amp; Terms
             </Label>
             <Textarea
               id="doc-notes"
+              size="compact"
               rows={2}
               placeholder="Thank you for your business!"
               value={doc.notes}
               onChange={(e) => onChange({ notes: e.target.value })}
-              className="rounded-sm md:text-xs"
+              className="rounded-sm"
             />
           </div>
         </section>

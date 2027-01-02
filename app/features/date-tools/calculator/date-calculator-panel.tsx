@@ -111,10 +111,7 @@ export function DateCalculatorPanel({ todayIso, defaultSystem, mode }: DateCalcu
           <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-stretch">
             <div className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4">
               <div className="flex h-6 items-center justify-between gap-2">
-                <Label
-                  htmlFor="calc-first-date"
-                  className="text-xs font-medium text-muted-foreground"
-                >
+                <Label htmlFor="calc-first-date" size="sm" tone="muted">
                   {firstLabel}
                 </Label>
                 <SegmentedToggle
@@ -126,12 +123,13 @@ export function DateCalculatorPanel({ todayIso, defaultSystem, mode }: DateCalcu
               </div>
               <Input
                 id="calc-first-date"
+                size="xl"
+                numeric
                 type="text"
                 inputMode="numeric"
                 placeholder={firstSystem === "bs" ? "2055-01-01" : "1998-04-14"}
                 value={firstInput}
                 onChange={(event) => setFirstInput(event.target.value)}
-                className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
               />
               <p className="text-[11px] text-muted-foreground tabular-nums">
                 {firstAdIso
@@ -151,10 +149,7 @@ export function DateCalculatorPanel({ todayIso, defaultSystem, mode }: DateCalcu
 
             <div className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4">
               <div className="flex h-6 items-center justify-between gap-2">
-                <Label
-                  htmlFor="calc-second-date"
-                  className="text-xs font-medium text-muted-foreground"
-                >
+                <Label htmlFor="calc-second-date" size="sm" tone="muted">
                   {secondLabel}
                 </Label>
                 <div className="flex items-center gap-1.5">
@@ -179,12 +174,13 @@ export function DateCalculatorPanel({ todayIso, defaultSystem, mode }: DateCalcu
               </div>
               <Input
                 id="calc-second-date"
+                size="xl"
+                numeric
                 type="text"
                 inputMode="numeric"
                 placeholder={secondSystem === "bs" ? "2083-09-15" : "2026-12-30"}
                 value={secondInput}
                 onChange={(event) => setSecondInput(event.target.value)}
-                className="h-10 font-mono text-lg font-medium tracking-tight tabular-nums"
               />
               <p className="text-[11px] text-muted-foreground tabular-nums">
                 {secondAdIso

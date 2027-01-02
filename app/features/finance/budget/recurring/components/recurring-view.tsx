@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TD_CLASS,
@@ -23,11 +24,7 @@ import {
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { BudgetTabBar } from "../../components/budget-tab-bar";
-import {
-  DEFAULT_BUDGET_CATEGORIES,
-  formatAmountInput,
-  formatCurrency,
-} from "../../utils/budget-format";
+import { DEFAULT_BUDGET_CATEGORIES, formatCurrency } from "../../utils/budget-format";
 import { useRecurring } from "../hooks/use-recurring";
 
 export function RecurringView() {
@@ -105,21 +102,21 @@ export function RecurringView() {
         <LedgerAddField label="Item" htmlFor="recurring-title" className="min-w-44 flex-1">
           <Input
             id="recurring-title"
+            size="compact"
             value={titleInput}
             onChange={(event) => setTitleInput(event.target.value)}
             placeholder="e.g., Room Rent, Internet"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField label="Category" htmlFor="recurring-category" className="w-36">
           <Select value={categoryInput} onValueChange={setCategoryInput}>
-            <SelectTrigger id="recurring-category" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="recurring-category" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {DEFAULT_BUDGET_CATEGORIES.map((category) => (
-                <SelectItem key={category} value={category} className="text-xs">
+                <SelectItem key={category} value={category}>
                   {category}
                 </SelectItem>
               ))}
@@ -128,25 +125,23 @@ export function RecurringView() {
         </LedgerAddField>
 
         <LedgerAddField label="Amount (NPR)" htmlFor="recurring-amount" className="w-32">
-          <Input
+          <AmountInput
             id="recurring-amount"
-            inputMode="decimal"
+            size="compact"
             value={amountInput}
-            onChange={(event) =>
-              setAmountInput(formatAmountInput(event.target.value, numberFormat))
-            }
+            onValueChange={setAmountInput}
+            numberFormat={numberFormat}
             placeholder="15000"
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField label="Note" htmlFor="recurring-note" className="min-w-36 flex-1">
           <Input
             id="recurring-note"
+            size="compact"
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Optional note…"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

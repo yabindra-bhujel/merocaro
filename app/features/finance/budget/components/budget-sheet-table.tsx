@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TH_CLASS,
@@ -27,7 +28,6 @@ import type {
 } from "../types";
 import {
   DEFAULT_BUDGET_CATEGORIES,
-  formatAmountInput,
   formatCurrency,
   parseAmountInput,
 } from "../utils/budget-format";
@@ -140,12 +140,12 @@ export function BudgetSheetTable({
           <Input
             ref={addInputRef}
             id="new-expense-item"
+            size="compact"
             type="text"
             value={newTitle}
             aria-label="New entry item"
             placeholder="e.g., Lunch, Groceries"
             onChange={(e) => setNewTitle(e.target.value)}
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -154,14 +154,14 @@ export function BudgetSheetTable({
             <SelectTrigger
               id="new-expense-category"
               aria-label="New entry category"
-              size="sm"
-              className="h-8 w-full text-xs"
+              size="compact"
+              className="w-full"
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
+            <SelectContent position="popper" align="start" size="compact">
               {DEFAULT_BUDGET_CATEGORIES.map((category) => (
-                <SelectItem key={category} value={category} className="text-xs">
+                <SelectItem key={category} value={category}>
                   {category}
                 </SelectItem>
               ))}
@@ -170,20 +170,21 @@ export function BudgetSheetTable({
         </LedgerAddField>
 
         <LedgerAddField label="Amount (NPR)" htmlFor="new-expense-amount" className="w-28">
-          <Input
+          <AmountInput
             id="new-expense-amount"
+            size="compact"
             type="text"
             value={newAmount}
             aria-label="New entry amount"
-            inputMode="decimal"
+            numberFormat={numberFormat}
             placeholder="0"
             aria-invalid={amountError}
-            onChange={(e) => {
-              setNewAmount(formatAmountInput(e.target.value, numberFormat));
+            onValueChange={(value) => {
+              setNewAmount(value);
               if (amountError) setAmountError(false);
             }}
             className={cn(
-              "h-8 text-right font-mono tabular-nums md:text-xs",
+              "text-right",
               amountError && "border-destructive ring-1 ring-destructive",
             )}
           />
@@ -192,12 +193,12 @@ export function BudgetSheetTable({
         <LedgerAddField label="Note" htmlFor="new-expense-note" className="min-w-36 flex-1">
           <Input
             id="new-expense-note"
+            size="compact"
             type="text"
             value={newNote}
             aria-label="New entry note"
             placeholder="Optional note…"
             onChange={(e) => setNewNote(e.target.value)}
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

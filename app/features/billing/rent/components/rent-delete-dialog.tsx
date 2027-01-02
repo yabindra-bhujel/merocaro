@@ -1,12 +1,4 @@
-import { Button } from "~/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
+import { ConfirmDeleteDialog } from "~/shared/components/confirm-delete-dialog";
 
 export interface RentPendingDelete {
   kind: "tenancy" | "payment";
@@ -21,6 +13,18 @@ interface RentDeleteDialogProps {
   onConfirm: () => void;
 }
 
+function getRentDeleteDescription(pending: RentPendingDelete | null): string {
+  if (!pending) {
+    return "This record will be removed.";
+  }
+
+  if (pending.kind === "tenancy") {
+    return `Remove ${pending.label} and every payment recorded for them.`;
+  }
+
+  return `Remove the ${pending.label} payment from this khata.`;
+}
+
 export function RentDeleteDialog({
   pending,
   isDeleting,
@@ -30,46 +34,13 @@ export function RentDeleteDialog({
   const isTenancy = pending?.kind === "tenancy";
 
   return (
-    <Dialog
+    <ConfirmDeleteDialog
       open={pending !== null}
-      onOpenChange={(open) => {
-        if (!open && !isDeleting) {
-          onCancel();
-        }
-      }}
-    >
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{isTenancy ? "Delete this tenant?" : "Delete this payment?"}</DialogTitle>
-          <DialogDescription>
-            {pending
-              ? isTenancy
-                ? `Remove ${pending.label} and every payment recorded for them.`
-                : `Remove the ${pending.label} payment from this khata.`
-              : "This record will be removed."}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isDeleting}
-            onClick={onCancel}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            disabled={isDeleting}
-            onClick={onConfirm}
-          >
-            Delete
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      title={isTenancy ? "Delete this tenant?" : "Delete this payment?"}
+      description={getRentDeleteDescription(pending)}
+      isDeleting={isDeleting}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+    />
   );
 }

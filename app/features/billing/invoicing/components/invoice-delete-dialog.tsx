@@ -1,12 +1,4 @@
-import { Button } from "~/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
+import { ConfirmDeleteDialog } from "~/shared/components/confirm-delete-dialog";
 
 import type { BusinessDocument } from "../types";
 import { getDocDisplayTitle } from "../utils/invoice-math";
@@ -25,44 +17,16 @@ export function InvoiceDeleteDialog({
   onConfirm,
 }: InvoiceDeleteDialogProps) {
   return (
-    <Dialog
+    <ConfirmDeleteDialog
       open={Boolean(doc)}
-      onOpenChange={(open) => {
-        if (!open && !isDeleting) {
-          onCancel();
-        }
-      }}
-    >
-      <DialogContent showCloseButton={false} className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Delete document?</DialogTitle>
-          <DialogDescription>
-            {doc
-              ? `This will permanently delete "${getDocDisplayTitle(doc)}" from this device.`
-              : ""}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isDeleting}
-            onClick={onCancel}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            disabled={isDeleting}
-            onClick={onConfirm}
-          >
-            {isDeleting ? "Deleting…" : "Delete"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      title="Delete document?"
+      description={
+        doc ? `This will permanently delete "${getDocDisplayTitle(doc)}" from this device.` : ""
+      }
+      isDeleting={isDeleting}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+      showCloseButton={false}
+    />
   );
 }

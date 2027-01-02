@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
+import { AmountInput } from "~/shared/components/amount-input";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 import {
   LEDGER_TD_CLASS,
@@ -24,7 +25,7 @@ import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { BudgetTabBar } from "../../components/budget-tab-bar";
 import { formatShortEntryDate } from "../../utils/budget-date";
-import { formatAmountInput, formatCurrency } from "../../utils/budget-format";
+import { formatCurrency } from "../../utils/budget-format";
 import { exportHisabEntriesCsv } from "../../../utils/budget-export";
 import { useHisab } from "../hooks/use-hisab";
 import type { HisabDirection } from "../types";
@@ -112,10 +113,10 @@ export function HisabView() {
         <LedgerAddField label="Person" htmlFor="hisab-person" className="min-w-36 flex-1">
           <Input
             id="hisab-person"
+            size="compact"
             value={personInput}
             onChange={(event) => setPersonInput(event.target.value)}
             placeholder="e.g., Ramesh"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
 
@@ -124,53 +125,48 @@ export function HisabView() {
             value={direction}
             onValueChange={(value) => setDirection(value as HisabDirection)}
           >
-            <SelectTrigger id="hisab-type" size="sm" className="h-8 w-full text-xs">
+            <SelectTrigger id="hisab-type" size="compact" className="w-full">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper" align="start">
-              <SelectItem value="lent" className="text-xs">
-                Lent
-              </SelectItem>
-              <SelectItem value="borrowed" className="text-xs">
-                Borrowed
-              </SelectItem>
+            <SelectContent position="popper" align="start" size="compact">
+              <SelectItem value="lent">Lent</SelectItem>
+              <SelectItem value="borrowed">Borrowed</SelectItem>
             </SelectContent>
           </Select>
         </LedgerAddField>
 
         <LedgerAddField label="Amount (NPR)" htmlFor="hisab-amount" className="w-28">
-          <Input
+          <AmountInput
             id="hisab-amount"
-            inputMode="decimal"
+            size="compact"
             value={amountInput}
-            onChange={(event) =>
-              setAmountInput(formatAmountInput(event.target.value, numberFormat))
-            }
+            onValueChange={setAmountInput}
+            numberFormat={numberFormat}
             placeholder="500"
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField
           label={`Date (${calendarSystem.toUpperCase()})`}
           htmlFor="hisab-date"
-          className="w-28"
+          className="w-36 md:w-28"
         >
           <Input
             id="hisab-date"
+            size="compact"
+            numeric
             value={dateInput}
             onChange={(event) => setDateInput(event.target.value)}
-            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
 
         <LedgerAddField label="Note" htmlFor="hisab-note" className="min-w-36 flex-1">
           <Input
             id="hisab-note"
+            size="compact"
             value={noteInput}
             onChange={(event) => setNoteInput(event.target.value)}
             placeholder="Dinner split…"
-            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </LedgerAddBar>

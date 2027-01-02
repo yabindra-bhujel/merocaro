@@ -154,9 +154,9 @@ export const BudgetSheetRow = memo(function BudgetSheetRow({
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" align="start">
+          <SelectContent position="popper" align="start" size="compact">
             {DEFAULT_BUDGET_CATEGORIES.map((category) => (
-              <SelectItem key={category} value={category} className="text-xs">
+              <SelectItem key={category} value={category}>
                 {category}
               </SelectItem>
             ))}

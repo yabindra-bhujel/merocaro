@@ -59,7 +59,8 @@ function extractOpeningTag(source: string, start: number): string {
 
 function findSub16pxMobileControlViolations(appDir: string): string[] {
   const violations: string[] = [];
-  const tagPattern = /<(Input|Textarea|input|textarea|select|IconInput|SalaryAmountField)\b/g;
+  const tagPattern =
+    /<(Input|Textarea|input|textarea|select|AmountInput|IconInput|SearchInput|SalaryAmountField)\b/g;
   const textClassPattern = /(?:[a-z0-9-]+:)?text-(?:xs|sm|base|lg|xl|[2-9]xl|\[[^\]]+\])/g;
   const sub16pxPattern = /^text-(?:xs|sm|\[1[0-5](?:\.\d+)?px\])$/;
 
@@ -82,22 +83,44 @@ function findSub16pxMobileControlViolations(appDir: string): string[] {
 }
 
 describe("mobile form control auto-zoom prevention", () => {
-  it("preserves text-base (16px) on mobile when desktop md:text-xs overrides are passed", () => {
+  it("preserves text-base (16px) on mobile across Input and Textarea CVA variants", () => {
     render(
       <>
-        <Input aria-label="Compact input" className="h-8 md:text-xs" />
-        <Textarea aria-label="Compact textarea" className="md:text-xs" />
+        <Input aria-label="Compact input" size="compact" numeric />
+        <Input aria-label="Tight input" size="tight" />
+        <Input aria-label="Large input" size="lg" />
+        <Input aria-label="XL input" size="xl" numeric />
+        <Textarea aria-label="Compact textarea" size="compact" numeric />
       </>,
     );
 
-    const inputClasses = screen.getByLabelText("Compact input").className.split(/\s+/);
-    expect(inputClasses).toContain("text-base");
-    expect(inputClasses).toContain("md:text-xs");
-    expect(inputClasses).not.toContain("text-xs");
+    const compactClasses = screen.getByLabelText("Compact input").className.split(/\s+/);
+    expect(compactClasses).toContain("text-base");
+    expect(compactClasses).toContain("md:text-xs");
+    expect(compactClasses).toContain("font-mono");
+    expect(compactClasses).toContain("tabular-nums");
+    expect(compactClasses).not.toContain("text-xs");
+
+    const tightClasses = screen.getByLabelText("Tight input").className.split(/\s+/);
+    expect(tightClasses).toContain("text-base");
+    expect(tightClasses).toContain("h-8");
+    expect(tightClasses).toContain("md:h-7");
+    expect(tightClasses).toContain("md:text-xs");
+
+    const lgClasses = screen.getByLabelText("Large input").className.split(/\s+/);
+    expect(lgClasses).toContain("text-base");
+    expect(lgClasses).toContain("h-9");
+    expect(lgClasses).toContain("md:text-sm");
+
+    const xlClasses = screen.getByLabelText("XL input").className.split(/\s+/);
+    expect(xlClasses).toContain("text-lg");
+    expect(xlClasses).toContain("h-10");
+    expect(xlClasses).toContain("font-mono");
 
     const textareaClasses = screen.getByLabelText("Compact textarea").className.split(/\s+/);
     expect(textareaClasses).toContain("text-base");
     expect(textareaClasses).toContain("md:text-xs");
+    expect(textareaClasses).toContain("font-mono");
     expect(textareaClasses).not.toContain("text-xs");
   });
 

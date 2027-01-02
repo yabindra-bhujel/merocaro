@@ -21,8 +21,9 @@ import {
 import type { BudgetRepository } from "~/features/finance/budget/data/budget-repository";
 import { createSqliteBudgetRepository } from "~/features/finance/budget/data/sqlite-budget-repository";
 import { DEFAULT_BUDGET_CATEGORIES } from "~/features/finance/budget/utils/budget-format";
-import { formatAmountInput, parseAmountInput, readSavedNumberFormat } from "~/lib/currency";
+import { parseAmountInput, readSavedNumberFormat } from "~/lib/currency";
 import { getLocalTodayIso } from "~/lib/nepali-date";
+import { AmountInput } from "~/shared/components/amount-input";
 
 interface QuickExpenseDialogProps {
   open: boolean;
@@ -112,7 +113,7 @@ export function QuickExpenseDialog({
 
         <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="quick-expense-title" className="text-xs">
+            <Label htmlFor="quick-expense-title" size="sm">
               Title
             </Label>
             <Input
@@ -126,23 +127,20 @@ export function QuickExpenseDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="quick-expense-amount" className="text-xs">
+              <Label htmlFor="quick-expense-amount" size="sm">
                 Amount (NPR)
               </Label>
-              <Input
+              <AmountInput
                 id="quick-expense-amount"
-                inputMode="decimal"
                 value={amountRaw}
-                onChange={(event) =>
-                  setAmountRaw(formatAmountInput(event.target.value, numberFormat))
-                }
+                onValueChange={setAmountRaw}
+                numberFormat={numberFormat}
                 placeholder="500"
-                className="font-mono tabular-nums"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="quick-expense-category" className="text-xs">
+              <Label htmlFor="quick-expense-category" size="sm">
                 Category
               </Label>
               <Select value={category} onValueChange={setCategory}>
@@ -161,15 +159,15 @@ export function QuickExpenseDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="quick-expense-date" className="text-xs">
+            <Label htmlFor="quick-expense-date" size="sm">
               Date (AD)
             </Label>
             <Input
               id="quick-expense-date"
+              numeric
               type="date"
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className="font-mono tabular-nums"
             />
           </div>
 

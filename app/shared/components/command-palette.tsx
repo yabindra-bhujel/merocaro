@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import { Input } from "~/components/ui/input";
 import { cn } from "~/lib/utils";
 import {
   filterActionCommands,
@@ -18,6 +17,7 @@ import {
   type CommandPaletteItem,
   type CommandPaletteNoteItem,
 } from "~/shared/command-palette/commands";
+import { IconInput } from "~/shared/components/icon-input";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -102,24 +102,21 @@ export function CommandPalette({ open, noteItems, onOpenChange, onAction }: Comm
           <DialogDescription className="sr-only">
             Jump to a route or search notes. Use arrow keys and Enter to select.
           </DialogDescription>
-          <div className="relative pt-2">
-            <Search
-              className="pointer-events-none absolute top-5 left-2.5 size-3.5 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setActiveIndex(0);
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder="Search routes, holidays, date tools, notes…"
-              aria-label="Command palette search"
-              className="h-9 bg-background pl-8 md:text-sm"
-              autoFocus
-            />
-          </div>
+          <IconInput
+            icon={Search}
+            size="lg"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder="Search routes, holidays, date tools, notes…"
+            aria-label="Command palette search"
+            wrapperClassName="mt-2"
+            className="bg-background"
+            autoFocus
+          />
         </DialogHeader>
 
         <ul className="max-h-80 overflow-y-auto py-1" role="listbox" aria-label="Command results">

@@ -19,16 +19,15 @@ import {
   PenLine,
   Pin,
   Plus,
-  Search,
   Trash2,
 } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import type { CalendarSystemPreference } from "~/lib/nepali-date";
 import { useIsMobile } from "~/hooks/use-mobile";
 import { cn } from "~/lib/utils";
+import { SearchInput } from "~/shared/components/search-input";
 import { SegmentedControl, type SegmentedOption } from "~/shared/components/segmented-control";
 
 import type { NoteSaveState } from "../hooks/use-notes";
@@ -224,20 +223,12 @@ export function NoteEditor({
             </PopoverTrigger>
             <PopoverContent align="start" className="w-72 p-0">
               <div className="border-b border-border p-2">
-                <div className="relative flex items-center">
-                  <Search
-                    className="pointer-events-none absolute left-2 size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    type="search"
-                    value={switcherQuery}
-                    onChange={(e) => setSwitcherQuery(e.target.value)}
-                    placeholder="Jump to note…"
-                    aria-label="Jump to note"
-                    className="h-8 pl-7 md:text-xs"
-                  />
-                </div>
+                <SearchInput
+                  value={switcherQuery}
+                  onValueChange={setSwitcherQuery}
+                  placeholder="Jump to note…"
+                  aria-label="Jump to note"
+                />
               </div>
 
               <div className="max-h-64 overflow-y-auto p-1">

@@ -12,6 +12,7 @@ import {
 import { Sheet, SheetContent } from "~/components/ui/sheet";
 import { formatAmountInput, parseAmountInput, type CurrencyNumberFormat } from "~/lib/currency";
 import { formatShortEntryDate, parseBsDateToAdIso } from "~/lib/nepali-date";
+import { AmountInput } from "~/shared/components/amount-input";
 import { LedgerAddBar, LedgerAddField } from "~/shared/components/ledger-add-bar";
 
 import type { BusinessDocument } from "../../invoicing/types";
@@ -534,12 +535,12 @@ function PaymentEditFields({
     <>
       <LedgerAddField label="Month" htmlFor="rent-period" className="w-40">
         <Select value={periodInput} onValueChange={onPeriodChange}>
-          <SelectTrigger id="rent-period" size="sm" className="h-8 w-full text-xs">
+          <SelectTrigger id="rent-period" size="compact" className="w-full">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" align="start">
+          <SelectContent position="popper" align="start" size="compact">
             {periods.map((period) => (
-              <SelectItem key={period} value={period} className="text-xs">
+              <SelectItem key={period} value={period}>
                 {formatRentPeriodLabel(period, calendarSystem)}
               </SelectItem>
             ))}
@@ -547,34 +548,35 @@ function PaymentEditFields({
         </Select>
       </LedgerAddField>
       <LedgerAddField label="Amount (NPR)" htmlFor="rent-payment-amount" className="w-28">
-        <Input
+        <AmountInput
           id="rent-payment-amount"
-          inputMode="decimal"
+          size="compact"
           value={amountInput}
-          onChange={(event) => onAmountChange(formatAmountInput(event.target.value, numberFormat))}
+          onValueChange={onAmountChange}
+          numberFormat={numberFormat}
           placeholder={String(monthlyRent)}
-          className="h-8 font-mono tabular-nums md:text-xs"
         />
       </LedgerAddField>
       <LedgerAddField
         label={`Date (${calendarSystem.toUpperCase()})`}
         htmlFor="rent-payment-date"
-        className="w-28"
+        className="w-36 md:w-28"
       >
         <Input
           id="rent-payment-date"
+          size="compact"
+          numeric
           value={dateInput}
           onChange={(event) => onDateChange(event.target.value)}
-          className="h-8 font-mono tabular-nums md:text-xs"
         />
       </LedgerAddField>
       <LedgerAddField label="Note" htmlFor="rent-payment-note" className="min-w-36 flex-1">
         <Input
           id="rent-payment-note"
+          size="compact"
           value={noteInput}
           onChange={(event) => onNoteChange(event.target.value)}
           placeholder="Cash, bank transfer…"
-          className="h-8 md:text-xs"
         />
       </LedgerAddField>
     </>

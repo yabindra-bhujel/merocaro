@@ -5,6 +5,7 @@ import { Input } from "~/components/ui/input";
 import { SheetDescription, SheetHeader, SheetTitle } from "~/components/ui/sheet";
 import { formatAmountInput, formatCurrency, type CurrencyNumberFormat } from "~/lib/currency";
 import { formatShortEntryDate } from "~/lib/nepali-date";
+import { AmountInput } from "~/shared/components/amount-input";
 import { ButtonTooltip } from "~/shared/components/button-tooltip";
 import { LedgerAddField } from "~/shared/components/ledger-add-bar";
 import type { useRentKhata } from "../hooks/use-rent-khata";
@@ -71,40 +72,39 @@ export function RentTenancyHeader({
             <LedgerAddField label="Tenant" htmlFor="rent-edit-party" className="min-w-32 flex-1">
               <Input
                 id="rent-edit-party"
+                size="compact"
                 value={partyInput}
                 onChange={(event) => setPartyInput(event.target.value)}
-                className="h-8 md:text-xs"
               />
             </LedgerAddField>
             <LedgerAddField label="Rent (NPR)" htmlFor="rent-edit-monthly" className="w-28">
-              <Input
+              <AmountInput
                 id="rent-edit-monthly"
-                inputMode="decimal"
+                size="compact"
                 value={rentInput}
-                onChange={(event) =>
-                  setRentInput(formatAmountInput(event.target.value, numberFormat))
-                }
-                className="h-8 font-mono tabular-nums md:text-xs"
+                onValueChange={setRentInput}
+                numberFormat={numberFormat}
               />
             </LedgerAddField>
             <LedgerAddField
               label={`Start (${calendarSystem.toUpperCase()})`}
               htmlFor="rent-edit-start"
-              className="w-28"
+              className="w-36 md:w-28"
             >
               <Input
                 id="rent-edit-start"
+                size="compact"
+                numeric
                 value={startInput}
                 onChange={(event) => setStartInput(event.target.value)}
-                className="h-8 font-mono tabular-nums md:text-xs"
               />
             </LedgerAddField>
             <LedgerAddField label="Note" htmlFor="rent-edit-note" className="min-w-28 flex-1">
               <Input
                 id="rent-edit-note"
+                size="compact"
                 value={noteInput}
                 onChange={(event) => setNoteInput(event.target.value)}
-                className="h-8 md:text-xs"
               />
             </LedgerAddField>
           </div>
