@@ -153,21 +153,19 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
   const activeYear = getDisplayYear(anchorDate, calendarSystem);
   const showSidePanel = view !== "year" && isDesktopPanelOpen;
 
-  const dayPanelNode = (
-    <CalendarDayPanel
-      selectedDate={selectedDate}
-      calendarSystem={calendarSystem}
-      items={selectedDayItems}
-      showHolidays={layers.holidays}
-      summary={summary}
-      numberFormat={numberFormat}
-      canManageEvents={canManageEvents}
-      error={actionError ?? error}
-      onAddEvent={handleOpenCreateEvent}
-      onEditEvent={handleOpenEditEvent}
-      onDeleteEvent={(id) => void handleDeleteEvent(id)}
-    />
-  );
+  const dayPanelProps = {
+    selectedDate,
+    calendarSystem,
+    items: selectedDayItems,
+    showHolidays: layers.holidays,
+    summary,
+    numberFormat,
+    canManageEvents,
+    error: actionError ?? error,
+    onAddEvent: handleOpenCreateEvent,
+    onEditEvent: handleOpenEditEvent,
+    onDeleteEvent: (id: string) => void handleDeleteEvent(id),
+  };
 
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background max-md:h-auto max-md:overflow-visible">
@@ -234,7 +232,7 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
               aria-label="Selected day details"
               className="hidden w-80 shrink-0 flex-col border-l border-border lg:flex"
             >
-              {dayPanelNode}
+              <CalendarDayPanel {...dayPanelProps} />
             </aside>
           ) : null}
         </div>
@@ -253,13 +251,16 @@ export function CalendarView({ repositories }: CalendarViewProps = {}) {
       <Sheet open={isAgendaSheetOpen} onOpenChange={setIsAgendaSheetOpen}>
         <SheetContent
           side={isMobile ? "bottom" : "right"}
+          showCloseButton={false}
           className={isMobile ? "max-h-[82vh] p-0" : "p-0 sm:max-w-sm"}
         >
           <SheetTitle className="sr-only">Selected day details</SheetTitle>
           <SheetDescription className="sr-only">
             Holidays, money due dates, and personal events for the selected day.
           </SheetDescription>
-          <div className="min-h-0 flex-1 overflow-hidden pt-2">{dayPanelNode}</div>
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <CalendarDayPanel {...dayPanelProps} onClose={() => setIsAgendaSheetOpen(false)} />
+          </div>
         </SheetContent>
       </Sheet>
 

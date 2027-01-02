@@ -40,7 +40,7 @@ export function CalendarWeekList({
   numberFormat = "nepal",
 }: CalendarWeekListProps) {
   return (
-    <ul className="divide-y divide-border border-b border-border">
+    <ul className="flex flex-1 flex-col divide-y divide-border">
       {cells.map((cell) => {
         const isSelected = cell.date === selectedDate;
         const activeHoliday = showHolidays ? cell.holiday : undefined;
@@ -68,7 +68,7 @@ export function CalendarWeekList({
                 : "text-foreground";
 
         return (
-          <li key={cell.date}>
+          <li key={cell.date} className="flex flex-1">
             <button
               type="button"
               data-date={cell.date}
@@ -76,12 +76,12 @@ export function CalendarWeekList({
               aria-label={activeHoliday ? `${cell.date}, ${activeHoliday}` : cell.date}
               onClick={() => onSelectDate(cell.date)}
               className={cn(
-                "flex w-full items-start gap-3 border-l-2 py-3.5 pr-4 pl-3 text-left transition-colors hover:bg-muted/35 focus-visible:outline-2 focus-visible:outline-ring",
+                "flex min-h-16 w-full flex-1 items-center gap-3 border-l-2 py-3 pr-4 pl-3 text-left transition-colors hover:bg-muted/35 focus-visible:outline-2 focus-visible:outline-ring",
                 isSelected ? "border-foreground bg-muted/25" : "border-transparent",
                 !cell.inCurrentMonth && "opacity-75",
               )}
             >
-              <div className="w-10 shrink-0 pt-2 text-center">
+              <div className="w-10 shrink-0 text-center">
                 <div
                   className={cn(
                     "text-[10px] font-semibold tracking-wide uppercase",
@@ -92,7 +92,7 @@ export function CalendarWeekList({
                 </div>
               </div>
 
-              <div className="flex min-w-0 flex-1 items-start gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <span
                   className={cn(
                     "inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums",
