@@ -116,7 +116,7 @@ export function CommandPalette({ open, noteItems, onOpenChange, onAction }: Comm
               onKeyDown={handleKeyDown}
               placeholder="Search routes, holidays, date tools, notes…"
               aria-label="Command palette search"
-              className="h-9 bg-background pl-8 text-sm"
+              className="h-9 bg-background pl-8 md:text-sm"
               autoFocus
             />
           </div>

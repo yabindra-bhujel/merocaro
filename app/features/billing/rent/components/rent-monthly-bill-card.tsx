@@ -92,7 +92,7 @@ export function RentMonthlyBillCard({
             id="rent-payment-date"
             value={dateInput}
             onChange={(event) => onDateChange(event.target.value)}
-            className="h-8 font-mono text-xs tabular-nums"
+            className="h-8 font-mono tabular-nums md:text-xs"
           />
         </LedgerAddField>
         <LedgerAddField label="Note" htmlFor="rent-payment-note" className="min-w-32 flex-1">
@@ -101,7 +101,7 @@ export function RentMonthlyBillCard({
             value={noteInput}
             onChange={(event) => onNoteChange(event.target.value)}
             placeholder="Cash, 42 units, garbage…"
-            className="h-8 text-xs"
+            className="h-8 md:text-xs"
           />
         </LedgerAddField>
       </div>
@@ -169,7 +169,7 @@ export function RentMonthlyBillCard({
                   disabled={liveRemaining <= 0}
                   onChange={(event) => onAmountChange(event.target.value)}
                   placeholder="0"
-                  className="h-7 rounded-sm text-right font-mono text-xs tabular-nums"
+                  className="h-8 rounded-sm text-right font-mono tabular-nums md:h-7 md:text-xs"
                 />
               </td>
             </tr>
@@ -213,7 +213,7 @@ function BillTableRow({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="0"
-          className="h-7 rounded-sm text-right font-mono text-xs tabular-nums"
+          className="h-8 rounded-sm text-right font-mono tabular-nums md:h-7 md:text-xs"
         />
       </td>
     </tr>

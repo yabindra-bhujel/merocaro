@@ -270,7 +270,7 @@ export function InvoiceEditorForm({
                       ? "PRO-8384-001"
                       : "INV-8384-001"
                 }
-                className="rounded-sm font-mono text-xs"
+                className="rounded-sm font-mono md:text-xs"
               />
             </div>
 
@@ -305,7 +305,7 @@ export function InvoiceEditorForm({
                 type="date"
                 value={doc.issueDate}
                 onChange={(e) => onChange({ issueDate: e.target.value })}
-                className="rounded-sm font-mono text-xs"
+                className="rounded-sm font-mono md:text-xs"
               />
               {issueBs ? (
                 <p className="font-mono text-[11px] text-muted-foreground">BS: {issueBs}</p>
@@ -321,7 +321,7 @@ export function InvoiceEditorForm({
                 type="date"
                 value={doc.dueDate}
                 onChange={(e) => onChange({ dueDate: e.target.value })}
-                className="rounded-sm font-mono text-xs"
+                className="rounded-sm font-mono md:text-xs"
               />
               {dueBs ? (
                 <p className="font-mono text-[11px] text-muted-foreground">BS: {dueBs}</p>
@@ -342,7 +342,7 @@ export function InvoiceEditorForm({
                 placeholder="Your business / full name"
                 value={doc.from.name}
                 onChange={(e) => updateParty("from", "name", e.target.value)}
-                className="rounded-sm text-xs"
+                className="rounded-sm md:text-xs"
               />
               <IconInput
                 icon={MapPin}
@@ -350,7 +350,7 @@ export function InvoiceEditorForm({
                 placeholder="Address (e.g., Lalitpur, Nepal)"
                 value={doc.from.address}
                 onChange={(e) => updateParty("from", "address", e.target.value)}
-                className="rounded-sm text-xs"
+                className="rounded-sm md:text-xs"
               />
               <IconInput
                 icon={Hash}
@@ -358,7 +358,7 @@ export function InvoiceEditorForm({
                 placeholder="PAN / VAT No."
                 value={doc.from.panVat}
                 onChange={(e) => updateParty("from", "panVat", e.target.value)}
-                className="rounded-sm font-mono text-xs"
+                className="rounded-sm font-mono md:text-xs"
               />
               <IconInput
                 icon={Phone}
@@ -366,7 +366,7 @@ export function InvoiceEditorForm({
                 placeholder="Phone"
                 value={doc.from.phone}
                 onChange={(e) => updateParty("from", "phone", e.target.value)}
-                className="rounded-sm text-xs"
+                className="rounded-sm md:text-xs"
               />
             </div>
             <IconInput
@@ -376,7 +376,7 @@ export function InvoiceEditorForm({
               type="email"
               value={doc.from.email}
               onChange={(e) => updateParty("from", "email", e.target.value)}
-              className="rounded-sm text-xs"
+              className="rounded-sm md:text-xs"
             />
           </div>
         </section>
@@ -420,7 +420,7 @@ export function InvoiceEditorForm({
                 placeholder="Client / company name"
                 value={doc.to.name}
                 onChange={(e) => updateParty("to", "name", e.target.value)}
-                className="rounded-sm text-xs"
+                className="rounded-sm md:text-xs"
               />
               <IconInput
                 icon={MapPin}
@@ -428,7 +428,7 @@ export function InvoiceEditorForm({
                 placeholder="Address"
                 value={doc.to.address}
                 onChange={(e) => updateParty("to", "address", e.target.value)}
-                className="rounded-sm text-xs"
+                className="rounded-sm md:text-xs"
               />
               <IconInput
                 icon={Hash}
@@ -436,7 +436,7 @@ export function InvoiceEditorForm({
                 placeholder="PAN / VAT No."
                 value={doc.to.panVat}
                 onChange={(e) => updateParty("to", "panVat", e.target.value)}
-                className="rounded-sm font-mono text-xs"
+                className="rounded-sm font-mono md:text-xs"
               />
               <IconInput
                 icon={Phone}
@@ -444,7 +444,7 @@ export function InvoiceEditorForm({
                 placeholder="Phone"
                 value={doc.to.phone}
                 onChange={(e) => updateParty("to", "phone", e.target.value)}
-                className="rounded-sm text-xs"
+                className="rounded-sm md:text-xs"
               />
             </div>
             <IconInput
@@ -454,7 +454,7 @@ export function InvoiceEditorForm({
               type="email"
               value={doc.to.email}
               onChange={(e) => updateParty("to", "email", e.target.value)}
-              className="rounded-sm text-xs"
+              className="rounded-sm md:text-xs"
             />
           </div>
         </section>
@@ -501,7 +501,7 @@ export function InvoiceEditorForm({
                           placeholder="Service or product"
                           value={item.description}
                           onChange={(e) => updateItem(item.id, { description: e.target.value })}
-                          className="min-h-8 resize-y rounded-sm py-1.5 text-xs leading-snug"
+                          className="min-h-8 resize-y rounded-sm py-1.5 leading-snug md:text-xs"
                         />
                       </td>
                       <td className="px-1.5 py-1.5">
@@ -517,7 +517,7 @@ export function InvoiceEditorForm({
                               quantity: Math.max(0, Number.parseFloat(e.target.value) || 0),
                             })
                           }
-                          className="h-8 rounded-sm text-right font-mono text-xs tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                          className="h-8 rounded-sm text-right font-mono tabular-nums md:text-xs [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         />
                       </td>
                       <td className="px-1.5 py-1.5">
@@ -526,7 +526,7 @@ export function InvoiceEditorForm({
                           placeholder="unit"
                           value={item.unit}
                           onChange={(e) => updateItem(item.id, { unit: e.target.value })}
-                          className="h-8 rounded-sm text-xs"
+                          className="h-8 rounded-sm md:text-xs"
                         />
                       </td>
                       <td className="px-1.5 py-1.5">
@@ -542,7 +542,7 @@ export function InvoiceEditorForm({
                               unitPrice: Math.max(0, Number.parseFloat(e.target.value) || 0),
                             })
                           }
-                          className="h-8 rounded-sm text-right font-mono text-xs tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                          className="h-8 rounded-sm text-right font-mono tabular-nums md:text-xs [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                         />
                       </td>
                       <td className="px-3 pt-3 pb-1.5 text-right font-mono text-xs font-semibold text-foreground tabular-nums">
@@ -594,7 +594,7 @@ export function InvoiceEditorForm({
                           discountAmount: Math.max(0, Number.parseFloat(e.target.value) || 0),
                         })
                       }
-                      className="h-7 rounded-sm text-right font-mono text-xs tabular-nums"
+                      className="h-8 rounded-sm text-right font-mono tabular-nums md:h-7 md:text-xs"
                     />
                   </td>
                   <td />
@@ -651,7 +651,7 @@ export function InvoiceEditorForm({
                 placeholder={"Bank: Nabil Bank\nA/C Name: ...\nA/C No: ..."}
                 value={doc.paymentInfo}
                 onChange={(e) => onChange({ paymentInfo: e.target.value })}
-                className="rounded-sm text-xs"
+                className="rounded-sm md:text-xs"
               />
             </div>
           ) : null}
@@ -725,7 +725,7 @@ export function InvoiceEditorForm({
               placeholder="Thank you for your business!"
               value={doc.notes}
               onChange={(e) => onChange({ notes: e.target.value })}
-              className="rounded-sm text-xs"
+              className="rounded-sm md:text-xs"
             />
           </div>
         </section>

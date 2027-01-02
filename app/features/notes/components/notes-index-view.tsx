@@ -309,7 +309,7 @@ export function NotesIndexView() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search notes…"
               aria-label="Search notes"
-              className="h-7 bg-background pr-7 pl-8 text-xs md:text-xs"
+              className="h-8 bg-background pr-7 pl-8 md:h-7 md:text-xs"
             />
             {query ? (
               <button

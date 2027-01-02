@@ -88,7 +88,7 @@ export function BudgetSummaryBar({
                   setLimitError(null);
                 }
               }}
-              className="h-6 w-full max-w-48 rounded border border-ring bg-background px-1.5 text-sm font-medium text-foreground tabular-nums focus:outline-none"
+              className="h-8 w-full max-w-48 rounded border border-ring bg-background px-1.5 text-base font-medium text-foreground tabular-nums focus:outline-none md:h-6 md:text-sm"
             />
             {limitError ? (
               <span role="alert" className="text-[10px] text-destructive">

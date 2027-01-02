@@ -254,7 +254,7 @@ export function DateConverterPanel({
               }
               value={batchInput}
               onChange={(event) => setBatchInput(event.target.value)}
-              className="min-h-48 resize-y font-mono text-xs leading-6 tabular-nums placeholder:text-muted-foreground/50"
+              className="min-h-48 resize-y font-mono leading-6 tabular-nums placeholder:text-muted-foreground/50 md:text-xs"
             />
 
             <div className="flex min-h-48 flex-col overflow-hidden rounded-lg border border-border bg-card">

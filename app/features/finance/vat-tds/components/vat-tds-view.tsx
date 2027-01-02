@@ -101,7 +101,7 @@ export function VatTdsView() {
             aria-invalid={isInvalidAmountInput(form.amountRaw)}
             onChange={(e) => updateField("amountRaw", e.target.value)}
             placeholder="0"
-            className="h-8 bg-background font-mono text-xs tabular-nums"
+            className="h-8 bg-background font-mono tabular-nums md:text-xs"
           />
         </div>
 
@@ -149,7 +149,7 @@ export function VatTdsView() {
               aria-invalid={isCustomRateInvalid}
               onChange={(e) => updateField("customTdsRateRaw", e.target.value)}
               placeholder="0–100"
-              className="h-8 bg-background font-mono text-xs tabular-nums"
+              className="h-8 bg-background font-mono tabular-nums md:text-xs"
             />
           </div>
         ) : null}
