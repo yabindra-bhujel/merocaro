@@ -7,6 +7,7 @@ export function meta() {
     description:
       "Customize theme, BS/AD calendar system, number formatting, and sidebar visibility in merocaro.",
     path: "/settings",
+    noindex: true,
   });
 }
 

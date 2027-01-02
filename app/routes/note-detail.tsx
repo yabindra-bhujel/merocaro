@@ -7,6 +7,7 @@ export function meta() {
     description:
       "Local-first Markdown note editor with interactive checklists and GFM preview in merocaro.",
     path: "/notes",
+    noindex: true,
   });
 }
 

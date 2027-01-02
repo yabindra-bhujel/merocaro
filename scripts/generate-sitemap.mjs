@@ -17,7 +17,6 @@ const PUBLIC_PATHS = [
   "/invoices",
   "/rent",
   "/notes",
-  "/settings",
   "/about",
 ];
 

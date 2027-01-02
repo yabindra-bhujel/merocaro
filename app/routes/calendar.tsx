@@ -3,9 +3,9 @@ import { buildPageMeta } from "~/lib/seo";
 
 export function meta() {
   return buildPageMeta({
-    title: "Nepali Calendar (BS / AD) · Holidays & Live Clock",
+    title: "Nepali Calendar BS/AD · Today's Nepali Date & Holidays",
     description:
-      "Free Nepali Bikram Sambat (BS) and Gregorian (AD) calendar with month and year views, Nepal public holidays, and live NPT clock.",
+      "Check today's Nepali date Bikram Sambat / BS  and AD date with Nepal public holidays, month and year patro views, and live NPT clock. Free and works offline.",
     path: "/calendar",
     applicationCategory: "UtilitiesApplication",
   });
