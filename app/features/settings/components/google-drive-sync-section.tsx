@@ -97,6 +97,13 @@ export function GoogleDriveSyncSection() {
 
       const callback = consumeGoogleOAuthCallbackFromUrl();
       if (!callback) {
+        if (!getCachedGoogleAccessToken() && storedLastSync && configured) {
+          void ensureGoogleAccessToken().then((token) => {
+            if (token) {
+              setConnected(true);
+            }
+          });
+        }
         return;
       }
 
@@ -128,7 +135,7 @@ export function GoogleDriveSyncSection() {
           setIsSyncing(false);
         });
     });
-  }, [applyOutcome]);
+  }, [applyOutcome, configured]);
 
   async function handleConnect() {
     setStatus(null);

@@ -165,8 +165,41 @@ describe("backup", () => {
       "2026-12-30T00:00:00Z",
       "2026-12-30T00:00:00Z",
     ]);
+    expect(execCalls[0].sql).toBe(TEST_SPECS[0].createSql);
+    expect(execCalls.some((call) => call.sql === "BEGIN")).toBe(true);
+    expect(execCalls.at(-1)?.sql).toBe("COMMIT");
     expect(inserts[1].sql).toContain("INTO budget_limits");
     expect(inserts[1].bind).toEqual(["bs-2083-09", 40000]);
+  });
+
+  it("rolls back transaction when an insert fails mid-import", async () => {
+    const execCalls: string[] = [];
+    const failingDb: SqlDatabase = {
+      async exec(sql) {
+        execCalls.push(sql);
+        if (sql.startsWith("INSERT OR REPLACE INTO budget_limits")) {
+          throw new Error("constraint failed");
+        }
+      },
+      query: (async () => []) as unknown as SqlDatabase["query"],
+    };
+
+    const backup = parseAndValidateBackup(
+      JSON.stringify({
+        format: BACKUP_FORMAT,
+        version: 1,
+        tables: {
+          notes: [{ id: "n-1", title: "A" }],
+          budget_limits: [{ period_key: "ad-2026-12", amount: 100 }],
+        },
+      }),
+      TEST_SPECS,
+    );
+
+    await expect(importBackup(failingDb, TEST_SPECS, backup)).rejects.toThrow("constraint failed");
+    expect(execCalls).toContain("BEGIN");
+    expect(execCalls).toContain("ROLLBACK");
+    expect(execCalls).not.toContain("COMMIT");
   });
 
   it("builds a date-stamped JSON backup filename", () => {

@@ -287,6 +287,20 @@ export function isSafeLinkHref(rawUrl: string): boolean {
   }
 }
 
+export function isSafeImageSrc(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return false;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function exportNoteAsMarkdown(note: Note): void {
   const markdown = buildNoteMarkdown(note);
   downloadTextFile(markdown, slugifyNoteFilename(note), "text/markdown;charset=utf-8;");

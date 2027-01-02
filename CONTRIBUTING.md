@@ -36,7 +36,7 @@ Please follow the architecture and coding rules in [`AGENTS.md`](./AGENTS.md). H
 
 - Use **Conventional Commits** (`feat:`, `fix:`, `refactor:`, `test:`, `perf:`, `chore:`, `docs:`).
 - Keep PRs focused and small, and fill out the PR checklist.
-- GitHub Actions versions are pinned in `.github/workflows/actions.lock` (`gh actions-lock`). Do not edit the lockfile by hand.
+- GitHub Actions references in `.github/workflows/*.yml` must be pinned to immutable 40-character commit SHAs (with the release tag in a trailing comment).
 
 ## Verification
 

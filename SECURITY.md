@@ -30,10 +30,11 @@ Relevant security areas for **merocaro** include:
 - Cross-site scripting (XSS) in Markdown rendering or user inputs
 - Unsafe link/image URL handling
 - SQL injection or unsafe query handling in the local SQLite worker
+- Google Drive OAuth flow and Cloudflare Worker auth endpoints (`workers/google-auth-worker.ts`)
 - Security header misconfiguration (`CSP`, `COOP`, `COEP`)
 - Dependency or GitHub Actions supply-chain vulnerabilities
 
-Because user notes, budgets, and settings are stored locally in the browser (SQLite OPFS / `localStorage`), server-side data leaks do not apply to the current local-first architecture.
+By default, user notes, budgets, invoices, and settings are stored locally in the browser (SQLite OPFS / `localStorage`) and never leave the device. When a user opts in to Google Drive Sync, the Cloudflare Worker handles OAuth token exchange, refresh, and revocation using an `HttpOnly` refresh cookie, while backup files are uploaded directly from the browser to the user's own Google Drive (`drive.file` scope).
 
 ## Response Expectations
 

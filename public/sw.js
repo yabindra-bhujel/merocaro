@@ -107,7 +107,13 @@ self.addEventListener("fetch", (event) => {
   }
 
   const url = new URL(request.url);
-  if (url.pathname === "/sw.js") {
+  if (
+    url.pathname === "/sw.js" ||
+    url.pathname.startsWith("/api/") ||
+    url.searchParams.has("code") ||
+    url.searchParams.has("state") ||
+    url.searchParams.has("error")
+  ) {
     return;
   }
 
