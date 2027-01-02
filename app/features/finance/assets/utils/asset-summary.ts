@@ -22,9 +22,17 @@ export const EMPTY_HISAB_TOTALS: HisabTotals = {
   openCount: 0,
 };
 
-/** Owned holdings plus unsettled Hisab receivables. To pay is a liability, not an asset. */
-export function combineAssetNetWorth(owned: number, hisabToReceive: number): number {
-  return roundRupees(owned + hisabToReceive);
+/**
+ * True net worth: owned holdings plus unsettled Hisab receivables, minus
+ * recorded liabilities and unsettled Hisab payables.
+ */
+export function combineAssetNetWorth(
+  owned: number,
+  hisabToReceive: number,
+  liabilities = 0,
+  hisabToPay = 0,
+): number {
+  return roundRupees(owned + hisabToReceive - liabilities - hisabToPay);
 }
 
 export function sharePercent(value: number, total: number): number {
@@ -153,32 +161,58 @@ export function calculateDonutSlicePaths(
   return paths;
 }
 
-export function calculateAssetTotals(assets: readonly Asset[]): AssetTotals {
-  const byKey = new Map<AssetCategory, { value: number; count: number }>();
-  let netWorth = 0;
-
-  for (const asset of assets) {
-    netWorth += asset.value;
-    const existing = byKey.get(asset.category);
-    if (existing) {
-      existing.value += asset.value;
-      existing.count += 1;
-      continue;
-    }
-    byKey.set(asset.category, { value: asset.value, count: 1 });
-  }
-
-  const byCategory = [...byKey.entries()]
+function sortCategoryTotals(
+  byKey: Map<AssetCategory, { value: number; count: number }>,
+): AssetCategoryTotal[] {
+  return [...byKey.entries()]
     .map(([category, stats]) => ({
       category,
       value: roundRupees(stats.value),
       count: stats.count,
     }))
     .sort((a, b) => b.value - a.value || a.category.localeCompare(b.category));
+}
+
+export function calculateAssetTotals(assets: readonly Asset[]): AssetTotals {
+  const assetByKey = new Map<AssetCategory, { value: number; count: number }>();
+  const liabilityByKey = new Map<AssetCategory, { value: number; count: number }>();
+  let totalAssets = 0;
+  let totalLiabilities = 0;
+  let assetCount = 0;
+  let liabilityCount = 0;
+
+  for (const asset of assets) {
+    const isLiability = asset.kind === "liability";
+    const targetMap = isLiability ? liabilityByKey : assetByKey;
+
+    if (isLiability) {
+      totalLiabilities += asset.value;
+      liabilityCount += 1;
+    } else {
+      totalAssets += asset.value;
+      assetCount += 1;
+    }
+
+    const existing = targetMap.get(asset.category);
+    if (existing) {
+      existing.value += asset.value;
+      existing.count += 1;
+      continue;
+    }
+    targetMap.set(asset.category, { value: asset.value, count: 1 });
+  }
+
+  const roundedAssets = roundRupees(totalAssets);
+  const roundedLiabilities = roundRupees(totalLiabilities);
 
   return {
-    netWorth: roundRupees(netWorth),
+    totalAssets: roundedAssets,
+    totalLiabilities: roundedLiabilities,
+    netWorth: roundRupees(roundedAssets - roundedLiabilities),
     count: assets.length,
-    byCategory,
+    assetCount,
+    liabilityCount,
+    byCategory: sortCategoryTotals(assetByKey),
+    liabilitiesByCategory: sortCategoryTotals(liabilityByKey),
   };
 }

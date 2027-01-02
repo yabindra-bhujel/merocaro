@@ -1,20 +1,31 @@
 import type { LucideIcon } from "lucide-react";
-import { CalendarDays, ChevronRight, Scale } from "lucide-react";
+import {
+  ArrowLeftRight,
+  CalendarClock,
+  CalendarDays,
+  ChevronRight,
+  FilePlus2,
+  Plus,
+  Scale,
+} from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
-import { formatCurrency, formatSignedCurrency, type CurrencyNumberFormat } from "~/lib/currency";
+import { Button } from "~/components/ui/button";
 import {
   listVisibleWorkspaceLeaves,
   type AppNavItem,
   type NavIconTone,
 } from "~/features/workspace-shell/config/navigation";
+import { formatCurrency, formatSignedCurrency, type CurrencyNumberFormat } from "~/lib/currency";
+import { formatShortEntryDate } from "~/lib/nepali-date";
 import { readHiddenNavIds, subscribeToPreferences } from "~/lib/preferences";
 import { cn } from "~/lib/utils";
+import { requestQuickAction } from "~/lib/workspace-events";
 import { WorkspaceFrame } from "~/shared/components/workspace-frame";
 
 import { useHomeSnapshot, type HomeSnapshotRepositories } from "../hooks/use-home-snapshot";
-import type { HomeSnapshot } from "../types";
+import type { HomeSnapshot, HomeUpcomingItem } from "../types";
 
 const ICON_TONE: Record<NavIconTone, string> = {
   rose: "bg-rose-500/12 text-rose-700 dark:text-rose-400",
@@ -24,7 +35,7 @@ const ICON_TONE: Record<NavIconTone, string> = {
   amber: "bg-amber-500/12 text-amber-700 dark:text-amber-400",
 };
 
-const OVERVIEW_NAV_IDS = new Set(["budget", "invoices"]);
+const OVERVIEW_NAV_IDS = new Set(["budget", "invoices", "assets", "rent"]);
 
 const CARD_CLASS =
   "group block rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring";
@@ -117,6 +128,42 @@ function hisabDetail(snapshot: HomeSnapshot, isLoading: boolean): string {
   return entries;
 }
 
+function assetsDetail(
+  snapshot: HomeSnapshot,
+  isLoading: boolean,
+  numberFormat: CurrencyNumberFormat,
+): string {
+  if (isLoading) {
+    return "True net worth";
+  }
+  if (snapshot.assets.totalLiabilities > 0) {
+    return `${formatCurrency(snapshot.assets.totalAssets, numberFormat)} − ${formatCurrency(snapshot.assets.totalLiabilities, numberFormat)} debt`;
+  }
+  const count = snapshot.assets.assetCount;
+  if (count === 0 && snapshot.assets.totalAssets === 0) {
+    return "No assets recorded";
+  }
+  return `${count} ${count === 1 ? "holding" : "holdings"}`;
+}
+
+function rentDetail(snapshot: HomeSnapshot, isLoading: boolean): ReactNode {
+  if (isLoading) {
+    return "Unpaid rent";
+  }
+  if (snapshot.rent.activeCount === 0 && snapshot.rent.unpaidCount === 0) {
+    return "No active tenancies";
+  }
+  if (snapshot.rent.unpaidCount === 0) {
+    return `${snapshot.rent.activeCount} active · All paid`;
+  }
+  return (
+    <>
+      <span className={TONE_ROSE}>{snapshot.rent.unpaidCount} unpaid</span>
+      {snapshot.rent.activeCount > 0 ? ` · ${snapshot.rent.activeCount} active` : null}
+    </>
+  );
+}
+
 function formatSignedAmount(
   value: number,
   numberFormat: CurrencyNumberFormat,
@@ -133,6 +180,13 @@ function hisabValueClass(snapshot: HomeSnapshot, isLoading: boolean): string | u
     return undefined;
   }
   return snapshot.hisab.net > 0 ? TONE_EMERALD : TONE_ROSE;
+}
+
+function netWorthValueClass(snapshot: HomeSnapshot, isLoading: boolean): string | undefined {
+  if (isLoading || snapshot.assets.netWorth >= 0) {
+    return undefined;
+  }
+  return TONE_ROSE;
 }
 
 function BudgetUsageBar({ snapshot, isLoading }: { snapshot: HomeSnapshot; isLoading: boolean }) {
@@ -226,16 +280,47 @@ function HomeAppCard({ item }: { item: AppNavItem }) {
   );
 }
 
+const SOURCE_LABELS: Record<HomeUpcomingItem["source"], string> = {
+  invoice: "Invoice",
+  recurring: "Recurring",
+  rent: "Rent",
+};
+
 export function HomeView(repositories: HomeSnapshotRepositories = {}) {
-  const { snapshot, numberFormat, isLoading, error } = useHomeSnapshot(repositories);
+  const { snapshot, calendarSystem, numberFormat, isLoading, error } =
+    useHomeSnapshot(repositories);
   const hiddenIds = useHiddenNavIds();
   const visibleLeaves = useMemo(() => listVisibleWorkspaceLeaves(hiddenIds), [hiddenIds]);
+
   const formatAmount = (value: number) => (isLoading ? "—" : formatCurrency(value, numberFormat));
 
   const budgetItem = visibleLeaves.find((item) => item.id === "budget");
   const invoicesItem = visibleLeaves.find((item) => item.id === "invoices");
+  const assetsItem = visibleLeaves.find((item) => item.id === "assets");
+  const rentItem = visibleLeaves.find((item) => item.id === "rent");
+  const notesItem = visibleLeaves.find((item) => item.id === "notes");
+  const dateConverterVisible =
+    visibleLeaves.some((item) => item.id === "date-converter") ||
+    visibleLeaves.some((item) => item.id === "calendar");
+
   const homeApps = visibleLeaves.filter((item) => !OVERVIEW_NAV_IDS.has(item.id));
-  const showOverview = Boolean(budgetItem || invoicesItem);
+  const showOverview = Boolean(budgetItem || invoicesItem || assetsItem || rentItem);
+  const showQuickActions = Boolean(budgetItem || notesItem || dateConverterVisible);
+
+  const visibleUpcomingItems = useMemo(() => {
+    return snapshot.upcoming.items.filter((item) => {
+      if (item.source === "invoice") {
+        return Boolean(invoicesItem);
+      }
+      if (item.source === "recurring") {
+        return Boolean(budgetItem);
+      }
+      if (item.source === "rent") {
+        return Boolean(rentItem);
+      }
+      return false;
+    });
+  }, [snapshot.upcoming.items, invoicesItem, budgetItem, rentItem]);
 
   return (
     <WorkspaceFrame className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
@@ -251,6 +336,47 @@ export function HomeView(repositories: HomeSnapshotRepositories = {}) {
 
       <div className="scroll-region min-h-0 flex-1">
         <div className="mx-auto w-full max-w-4xl space-y-8 p-4 sm:p-6">
+          {showQuickActions ? (
+            <section aria-label="Quick actions" className="flex flex-wrap items-center gap-2">
+              {budgetItem ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1.5 text-xs"
+                  onClick={() => requestQuickAction("quick-expense")}
+                >
+                  <Plus className="size-3.5" aria-hidden="true" />
+                  Add expense
+                </Button>
+              ) : null}
+              {notesItem ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1.5 text-xs"
+                  onClick={() => requestQuickAction("quick-note")}
+                >
+                  <FilePlus2 className="size-3.5" aria-hidden="true" />
+                  New note
+                </Button>
+              ) : null}
+              {dateConverterVisible ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1.5 text-xs"
+                  onClick={() => requestQuickAction("quick-date-convert")}
+                >
+                  <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+                  BS ↔ AD
+                </Button>
+              ) : null}
+            </section>
+          ) : null}
+
           {showOverview ? (
             <section aria-label="Overview" className="space-y-3">
               <h2 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
@@ -290,10 +416,76 @@ export function HomeView(repositories: HomeSnapshotRepositories = {}) {
                     detail={hisabDetail(snapshot, isLoading)}
                   />
                 ) : null}
+                {assetsItem ? (
+                  <OverviewCard
+                    to={assetsItem.to}
+                    icon={assetsItem.icon}
+                    tone={assetsItem.tone ?? "amber"}
+                    label={assetsItem.label}
+                    value={formatAmount(snapshot.assets.netWorth)}
+                    valueClassName={netWorthValueClass(snapshot, isLoading)}
+                    detail={assetsDetail(snapshot, isLoading, numberFormat)}
+                  />
+                ) : null}
+                {rentItem ? (
+                  <OverviewCard
+                    to={rentItem.to}
+                    icon={rentItem.icon}
+                    tone={rentItem.tone ?? "emerald"}
+                    label={rentItem.label}
+                    value={formatAmount(snapshot.rent.unpaid)}
+                    valueClassName={!isLoading && snapshot.rent.unpaid > 0 ? TONE_ROSE : undefined}
+                    detail={rentDetail(snapshot, isLoading)}
+                  />
+                ) : null}
               </div>
             </section>
           ) : error ? (
             <p className="text-sm text-destructive">{error}</p>
+          ) : null}
+
+          {!isLoading && visibleUpcomingItems.length > 0 ? (
+            <section aria-label="Due in 7 days" className="space-y-3">
+              <div className="flex items-center gap-2">
+                <CalendarClock className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                <h2 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                  Due in 7 days
+                </h2>
+              </div>
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                {visibleUpcomingItems.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      to={item.to}
+                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
+                    >
+                      <span className="w-24 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                        {formatShortEntryDate(item.date, calendarSystem)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-medium text-foreground">
+                          {item.title}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          {SOURCE_LABELS[item.source]} ·{" "}
+                          {item.kind === "receive" ? "To receive" : "To pay"}
+                        </div>
+                      </div>
+                      <span
+                        className={cn(
+                          "shrink-0 font-mono text-sm font-semibold tabular-nums",
+                          item.kind === "receive" ? TONE_EMERALD : TONE_ROSE,
+                        )}
+                      >
+                        {item.kind === "receive"
+                          ? formatSignedCurrency(item.amount, numberFormat)
+                          : formatSignedCurrency(-item.amount, numberFormat)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
 
           {homeApps.length > 0 ? (

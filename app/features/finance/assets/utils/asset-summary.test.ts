@@ -12,6 +12,7 @@ import {
 
 function stubAsset(partial: Partial<Asset> & Pick<Asset, "id" | "category" | "value">): Asset {
   return {
+    kind: "asset",
     name: "Holding",
     date: "2027-01-01",
     note: "",
@@ -41,10 +42,30 @@ describe("calculateAssetTotals", () => {
 
   it("returns zeros for an empty ledger", () => {
     expect(calculateAssetTotals([])).toEqual({
+      totalAssets: 0,
+      totalLiabilities: 0,
       netWorth: 0,
       count: 0,
+      assetCount: 0,
+      liabilityCount: 0,
       byCategory: [],
+      liabilitiesByCategory: [],
     });
+  });
+
+  it("subtracts liabilities from assets for net worth", () => {
+    const totals = calculateAssetTotals([
+      stubAsset({ id: "1", kind: "asset", category: "bank", value: 100000 }),
+      stubAsset({ id: "2", kind: "liability", category: "loan", value: 40000 }),
+    ]);
+
+    expect(totals.totalAssets).toBe(100000);
+    expect(totals.totalLiabilities).toBe(40000);
+    expect(totals.netWorth).toBe(60000);
+    expect(totals.assetCount).toBe(1);
+    expect(totals.liabilityCount).toBe(1);
+    expect(totals.byCategory).toEqual([{ category: "bank", value: 100000, count: 1 }]);
+    expect(totals.liabilitiesByCategory).toEqual([{ category: "loan", value: 40000, count: 1 }]);
   });
 
   it("rounds floating-point sums and sorts equal values by category name", () => {
@@ -73,8 +94,9 @@ describe("sharePercent", () => {
 });
 
 describe("combineAssetNetWorth", () => {
-  it("adds Hisab receivables and ignores liabilities", () => {
+  it("adds Hisab receivables and subtracts liabilities and Hisab payables", () => {
     expect(combineAssetNetWorth(25000, 700)).toBe(25700);
+    expect(combineAssetNetWorth(25000, 700, 5000, 200)).toBe(20500);
     expect(combineAssetNetWorth(25000, 0)).toBe(25000);
     expect(combineAssetNetWorth(0, 0)).toBe(0);
   });

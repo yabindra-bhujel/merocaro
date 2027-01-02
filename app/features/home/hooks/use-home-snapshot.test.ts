@@ -1,10 +1,13 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { BudgetRepository } from "~/features/finance/budget/data/budget-repository";
-import type { HisabRepository } from "~/features/finance/budget/hisab/data/hisab-repository";
 import type { InvoiceRepository } from "~/features/billing/invoicing/data/invoice-repository";
 import { EMPTY_INVOICE_PARTY, type BusinessDocument } from "~/features/billing/invoicing/types";
+import type { RentRepository } from "~/features/billing/rent/data/rent-repository";
+import type { AssetRepository } from "~/features/finance/assets/data/asset-repository";
+import type { BudgetRepository } from "~/features/finance/budget/data/budget-repository";
+import type { HisabRepository } from "~/features/finance/budget/hisab/data/hisab-repository";
+import type { RecurringRepository } from "~/features/finance/budget/recurring/data/recurring-repository";
 import { CALENDAR_SYSTEM_STORAGE_KEY } from "~/lib/nepali-date";
 import { notifyPreferencesChanged, NUMBER_FORMAT_STORAGE_KEY } from "~/lib/preferences";
 
@@ -42,6 +45,9 @@ function makeRepos(
     listBudget?: BudgetRepository["listEntries"];
     listLimits?: BudgetRepository["listBudgetLimits"];
     listHisab?: HisabRepository["listEntries"];
+    listAssets?: AssetRepository["listAssets"];
+    listTenancies?: RentRepository["listTenancies"];
+    listRecurring?: RecurringRepository["listItems"];
   } = {},
 ) {
   const invoiceRepository: InvoiceRepository = {
@@ -64,7 +70,40 @@ function makeRepos(
     setSettled: unused,
     removeEntry: unused,
   };
-  return { invoiceRepository, budgetRepository, hisabRepository };
+  const assetRepository: AssetRepository = {
+    listAssets: overrides.listAssets ?? (async () => []),
+    createAsset: unused,
+    removeAsset: unused,
+  };
+  const rentRepository: RentRepository = {
+    listTenancies: overrides.listTenancies ?? (async () => []),
+    listPayments: async () => [],
+    listCharges: async () => [],
+    createTenancy: unused,
+    updateTenancy: unused,
+    removeTenancy: unused,
+    createPayment: unused,
+    updatePayment: unused,
+    removePayment: unused,
+    upsertCharge: unused,
+    removeCharge: unused,
+  };
+  const recurringRepository: RecurringRepository = {
+    listItems: overrides.listRecurring ?? (async () => []),
+    createItem: unused,
+    setActive: unused,
+    removeItem: unused,
+    listAppliedIds: async () => [],
+    markApplied: unused,
+  };
+  return {
+    invoiceRepository,
+    budgetRepository,
+    hisabRepository,
+    assetRepository,
+    rentRepository,
+    recurringRepository,
+  };
 }
 
 describe("useHomeSnapshot", () => {
@@ -132,6 +171,15 @@ describe("useHomeSnapshot", () => {
       listHisab: async () => {
         throw new Error("hisab failed");
       },
+      listAssets: async () => {
+        throw new Error("assets failed");
+      },
+      listTenancies: async () => {
+        throw new Error("rent failed");
+      },
+      listRecurring: async () => {
+        throw new Error("recurring failed");
+      },
     });
 
     const { result } = renderHook(() => useHomeSnapshot(repos));
@@ -144,6 +192,15 @@ describe("useHomeSnapshot", () => {
       listInvoices: async () => [makeInvoice("inv-1")],
       listHisab: async () => {
         throw new Error("hisab failed");
+      },
+      listAssets: async () => {
+        throw new Error("assets failed");
+      },
+      listTenancies: async () => {
+        throw new Error("rent failed");
+      },
+      listRecurring: async () => {
+        throw new Error("recurring failed");
       },
     });
 
@@ -166,6 +223,7 @@ describe("useHomeSnapshot", () => {
     });
 
     await waitFor(() => expect(result.current.snapshot.budget.periodLabel).toBe("Poush 2083"));
+    expect(result.current.calendarSystem).toBe("bs");
     expect(result.current.numberFormat).toBe("intl");
   });
 });

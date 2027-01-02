@@ -139,6 +139,14 @@ describe("HomeView", () => {
     expect(screen.getByRole("link", { name: /Calendar/ })).toHaveAttribute("href", "/calendar");
     expect(screen.getByRole("link", { name: /^Invoices/ })).toHaveAttribute("href", "/invoices");
     expect(screen.getByRole("link", { name: /^Hisab/ })).toHaveAttribute("href", "/budget/hisab");
+    expect(screen.getByRole("link", { name: /^Assets/ })).toHaveAttribute(
+      "href",
+      "/finance/assets",
+    );
+    expect(screen.getByRole("link", { name: /^Rent/ })).toHaveAttribute("href", "/rent");
+    expect(screen.getByRole("button", { name: "Add expense" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "New note" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "BS ↔ AD" })).toBeVisible();
     expect(screen.getByRole("link", { name: /Age & Duration/ })).toHaveAttribute(
       "href",
       "/date-tools/calculator",

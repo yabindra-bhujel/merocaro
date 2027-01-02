@@ -7,6 +7,7 @@ import { exportAssetsCsv } from "./asset-export";
 function makeAsset(overrides: Partial<Asset> = {}): Asset {
   return {
     id: "a-1",
+    kind: "asset",
     name: "Nabil savings",
     category: "bank",
     value: 25000,
@@ -23,7 +24,7 @@ describe("exportAssetsCsv", () => {
     vi.restoreAllMocks();
   });
 
-  it("exports header and formatted rows with category labels", () => {
+  it("exports header and formatted rows with type and category labels", () => {
     const spy = vi.spyOn(exportCsv, "downloadCsv").mockImplementation(() => {});
 
     exportAssetsCsv([
@@ -36,12 +37,22 @@ describe("exportAssetsCsv", () => {
         date: "2026-12-15",
         note: "",
       }),
+      makeAsset({
+        id: "l-1",
+        kind: "liability",
+        name: "Home loan",
+        category: "loan",
+        value: 500000,
+        date: "2027-01-01",
+        note: "",
+      }),
     ]);
 
     expect(spy).toHaveBeenCalledWith("merocaro-assets.csv", [
-      ["Date", "Name", "Category", "Value", "Note"],
-      ["2027-01-01", "Nabil savings", "Bank", "25000", "Emergency fund"],
-      ["2026-12-15", "Family gold", "Gold", "150000.5", ""],
+      ["Date", "Type", "Name", "Category", "Value", "Note"],
+      ["2027-01-01", "Asset", "Nabil savings", "Bank", "25000", "Emergency fund"],
+      ["2026-12-15", "Asset", "Family gold", "Gold", "150000.5", ""],
+      ["2027-01-01", "Liability", "Home loan", "Loan", "-500000", ""],
     ]);
   });
 
@@ -51,7 +62,7 @@ describe("exportAssetsCsv", () => {
     exportAssetsCsv([]);
 
     expect(spy).toHaveBeenCalledWith("merocaro-assets.csv", [
-      ["Date", "Name", "Category", "Value", "Note"],
+      ["Date", "Type", "Name", "Category", "Value", "Note"],
     ]);
   });
 });

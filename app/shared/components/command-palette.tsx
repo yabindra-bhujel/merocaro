@@ -12,7 +12,9 @@ import {
 import { Input } from "~/components/ui/input";
 import { cn } from "~/lib/utils";
 import {
+  filterActionCommands,
   filterRouteCommands,
+  type CommandPaletteActionId,
   type CommandPaletteItem,
   type CommandPaletteNoteItem,
 } from "~/shared/command-palette/commands";
@@ -21,6 +23,7 @@ interface CommandPaletteProps {
   open: boolean;
   noteItems: readonly CommandPaletteNoteItem[];
   onOpenChange: (open: boolean) => void;
+  onAction?: (actionId: CommandPaletteActionId) => void;
 }
 
 function buildNoteCommands(
@@ -39,16 +42,17 @@ function buildNoteCommands(
     .slice(0, 12);
 }
 
-export function CommandPalette({ open, noteItems, onOpenChange }: CommandPaletteProps) {
+export function CommandPalette({ open, noteItems, onOpenChange, onAction }: CommandPaletteProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
   const items = useMemo<CommandPaletteItem[]>(() => {
+    const actions = onAction ? filterActionCommands(query) : [];
     const routes = filterRouteCommands(query);
     const notes = buildNoteCommands(query, noteItems);
-    return [...routes, ...notes];
-  }, [noteItems, query]);
+    return [...actions, ...routes, ...notes];
+  }, [noteItems, onAction, query]);
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
@@ -64,9 +68,13 @@ export function CommandPalette({ open, noteItems, onOpenChange }: CommandPalette
   const runItem = useCallback(
     (item: CommandPaletteItem) => {
       handleOpenChange(false);
+      if (item.kind === "action") {
+        onAction?.(item.actionId);
+        return;
+      }
       navigate(item.to);
     },
-    [handleOpenChange, navigate],
+    [handleOpenChange, navigate, onAction],
   );
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -147,7 +155,11 @@ export function CommandPalette({ open, noteItems, onOpenChange }: CommandPalette
                           {item.description}
                         </span>
                       ) : null}
-                      {item.kind === "note" ? (
+                      {item.kind === "action" ? (
+                        <span className="mt-0.5 block text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                          Quick action
+                        </span>
+                      ) : item.kind === "note" ? (
                         <span className="mt-0.5 block text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                           Note
                         </span>

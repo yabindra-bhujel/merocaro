@@ -51,6 +51,7 @@ describe("asset-schema helpers", () => {
 
     expect(mapped).toEqual({
       id: "a-1",
+      kind: "asset",
       name: "Nabil savings",
       category: "other",
       value: 0,

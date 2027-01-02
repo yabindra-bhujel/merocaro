@@ -1,9 +1,15 @@
-import { Download, RotateCcw } from "lucide-react";
+import { Check, Download, Plus, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import type { AssetRepository } from "~/features/finance/assets/data/asset-repository";
+import { createSqliteAssetRepository } from "~/features/finance/assets/data/sqlite-asset-repository";
+import { getLocalTodayIso } from "~/lib/nepali-date";
 import { cn } from "~/lib/utils";
+import { notifyWorkspaceDataChanged } from "~/lib/workspace-events";
 import { SegmentedControl } from "~/shared/components/segmented-control";
 import {
   LEDGER_TD_CLASS,
@@ -37,7 +43,16 @@ const SCHEDULE_VIEWS: readonly { value: ScheduleView; label: string }[] = [
 
 const FIXED = { fixedDecimals: true } as const;
 
-export function EmiView() {
+let cachedAssetRepository: AssetRepository | null = null;
+
+function getDefaultAssetRepository(): AssetRepository {
+  if (!cachedAssetRepository) {
+    cachedAssetRepository = createSqliteAssetRepository();
+  }
+  return cachedAssetRepository;
+}
+
+export function EmiView({ assetRepository }: { assetRepository?: AssetRepository } = {}) {
   const {
     numberFormat,
     form,
@@ -50,6 +65,13 @@ export function EmiView() {
     reset,
   } = useEmi();
 
+  const formKey = `${form.principalRaw}|${form.rateRaw}|${form.tenureRaw}|${form.tenureUnit}`;
+  const [saveStatus, setSaveStatus] = useState<{
+    state: "idle" | "saving" | "saved" | "error";
+    formKey: string;
+  }>({ state: "idle", formKey });
+  const saveState = saveStatus.formKey === formKey ? saveStatus.state : "idle";
+
   const parsedRate = parseAmountInput(form.rateRaw);
   const isRateInvalid =
     isInvalidAmountInput(form.rateRaw) || (parsedRate !== null && parsedRate > 100);
@@ -59,6 +81,30 @@ export function EmiView() {
 
   const scheduleRows = scheduleView === "yearly" ? result.yearlySchedule : result.monthlySchedule;
   const periodHeading = scheduleView === "yearly" ? "Year" : "Month";
+
+  async function handleSaveLiability() {
+    if (result.principal <= 0) {
+      return;
+    }
+    setSaveStatus({ state: "saving", formKey });
+    try {
+      const repo = assetRepository ?? getDefaultAssetRepository();
+      const emiLabel = formatCurrency(result.monthlyEmi, numberFormat, FIXED);
+      const rateLabel = parsedRate !== null ? `${parsedRate}%` : `${form.rateRaw}%`;
+      await repo.createAsset({
+        kind: "liability",
+        name: `Loan (${rateLabel})`,
+        category: "loan",
+        value: result.principal,
+        date: getLocalTodayIso(),
+        note: `EMI ${emiLabel}/mo · ${result.totalMonths} mo`,
+      });
+      notifyWorkspaceDataChanged();
+      setSaveStatus({ state: "saved", formKey });
+    } catch {
+      setSaveStatus({ state: "error", formKey });
+    }
+  }
 
   const resetButton = isDirty ? (
     <Button
@@ -145,12 +191,46 @@ export function EmiView() {
           aria-label="Monthly EMI summary"
           className="flex flex-col justify-center gap-4 px-4 py-5 lg:px-5"
         >
-          <div>
-            <div className="text-[11px] font-medium text-muted-foreground">
-              Monthly EMI ({result.totalMonths} {result.totalMonths === 1 ? "month" : "months"})
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-medium text-muted-foreground">
+                Monthly EMI ({result.totalMonths} {result.totalMonths === 1 ? "month" : "months"})
+              </div>
+              <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-foreground tabular-nums">
+                {formatCurrency(result.monthlyEmi, numberFormat, FIXED)}
+              </div>
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-foreground tabular-nums">
-              {formatCurrency(result.monthlyEmi, numberFormat, FIXED)}
+            <div className="flex flex-col items-end gap-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                className="h-7 gap-1"
+                disabled={result.principal <= 0 || saveState === "saving"}
+                onClick={() => void handleSaveLiability()}
+              >
+                {saveState === "saved" ? (
+                  <>
+                    <Check className="size-3" aria-hidden="true" />
+                    Added to liabilities
+                  </>
+                ) : (
+                  <>
+                    <Plus className="size-3" aria-hidden="true" />
+                    Add to liabilities
+                  </>
+                )}
+              </Button>
+              {saveState === "saved" ? (
+                <Link
+                  to="/finance/assets"
+                  className="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                >
+                  View in Assets
+                </Link>
+              ) : saveState === "error" ? (
+                <span className="text-[11px] text-destructive">Could not save liability.</span>
+              ) : null}
             </div>
           </div>
 

@@ -5,14 +5,28 @@ import {
   Calculator,
   Calendar,
   Coins,
+  FilePlus2,
   FileText,
   HandCoins,
   Home,
   House,
   NotebookPen,
+  Plus,
   Settings,
   Wallet,
 } from "lucide-react";
+
+export type CommandPaletteActionId = "quick-expense" | "quick-note" | "quick-date-convert";
+
+export interface CommandPaletteActionItem {
+  id: string;
+  kind: "action";
+  actionId: CommandPaletteActionId;
+  label: string;
+  description: string;
+  keywords: string;
+  icon: LucideIcon;
+}
 
 export interface CommandPaletteRouteItem {
   id: string;
@@ -34,7 +48,38 @@ export interface CommandPaletteNoteItem {
   icon: LucideIcon;
 }
 
-export type CommandPaletteItem = CommandPaletteRouteItem | CommandPaletteNoteItem;
+export type CommandPaletteItem =
+  CommandPaletteActionItem | CommandPaletteRouteItem | CommandPaletteNoteItem;
+
+export const COMMAND_PALETTE_ACTIONS: readonly CommandPaletteActionItem[] = [
+  {
+    id: "action-quick-expense",
+    kind: "action",
+    actionId: "quick-expense",
+    label: "Add expense",
+    description: "Log a quick expense to your budget",
+    keywords: "add expense quick budget spend 支出 記録",
+    icon: Plus,
+  },
+  {
+    id: "action-quick-note",
+    kind: "action",
+    actionId: "quick-note",
+    label: "New note",
+    description: "Create a quick Markdown note",
+    keywords: "new note create memo メモ 作成",
+    icon: FilePlus2,
+  },
+  {
+    id: "action-quick-date-convert",
+    kind: "action",
+    actionId: "quick-date-convert",
+    label: "BS ↔ AD converter",
+    description: "Quickly convert a date between BS and AD",
+    keywords: "convert date bs ad nepali 変換 日付",
+    icon: ArrowLeftRight,
+  },
+];
 
 export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
   {
@@ -147,14 +192,28 @@ export const COMMAND_PALETTE_ROUTES: readonly CommandPaletteRouteItem[] = [
   },
 ];
 
-export function filterRouteCommands(query: string): CommandPaletteRouteItem[] {
+interface SearchableCommand {
+  label: string;
+  description?: string;
+  keywords: string;
+}
+
+function filterByKeywords<T extends SearchableCommand>(items: readonly T[], query: string): T[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) {
-    return [...COMMAND_PALETTE_ROUTES];
+    return [...items];
   }
 
-  return COMMAND_PALETTE_ROUTES.filter((item) => {
+  return items.filter((item) => {
     const haystack = `${item.label} ${item.description ?? ""} ${item.keywords}`.toLowerCase();
     return haystack.includes(normalized);
   });
+}
+
+export function filterActionCommands(query: string): CommandPaletteActionItem[] {
+  return filterByKeywords(COMMAND_PALETTE_ACTIONS, query);
+}
+
+export function filterRouteCommands(query: string): CommandPaletteRouteItem[] {
+  return filterByKeywords(COMMAND_PALETTE_ROUTES, query);
 }
