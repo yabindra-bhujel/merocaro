@@ -21,6 +21,7 @@ export interface PageSeoOptions {
   noindex?: boolean;
   siteUrl?: string;
   applicationCategory?: string;
+  includeWebSiteSchema?: boolean;
   faq?: readonly SeoFaqItem[];
 }
 
@@ -44,6 +45,7 @@ export function buildPageMeta({
   noindex = false,
   siteUrl = resolveConfiguredSiteUrl(),
   applicationCategory,
+  includeWebSiteSchema = false,
   faq,
 }: PageSeoOptions): MetaDescriptor[] {
   const fullTitle =
@@ -83,6 +85,17 @@ export function buildPageMeta({
       { property: "og:url", content: canonicalUrl },
       { tagName: "link", rel: "canonical", href: canonicalUrl },
     );
+  }
+
+  if (includeWebSiteSchema && canonicalUrl) {
+    descriptors.push({
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: SITE_NAME,
+        url: canonicalUrl,
+      },
+    });
   }
 
   if (applicationCategory) {

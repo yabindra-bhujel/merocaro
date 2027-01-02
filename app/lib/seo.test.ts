@@ -125,4 +125,24 @@ describe("buildPageMeta", () => {
       "@type": "FAQPage",
     });
   });
+
+  it("emits WebSite JSON-LD when includeWebSiteSchema is enabled", () => {
+    const meta = buildPageMeta({
+      title: "merocaro — Nepali Calendar, BS/AD Converter & Finance Tools",
+      path: "/",
+      siteUrl: "https://merocaro.com",
+      includeWebSiteSchema: true,
+    });
+
+    const ldJsonEntries = meta.filter(
+      (entry): entry is { "script:ld+json": Record<string, unknown> } => "script:ld+json" in entry,
+    );
+    expect(ldJsonEntries).toHaveLength(1);
+    expect(ldJsonEntries[0]["script:ld+json"]).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "merocaro",
+      url: "https://merocaro.com/",
+    });
+  });
 });
